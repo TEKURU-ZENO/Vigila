@@ -1,0 +1,1 @@
+"""VIGILIA FastAPI application package."""

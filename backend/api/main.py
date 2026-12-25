@@ -1,0 +1,131 @@
+"""VIGILIA Core Platform FastAPI application factory."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from sqlalchemy import select
+
+from backend.api.middleware.request_context import RequestContextMiddleware
+from backend.api.routes import assets, audit, auth, config, events, health, models, notifications
+from backend.core.config import Settings, get_settings
+from backend.core.exceptions import register_exception_handlers
+from backend.core.logging import configure_logging, get_logger
+from backend.governance.permissions.rbac import Role, hash_password
+from backend.governance.safety.guard import SafetyGuard
+from backend.ingestion.kafka.deduplicator import EventDeduplicator
+from backend.ingestion.kafka.pipeline import InMemoryKafkaBroker, StreamingIngestionEngine
+from backend.ingestion.normalizer.normalizer import EventNormalizer
+from backend.storage.elasticsearch.client import ElasticsearchEventStore
+from backend.storage.postgres.database import DatabaseManager
+from backend.storage.postgres.models import UserModel
+from backend.storage.redis.client import RedisStateStore
+
+logger = get_logger(__name__)
+
+
+def _bootstrap_admin_user(db: DatabaseManager, settings: Settings) -> None:
+    """Seed initial SECURITY_ADMIN account in dev/test when none exists."""
+    if not settings.bootstrap_admin_username or not settings.bootstrap_admin_password:
+        return
+    with db.session_factory() as session:
+        existing = session.execute(
+            select(UserModel).where(UserModel.username == settings.bootstrap_admin_username)
+        ).scalar_one_or_none()
+        if existing is None:
+            admin = UserModel(
+                username=settings.bootstrap_admin_username,
+                email=f"{settings.bootstrap_admin_username}@vigilia.local",
+                password_hash=hash_password(settings.bootstrap_admin_password),
+                role=Role.SECURITY_ADMIN.value,
+                is_active=True,
+            )
+            session.add(admin)
+            session.commit()
+            logger.info("bootstrap_admin_seeded", username=admin.username)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Instantiate and wire the VIGILIA FastAPI application."""
+    cfg = settings or get_settings()
+    configure_logging(cfg.vigilia_log_level)
+
+    db_manager = DatabaseManager(cfg.sqlalchemy_database_url)
+    redis_store = RedisStateStore(
+        host=cfg.redis_host,
+        port=cfg.redis_port,
+        password=cfg.redis_password,
+        use_memory_fallback=cfg.redis_use_memory_fallback,
+        force_memory=cfg.redis_force_memory,
+    )
+    es_store = ElasticsearchEventStore(
+        url=cfg.elasticsearch_url,
+        username=cfg.elasticsearch_username,
+        password=cfg.elasticsearch_password,
+        use_memory_fallback=cfg.elasticsearch_use_memory_fallback,
+    )
+    safety_guard = SafetyGuard(
+        redis_store,
+        default_emergency_stop=cfg.vigilia_emergency_stop,
+    )
+    kafka_broker = InMemoryKafkaBroker()
+    ingestion_engine = StreamingIngestionEngine(
+        broker=kafka_broker,
+        normalizer=EventNormalizer(),
+        deduplicator=EventDeduplicator(redis_store),
+        es_store=es_store,
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        db_manager.create_all()
+        _bootstrap_admin_user(db_manager, cfg)
+        logger.info(
+            "vigilia_platform_started",
+            env=cfg.vigilia_env,
+            autonomy_mode=cfg.vigilia_autonomy_mode.value,
+        )
+        yield
+        db_manager.dispose()
+
+    app = FastAPI(
+        title="VIGILIA — Autonomous Cyber Defense Intelligence API",
+        version="0.1.0",
+        description="Core Platform, Telemetry Ingestion, and Governance API",
+        lifespan=lifespan,
+    )
+
+    app.state.settings = cfg
+    app.state.db = db_manager
+    app.state.redis = redis_store
+    app.state.elasticsearch = es_store
+    app.state.safety_guard = safety_guard
+    app.state.kafka_broker = kafka_broker
+    app.state.ingestion_engine = ingestion_engine
+
+    app.add_middleware(RequestContextMiddleware)
+    register_exception_handlers(app)
+
+    # Observability routes (root)
+    app.include_router(health.router)
+
+    # Versioned API routes (/api/v1)
+    prefix = cfg.vigilia_api_prefix
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(assets.router, prefix=prefix)
+    app.include_router(config.router, prefix=prefix)
+    app.include_router(events.router, prefix=prefix)
+    app.include_router(models.router, prefix=prefix)
+    app.include_router(audit.router, prefix=prefix)
+    app.include_router(notifications.router, prefix=prefix)
+
+    return app
+
+
+def __getattr__(name: str) -> object:
+    """Lazily instantiate default app when referenced as backend.api.main:app."""
+    if name == "app":
+        return create_app()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

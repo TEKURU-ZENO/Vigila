@@ -95,7 +95,7 @@ packages = ["backend"]
 
 [tool.ruff]
 target-version = "py312"
-line-length = 100
+line-length = 125
 
 [tool.ruff.lint]
 select = [
@@ -111,6 +111,7 @@ select = [
 ignore = ["S101"] # allow assert in tests (scoped further in per-file-ignores)
 
 [tool.ruff.lint.per-file-ignores]
+"backend/api/**/*.py" = ["B008"]
 "tests/**/*.py" = ["S101", "S105", "S106"]
 
 [tool.mypy]

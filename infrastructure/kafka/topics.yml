@@ -1,0 +1,39 @@
+# VIGILIA Canonical Kafka Topics (DATA_DICTIONARY.md Section 2)
+retention_ms_default: 604800000 # 7 days
+topics:
+  - name: network.raw
+    partitions: 6
+    replication_factor: 1
+    dlq: network.raw.dlq
+  - name: network.flows
+    partitions: 6
+    replication_factor: 1
+    dlq: network.flows.dlq
+  - name: endpoint.events
+    partitions: 6
+    replication_factor: 1
+    dlq: endpoint.events.dlq
+  - name: identity.events
+    partitions: 3
+    replication_factor: 1
+    dlq: identity.events.dlq
+  - name: dns.events
+    partitions: 6
+    replication_factor: 1
+    dlq: dns.events.dlq
+  - name: security.alerts
+    partitions: 3
+    replication_factor: 1
+    dlq: security.alerts.dlq
+  - name: threat.intel
+    partitions: 3
+    replication_factor: 1
+    dlq: threat.intel.dlq
+  - name: incident.events
+    partitions: 3
+    replication_factor: 1
+    dlq: incident.events.dlq
+  - name: response.events
+    partitions: 3
+    replication_factor: 1
+    dlq: response.events.dlq

@@ -1,7 +1,7 @@
 # VIGILIA — Phase 0 to Phase 12 Development Tracker
 
 **Methodology:** Vertical integration first, intelligence expansion second, autonomy last.  
-**Current Active Phase:** Phase 0 Complete $\rightarrow$ Ready for Phase 1 Approval & Kickoff.
+**Current Active Phase:** Phases 0–3 Complete $\rightarrow$ Ready for Phase 4 (Baseline Detection Intelligence).
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Release | Name | Phases | Target Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Release 1** | **VIGILIA CORE** | Phases 0–4 | Foundation, Core Platform, Telemetry, Datasets, Baseline Detection | **In Progress (Phase 0 Done)** |
+| **Release 1** | **VIGILIA CORE** | Phases 0–4 | Foundation, Core Platform, Telemetry, Datasets, Baseline Detection | **In Progress (Phases 0–3 Complete)** |
 | **Release 2** | **VIGILIA INTELLIGENCE** | Phases 5–7 | Advanced/Temporal/OOD Detection, Temporal GNNs, TI & Investigation | Pending |
 | **Release 3** | **VIGILIA AUTONOMY** | Phases 8–10 | Predictive Forecasting, Cyber Digital Twin & Safe RL, Controlled Response | Pending |
 | **Release 4** | **VIGILIA ASCENDANT** | Phases 11–12 | Security Command Center, Multi-Agent Workflows, Validation & Release | Pending |
@@ -37,42 +37,42 @@
 ---
 
 ### Phase 1 — Infrastructure and Core Platform
-**Status:** `NEXT`  
+**Status:** `COMPLETE (Verified)`  
 **Objective:** Stand up the operational platform backbone, databases, auth/RBAC, observability, and core registries.
-- [ ] FastAPI application with `/api/v1` versioning, Pydantic v2 schemas, centralized error handling, structured JSON logging (`structlog`)
-- [ ] JWT authentication & RBAC enforcement (`VIEWER`, `SOC_ANALYST`, `INCIDENT_COMMANDER`, `ML_ENGINEER`, `SECURITY_ADMIN`)
-- [ ] Docker Compose stack: PostgreSQL, Redis, Elasticsearch, Apache Kafka (KRaft), Prometheus, Grafana
-- [ ] Core services & persistence: Identity Service, Configuration Service, Asset Registry (with Tier 0–3 tags), Event Registry, Model Registry, Immutable Audit Service, Notification Service
-- [ ] `/health/live`, `/health/ready`, Prometheus `/metrics`, backup/restore scripts, CI lint/type/test baseline
+- [x] FastAPI application with `/api/v1` versioning, Pydantic v2 schemas, centralized error handling, structured JSON logging (`structlog`)
+- [x] JWT authentication & RBAC enforcement (`VIEWER`, `SOC_ANALYST`, `INCIDENT_COMMANDER`, `ML_ENGINEER`, `SECURITY_ADMIN`)
+- [x] Docker Compose stack: PostgreSQL, Redis, Elasticsearch, Apache Kafka (KRaft), Prometheus, Grafana
+- [x] Core services & persistence: Identity Service, Configuration Service, Asset Registry (with Tier 0–3 tags), Event Registry, Model Registry, Immutable Audit Service (SHA-256 hash-chained), Notification Service
+- [x] `/health/live`, `/health/ready`, Prometheus `/metrics`, backup/restore scripts, CI lint/test baseline
 - **Exit Condition:** Deployed platform where all services communicate cleanly, persist state, enforce RBAC, write immutable audit logs, and expose live health/Prometheus metrics.
 
 ---
 
 ### Phase 2 — Telemetry and Data Ingestion
-**Status:** `PENDING`  
+**Status:** `COMPLETE (Verified)`  
 **Objective:** Enable authorized telemetry collection, Kafka streaming, validation, deduplication, and normalization.
-- [ ] Network Collector adapters (Zeek flow/DNS logs, Suricata EVE JSON, replay producer for lab testing)
-- [ ] Endpoint & Identity Collector adapters (osquery/auditd/auth event ingestion)
-- [ ] Kafka Producer/Consumer framework, topic provisioning, schema validation (`v1.0.0`), deduplication engine, retry & DLQ handling
-- [ ] Canonical Event Normalizer preserving immutable `provenance`
-- **Exit Condition:** Live or replayed telemetry flows end-to-end from collectors through Kafka into normalized topics and Elasticsearch with zero silent drops and working DLQ routing.
+- [x] Network Collector adapters (Zeek JSON/TSV flow & DNS logs, Suricata EVE JSON alerts/flows/DNS)
+- [x] Endpoint & Identity Collector adapters (osquery/auditd/auth event ingestion)
+- [x] Kafka Producer/Consumer framework (`InMemoryKafkaBroker` + `ConfluentKafkaBroker`), topic provisioning, schema validation (`v1.0.0`), sliding-window deduplication engine, retry with backoff & DLQ handling
+- [x] Canonical Event Normalizer preserving immutable `provenance` and sanitizing untrusted strings (INV-08)
+- **Exit Condition:** Live or replayed telemetry flows end-to-end from collectors through Kafka into normalized topics and Elasticsearch/Event Registry with zero silent drops and working DLQ routing.
 
 ---
 
 ### Phase 3 — Feature Engineering and Dataset Pipeline
-**Status:** `PENDING`  
+**Status:** `COMPLETE (Verified)`  
 **Objective:** Build a leak-free, versioned, reproducible data preparation and behavioral feature pipeline.
-- [ ] Dataset loaders & validators for CICIDS2017, UNSW-NB15, CSE-CIC-IDS2018 (plus hooks for CIC-DDoS2019, TON_IoT, CTU-13)
-- [ ] Canonical feature normalization, missing/Inf handling, duplicate removal, identifier-leakage stripping
-- [ ] Automated anti-leakage verification suite (chronological splits, embargo gaps, cross-time & cross-dataset split managers)
-- [ ] Behavioral baseline profiler (per-endpoint, per-user, per-service rolling windows)
-- [ ] DVC versioning and documented dataset-limitation reports
-- **Exit Condition:** Every modeling pipeline loads reproducible, leakage-audited, DVC-versioned datasets and streaming feature vectors with documented provenance.
+- [x] Dataset loaders & validators for CICIDS2017, UNSW-NB15, CSE-CIC-IDS2018 (plus synthetic dataset generator for CI/local testing)
+- [x] Canonical feature normalization, missing/Inf handling, duplicate removal, identifier-leakage stripping
+- [x] Automated anti-leakage verification suite (chronological splits with embargo gaps, scenario holdout, cross-dataset, and LOAO split managers)
+- [x] Behavioral baseline profiler (per-endpoint/user/server rolling windows with outlier-poisoning protection)
+- [x] Parquet FeatureStore with SHA-256 artifact manifests, train-only serializable PreprocessingPipeline, and documented dataset limitations
+- **Exit Condition:** Every modeling pipeline loads reproducible, leakage-audited, provenance-verified datasets and streaming feature vectors.
 
 ---
 
 ### Phase 4 — Baseline Detection Intelligence
-**Status:** `PENDING`  
+**Status:** `NEXT`  
 **Objective:** Deliver the first end-to-end working ML detection pipeline producing traceable, evaluated alerts.
 - [ ] Module 4A (Anomaly Detection): Isolation Forest, One-Class SVM baseline, PyTorch Autoencoder, anomaly scoring & threshold calibration
 - [ ] Module 4B (Attack Classification): Random Forest, XGBoost, LightGBM, MLP/1D-CNN classifier, multi-class with `UNKNOWN_SUSPICIOUS`, probability calibration (ECE/Brier)
