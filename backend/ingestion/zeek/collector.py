@@ -14,9 +14,7 @@ class ZeekCollector:
     def __init__(self, *, sensor_id: str = "zeek_sensor_01") -> None:
         self.sensor_id = sensor_id
 
-    def parse_jsonl(
-        self, lines: Iterator[str] | list[str], *, log_type: str = "conn"
-    ) -> list[dict[str, Any]]:
+    def parse_jsonl(self, lines: Iterator[str] | list[str], *, log_type: str = "conn") -> list[dict[str, Any]]:
         """Parse newline-delimited JSON Zeek records."""
         records: list[dict[str, Any]] = []
         for raw_line in lines:
@@ -28,9 +26,7 @@ class ZeekCollector:
             records.append(item)
         return records
 
-    def parse_tsv(
-        self, lines: Iterator[str] | list[str], *, log_type: str = "conn"
-    ) -> list[dict[str, Any]]:
+    def parse_tsv(self, lines: Iterator[str] | list[str], *, log_type: str = "conn") -> list[dict[str, Any]]:
         """Parse standard Zeek TSV log format using #fields header."""
         fields: list[str] = []
         records: list[dict[str, Any]] = []
@@ -46,9 +42,7 @@ class ZeekCollector:
             if not fields:
                 continue
             values = line.split("\t")
-            row: dict[str, Any] = {
-                key: (None if val == "-" else val) for key, val in zip(fields, values, strict=False)
-            }
+            row: dict[str, Any] = {key: (None if val == "-" else val) for key, val in zip(fields, values, strict=False)}
             row["log_type"] = log_type
             records.append(row)
         return records

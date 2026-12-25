@@ -138,9 +138,7 @@ def create_access_token(
         "uid": user_id,
         "role": role.value,
         "iat": int(now.timestamp()),
-        "exp": int(
-            (now + timedelta(minutes=settings.vigilia_access_token_expire_minutes)).timestamp()
-        ),
+        "exp": int((now + timedelta(minutes=settings.vigilia_access_token_expire_minutes)).timestamp()),
     }
     return jwt.encode(
         payload,

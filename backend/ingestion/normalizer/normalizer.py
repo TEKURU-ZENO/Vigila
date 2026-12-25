@@ -283,9 +283,7 @@ class EventNormalizer:
             raise SchemaValidationError("Identity record missing required 'username'.")
 
         outcome = str(rec.get("outcome") or "unknown").lower()
-        event_type = (
-            "auth_failure" if outcome in {"fail", "failed", "failure", "denied"} else "auth_success"
-        )
+        event_type = "auth_failure" if outcome in {"fail", "failed", "failure", "denied"} else "auth_success"
         src_id = str(rec.get("auth_event_id") or uuid.uuid4().hex[:12])
         return VigiliaEvent(
             event_id=generate_event_id(),

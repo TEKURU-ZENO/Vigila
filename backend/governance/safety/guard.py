@@ -24,9 +24,7 @@ class AssetTier(StrEnum):
 class SafetyGuard:
     """Hard-coded deterministic safety shield independent of ML/LLM components."""
 
-    def __init__(
-        self, redis_store: RedisStateStore, *, default_emergency_stop: bool = False
-    ) -> None:
+    def __init__(self, redis_store: RedisStateStore, *, default_emergency_stop: bool = False) -> None:
         self._redis = redis_store
         if default_emergency_stop:
             self.set_emergency_stop(True)

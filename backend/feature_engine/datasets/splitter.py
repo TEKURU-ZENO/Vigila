@@ -45,9 +45,7 @@ class DataSplitManager:
         feature_columns: list[str] | None = None,
     ) -> DatasetSplit:
         """Regime 1: Chronological split with strict embargo gaps (never random row-splitting)."""
-        if not (
-            0.1 < train_ratio < 0.9 and 0.05 <= val_ratio < 0.5 and train_ratio + val_ratio < 0.95
-        ):
+        if not (0.1 < train_ratio < 0.9 and 0.05 <= val_ratio < 0.5 and train_ratio + val_ratio < 0.95):
             raise ValueError("Invalid train_ratio / val_ratio configuration.")
 
         ordered = df.sort_values("timestamp", kind="mergesort").reset_index(drop=True)
@@ -71,9 +69,7 @@ class DataSplitManager:
         val_max_ts = val_ts.iloc[val_end_idx - 1]
         test_df = after_train[val_ts >= val_max_ts + embargo_delta].copy().reset_index(drop=True)
         if test_df.empty:
-            raise ValueError(
-                "Embargo gap leaves empty test split; reduce embargo_seconds or add data."
-            )
+            raise ValueError("Embargo gap leaves empty test split; reduce embargo_seconds or add data.")
 
         feats = feature_columns or DEFAULT_MODEL_FEATURES
         audit = DataValidator.audit_splits(
@@ -186,13 +182,9 @@ class DataSplitManager:
 
         unseen_mask = df["label"] == held_out_attack.value
         unseen_df = df[unseen_mask].copy()
-        known_df = (
-            df[~unseen_mask].sort_values("timestamp", kind="mergesort").reset_index(drop=True)
-        )
+        known_df = df[~unseen_mask].sort_values("timestamp", kind="mergesort").reset_index(drop=True)
         if unseen_df.empty:
-            raise ValueError(
-                f"Held-out attack category '{held_out_attack.value}' not found in dataset."
-            )
+            raise ValueError(f"Held-out attack category '{held_out_attack.value}' not found in dataset.")
 
         base = DataSplitManager.temporal_split(
             known_df,

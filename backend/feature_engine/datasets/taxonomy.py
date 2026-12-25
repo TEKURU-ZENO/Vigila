@@ -104,6 +104,4 @@ class LabelManager:
         n_classes = float(len(counts))
         if total == 0 or n_classes == 0:
             return {}
-        return {
-            str(label): round(total / (n_classes * float(cnt)), 6) for label, cnt in counts.items()
-        }
+        return {str(label): round(total / (n_classes * float(cnt)), 6) for label, cnt in counts.items()}

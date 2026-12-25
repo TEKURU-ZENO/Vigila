@@ -67,9 +67,7 @@ def test_inv02_inv03_inv04_safety_guard_enforcement() -> None:
 
 
 @pytest.mark.security
-def test_rbac_negative_access_controls(
-    client: TestClient, role_headers: dict[Role, dict[str, str]]
-) -> None:
+def test_rbac_negative_access_controls(client: TestClient, role_headers: dict[Role, dict[str, str]]) -> None:
     # Unauthenticated request denied
     assert client.get("/api/v1/assets").status_code == 401
 

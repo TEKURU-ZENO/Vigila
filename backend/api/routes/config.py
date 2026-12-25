@@ -62,9 +62,7 @@ def toggle_emergency_stop(
         db,
         actor=principal.username,
         actor_role=principal.role.value,
-        action="safety.emergency_stop_engaged"
-        if payload.active
-        else "safety.emergency_stop_released",
+        action="safety.emergency_stop_engaged" if payload.active else "safety.emergency_stop_released",
         resource_type="safety_control",
         resource_id="global_emergency_stop",
         details={"active": payload.active, "reason": payload.reason},
@@ -83,9 +81,7 @@ def upsert_config(
     db: Session = Depends(get_db_session),
 ) -> ConfigEntryModel:
     """Create or update a versioned configuration entry (SECURITY_ADMIN only)."""
-    entry = db.execute(
-        select(ConfigEntryModel).where(ConfigEntryModel.key == payload.key)
-    ).scalar_one_or_none()
+    entry = db.execute(select(ConfigEntryModel).where(ConfigEntryModel.key == payload.key)).scalar_one_or_none()
     if entry is None:
         entry = ConfigEntryModel(
             key=payload.key,

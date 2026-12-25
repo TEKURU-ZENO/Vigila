@@ -92,9 +92,7 @@ class DataValidator:
 
         dup_removed = 0
         if deduplicate and len(cleaned) > 0:
-            subset = dedup_subset or [
-                c for c in cleaned.columns if c not in {"event_id", "flow_id"}
-            ]
+            subset = dedup_subset or [c for c in cleaned.columns if c not in {"event_id", "flow_id"}]
             before_dedup = len(cleaned)
             cleaned = cleaned.drop_duplicates(subset=subset, keep="first").reset_index(drop=True)
             dup_removed = before_dedup - len(cleaned)
@@ -115,9 +113,7 @@ class DataValidator:
                     )
 
         if inf_count > 0:
-            warnings.append(
-                f"Converted {inf_count} +/-Inf values to NaN for train-only imputation."
-            )
+            warnings.append(f"Converted {inf_count} +/-Inf values to NaN for train-only imputation.")
         if dup_removed > 0:
             warnings.append(f"Removed {dup_removed} exact duplicate records prior to splitting.")
 
@@ -149,13 +145,9 @@ class DataValidator:
         violations: list[str] = []
 
         # 1. Check forbidden identifier leakage columns
-        forbidden_found = [
-            col for col in feature_columns if col.strip().lower() in FORBIDDEN_LEAKAGE_COLUMNS
-        ]
+        forbidden_found = [col for col in feature_columns if col.strip().lower() in FORBIDDEN_LEAKAGE_COLUMNS]
         if forbidden_found:
-            violations.append(
-                f"Forbidden identifier/label columns present in feature matrix: {forbidden_found}"
-            )
+            violations.append(f"Forbidden identifier/label columns present in feature matrix: {forbidden_found}")
 
         # 2. Check exact feature-row overlap across splits
         def _row_hashes(frame: pd.DataFrame) -> set[int]:
@@ -176,8 +168,7 @@ class DataValidator:
         ov_vt = len(val_h & test_h)
         if ov_tv > 0 or ov_tt > 0 or ov_vt > 0:
             violations.append(
-                f"Cross-split duplicate feature rows detected "
-                f"(train∩val={ov_tv}, train∩test={ov_tt}, val∩test={ov_vt})."
+                f"Cross-split duplicate feature rows detected (train∩val={ov_tv}, train∩test={ov_tt}, val∩test={ov_vt})."
             )
 
         # 3. Check strict chronological monotonicity and embargo gap

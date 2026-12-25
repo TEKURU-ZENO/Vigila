@@ -41,14 +41,8 @@ def login(
     settings: Settings = Depends(get_app_settings),
 ) -> TokenResponse:
     """Authenticate username/password and mint a signed JWT."""
-    user = db.execute(
-        select(UserModel).where(UserModel.username == payload.username)
-    ).scalar_one_or_none()
-    if (
-        user is None
-        or not user.is_active
-        or not verify_password(payload.password, user.password_hash)
-    ):
+    user = db.execute(select(UserModel).where(UserModel.username == payload.username)).scalar_one_or_none()
+    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
         AuditService.record(
             db,
             actor=payload.username,
@@ -87,9 +81,7 @@ def create_user(
 ) -> UserModel:
     """Create a new RBAC user (SECURITY_ADMIN only)."""
     existing = db.execute(
-        select(UserModel).where(
-            (UserModel.username == payload.username) | (UserModel.email == payload.email)
-        )
+        select(UserModel).where((UserModel.username == payload.username) | (UserModel.email == payload.email))
     ).scalar_one_or_none()
     if existing is not None:
         raise ConflictError(f"User '{payload.username}' or email '{payload.email}' already exists.")
@@ -123,9 +115,7 @@ def get_me(
     db: Session = Depends(get_db_session),
 ) -> UserModel:
     """Return the authenticated caller's profile."""
-    user = db.execute(
-        select(UserModel).where(UserModel.id == principal.user_id)
-    ).scalar_one_or_none()
+    user = db.execute(select(UserModel).where(UserModel.id == principal.user_id)).scalar_one_or_none()
     if user is None:
         raise AuthenticationError("Authenticated user no longer exists.")
     return user

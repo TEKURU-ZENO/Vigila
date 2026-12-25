@@ -58,8 +58,7 @@ class FeatureStore:
         """Fit train-only preprocessing, write Parquet splits, and save provenance manifest."""
         if require_leakage_pass and not split.leakage_audit.passed:
             raise ValueError(
-                f"Refusing to materialize split '{version_id}' due to leakage violations: "
-                f"{split.leakage_audit.violations}"
+                f"Refusing to materialize split '{version_id}' due to leakage violations: {split.leakage_audit.violations}"
             )
 
         bundle_dir = self.root_dir / version_id
@@ -137,9 +136,7 @@ class FeatureStore:
             manifest=manifest,
         )
 
-    def load_version(
-        self, version_id: str
-    ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    def load_version(self, version_id: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
         """Load materialized splits and verify artifact SHA-256 integrity against manifest."""
         bundle_dir = self.root_dir / version_id
         manifest_path = bundle_dir / "manifest.json"
@@ -151,9 +148,7 @@ class FeatureStore:
             fpath = bundle_dir / fname
             actual_hash = _sha256_file(fpath)
             if actual_hash != expected_hash:
-                raise ValueError(
-                    f"Integrity check failed for {fpath}: expected {expected_hash}, got {actual_hash}"
-                )
+                raise ValueError(f"Integrity check failed for {fpath}: expected {expected_hash}, got {actual_hash}")
 
         return (
             pd.read_parquet(bundle_dir / "train.parquet"),

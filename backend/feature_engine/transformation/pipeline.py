@@ -105,11 +105,7 @@ class PreprocessingPipeline:
             output_names.append(col)
 
         for col in self.categorical_columns:
-            cats = (
-                sorted({str(v) for v in train_df[col].fillna("OTHER").tolist()})
-                if col in train_df.columns
-                else ["OTHER"]
-            )
+            cats = sorted({str(v) for v in train_df[col].fillna("OTHER").tolist()}) if col in train_df.columns else ["OTHER"]
             if "OTHER" not in cats:
                 cats.append("OTHER")
             categories[col] = cats
@@ -124,9 +120,7 @@ class PreprocessingPipeline:
             categories=categories,
             output_feature_names=output_names,
         )
-        canonical_json = json.dumps(
-            self._state_to_dict(state), sort_keys=True, separators=(",", ":")
-        )
+        canonical_json = json.dumps(self._state_to_dict(state), sort_keys=True, separators=(",", ":"))
         state.fingerprint_sha256 = hashlib.sha256(canonical_json.encode("utf-8")).hexdigest()
         self.state = state
         return self
@@ -155,11 +149,7 @@ class PreprocessingPipeline:
             cols_out[col] = scaled.astype(np.float64)
 
         for col in self.state.categorical_columns:
-            series = (
-                df[col].fillna("OTHER").astype(str)
-                if col in df.columns
-                else pd.Series(["OTHER"] * n)
-            )
+            series = df[col].fillna("OTHER").astype(str) if col in df.columns else pd.Series(["OTHER"] * n)
             known = set(self.state.categories[col])
             normalized = series.where(series.isin(known), "OTHER")
             for cat in self.state.categories[col]:

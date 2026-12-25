@@ -27,14 +27,9 @@ class EndpointCollector:
             "uid": columns.get("uid"),
             "process_name": columns.get("name") or columns.get("path"),
             "cmdline": columns.get("cmdline", ""),
-            "record_id": raw.get("decorations", {}).get("event_id")
-            or f"osq_{raw.get('unixTime')}_{columns.get('pid')}",
+            "record_id": raw.get("decorations", {}).get("event_id") or f"osq_{raw.get('unixTime')}_{columns.get('pid')}",
         }
 
     def read_osquery_file(self, path: Path) -> list[dict[str, Any]]:
         """Parse an osquery JSONL log file."""
-        return [
-            self.parse_osquery_line(ln)
-            for ln in path.read_text(encoding="utf-8").splitlines()
-            if ln.strip()
-        ]
+        return [self.parse_osquery_line(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]

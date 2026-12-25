@@ -100,15 +100,9 @@ def generate_unsw_nb15_csv(output_path: Path, *, n_rows: int = 300, seed: int = 
         rows.append(
             {
                 "stime": base_epoch + i * 20,
-                "dur": float(rng.uniform(0.01, 5.0))
-                if not is_atk
-                else float(rng.uniform(0.001, 2.0)),
-                "sbytes": int(rng.integers(120, 8000))
-                if not is_atk
-                else int(rng.integers(500, 120000)),
-                "dbytes": int(rng.integers(200, 15000))
-                if not is_atk
-                else int(rng.integers(0, 4000)),
+                "dur": float(rng.uniform(0.01, 5.0)) if not is_atk else float(rng.uniform(0.001, 2.0)),
+                "sbytes": int(rng.integers(120, 8000)) if not is_atk else int(rng.integers(500, 120000)),
+                "dbytes": int(rng.integers(200, 15000)) if not is_atk else int(rng.integers(0, 4000)),
                 "spkts": int(rng.integers(2, 30)) if not is_atk else int(rng.integers(10, 300)),
                 "dpkts": int(rng.integers(2, 35)) if not is_atk else int(rng.integers(0, 20)),
                 "dsport": int(rng.choice([80, 443, 53, 22])),
@@ -154,18 +148,14 @@ def generate_cse_cic_ids2018_csv(output_path: Path, *, n_rows: int = 300, seed: 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Generate synthetic benchmark datasets for Phase 3 validation"
-    )
+    parser = argparse.ArgumentParser(description="Generate synthetic benchmark datasets for Phase 3 validation")
     parser.add_argument("--output-dir", type=Path, default=Path("research/datasets/raw"))
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     p1 = generate_cicids2017_csv(args.output_dir / "cicids2017_synthetic.csv", seed=args.seed)
     p2 = generate_unsw_nb15_csv(args.output_dir / "unsw_nb15_synthetic.csv", seed=args.seed + 95)
-    p3 = generate_cse_cic_ids2018_csv(
-        args.output_dir / "cse_cic_ids2018_synthetic.csv", seed=args.seed + 214
-    )
+    p3 = generate_cse_cic_ids2018_csv(args.output_dir / "cse_cic_ids2018_synthetic.csv", seed=args.seed + 214)
     print(f"Generated:\n- {p1}\n- {p2}\n- {p3}")
 
 

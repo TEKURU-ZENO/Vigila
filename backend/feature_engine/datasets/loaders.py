@@ -138,9 +138,7 @@ class DatasetLoader:
         """Load, standardize, clean, and document a single benchmark dataset CSV."""
         key = dataset_name.strip().lower()
         if key not in DATASET_SPECS:
-            raise ValueError(
-                f"Unknown dataset '{dataset_name}'. Supported: {cls.supported_datasets()}"
-            )
+            raise ValueError(f"Unknown dataset '{dataset_name}'. Supported: {cls.supported_datasets()}")
         spec = DATASET_SPECS[key]
         raw_df = pd.read_csv(csv_path, low_memory=False)
         # Strip leading/trailing whitespace commonly present in CICIDS2017 CSV headers
@@ -153,18 +151,14 @@ class DatasetLoader:
 
         # Normalize duration to seconds
         if "duration_sec" in df.columns:
-            df["duration_sec"] = (
-                pd.to_numeric(df["duration_sec"], errors="coerce") * spec.duration_unit_scale
-            )
+            df["duration_sec"] = pd.to_numeric(df["duration_sec"], errors="coerce") * spec.duration_unit_scale
         else:
             df["duration_sec"] = 0.0
 
         # Parse timestamp to UTC (supports epoch seconds like UNSW stime or ISO strings)
         if "timestamp" in df.columns:
             if pd.api.types.is_numeric_dtype(df["timestamp"]):
-                df["timestamp"] = pd.to_datetime(
-                    df["timestamp"], unit="s", utc=True, errors="coerce"
-                )
+                df["timestamp"] = pd.to_datetime(df["timestamp"], unit="s", utc=True, errors="coerce")
             else:
                 df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, errors="coerce")
         else:

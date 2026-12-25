@@ -74,9 +74,7 @@ class AuditService:
     ) -> AuditLogModel:
         """Append a new immutable entry chained to the latest audit hash."""
         payload_details = details or {}
-        latest = session.execute(
-            select(AuditLogModel).order_by(AuditLogModel.id.desc()).limit(1)
-        ).scalar_one_or_none()
+        latest = session.execute(select(AuditLogModel).order_by(AuditLogModel.id.desc()).limit(1)).scalar_one_or_none()
         prev_hash = latest.entry_hash if latest is not None else GENESIS_HASH
 
         ts = datetime.now(UTC).replace(microsecond=0)
@@ -114,9 +112,7 @@ class AuditService:
     @staticmethod
     def verify_chain(session: Session) -> AuditChainVerification:
         """Verify every audit record's SHA-256 hash chain from genesis to tip."""
-        entries = list(
-            session.execute(select(AuditLogModel).order_by(AuditLogModel.id.asc())).scalars()
-        )
+        entries = list(session.execute(select(AuditLogModel).order_by(AuditLogModel.id.asc())).scalars())
         expected_prev = GENESIS_HASH
         for entry in entries:
             if entry.prev_hash != expected_prev:

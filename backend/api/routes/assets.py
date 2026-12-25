@@ -24,9 +24,7 @@ def register_asset(
     db: Session = Depends(get_db_session),
 ) -> AssetModel:
     """Register a protected asset with its Tier 0–3 criticality classification."""
-    existing = db.execute(
-        select(AssetModel).where(AssetModel.asset_id == payload.asset_id)
-    ).scalar_one_or_none()
+    existing = db.execute(select(AssetModel).where(AssetModel.asset_id == payload.asset_id)).scalar_one_or_none()
     if existing is not None:
         raise ConflictError(f"Asset '{payload.asset_id}' is already registered.")
 
@@ -76,9 +74,7 @@ def get_asset(
     db: Session = Depends(get_db_session),
 ) -> AssetModel:
     """Retrieve a single registered asset by ID."""
-    asset = db.execute(
-        select(AssetModel).where(AssetModel.asset_id == asset_id)
-    ).scalar_one_or_none()
+    asset = db.execute(select(AssetModel).where(AssetModel.asset_id == asset_id)).scalar_one_or_none()
     if asset is None:
         raise NotFoundError(f"Asset '{asset_id}' not found.")
     return asset

@@ -21,9 +21,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 @router.post("", response_model=NotificationResponse, status_code=status.HTTP_201_CREATED)
 def create_notification(
     payload: NotificationCreateRequest,
-    principal: AuthenticatedPrincipal = Depends(
-        require_permission(Permission.MANAGE_NOTIFICATIONS)
-    ),
+    principal: AuthenticatedPrincipal = Depends(require_permission(Permission.MANAGE_NOTIFICATIONS)),
     db: Session = Depends(get_db_session),
 ) -> NotificationModel:
     """Create a new operator notification."""
@@ -65,9 +63,7 @@ def list_notifications(
 @router.post("/{notification_id}/ack", response_model=NotificationResponse)
 def acknowledge_notification(
     notification_id: str,
-    principal: AuthenticatedPrincipal = Depends(
-        require_permission(Permission.MANAGE_NOTIFICATIONS)
-    ),
+    principal: AuthenticatedPrincipal = Depends(require_permission(Permission.MANAGE_NOTIFICATIONS)),
     db: Session = Depends(get_db_session),
 ) -> NotificationModel:
     """Acknowledge a notification."""

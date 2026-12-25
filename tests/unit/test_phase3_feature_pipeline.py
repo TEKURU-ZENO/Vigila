@@ -40,9 +40,7 @@ def test_label_manager_maps_heterogeneous_dataset_labels() -> None:
 def test_loaders_clean_inf_nan_duplicates_and_document_limitations(tmp_path: Path) -> None:
     cic_path = generate_cicids2017_csv(tmp_path / "cicids2017.csv", n_rows=200, seed=42)
     unsw_path = generate_unsw_nb15_csv(tmp_path / "unsw_nb15.csv", n_rows=150, seed=137)
-    cic18_path = generate_cse_cic_ids2018_csv(
-        tmp_path / "cse_cic_ids2018.csv", n_rows=150, seed=256
-    )
+    cic18_path = generate_cse_cic_ids2018_csv(tmp_path / "cse_cic_ids2018.csv", n_rows=150, seed=256)
 
     cic = DatasetLoader.load_csv("cicids2017", cic_path)
     assert cic.quality_report.infinite_values_before >= 1

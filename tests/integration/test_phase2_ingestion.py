@@ -110,9 +110,7 @@ def test_collectors_parse_zeek_tsv_suricata_eve_and_osquery(tmp_path: Path) -> N
 
 
 @pytest.mark.integration
-def test_api_ingestion_deduplication_and_dlq_routing(
-    client: TestClient, role_headers: dict[Role, dict[str, str]]
-) -> None:
+def test_api_ingestion_deduplication_and_dlq_routing(client: TestClient, role_headers: dict[Role, dict[str, str]]) -> None:
     analyst = role_headers[Role.SOC_ANALYST]
 
     zeek_dns_valid = {
@@ -165,9 +163,7 @@ def test_api_ingestion_deduplication_and_dlq_routing(
 
 
 @pytest.mark.integration
-def test_identity_events_route_to_identity_topic(
-    client: TestClient, role_headers: dict[Role, dict[str, str]]
-) -> None:
+def test_identity_events_route_to_identity_topic(client: TestClient, role_headers: dict[Role, dict[str, str]]) -> None:
     analyst = role_headers[Role.SOC_ANALYST]
     resp = client.post(
         "/api/v1/events/ingest",

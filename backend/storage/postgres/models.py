@@ -39,9 +39,7 @@ class ConfigEntryModel(Base):
     value_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     updated_by: Mapped[str] = mapped_column(String(64), nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
-    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
 
 class AssetModel(Base):
@@ -59,9 +57,7 @@ class AssetModel(Base):
     owner: Mapped[str] = mapped_column(String(128), default="unassigned", nullable=False)
     metadata_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
-    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow)
 
 
 class EventRecordModel(Base):
@@ -112,9 +108,7 @@ class AuditLogModel(Base):
     __tablename__ = "audit_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    timestamp: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, nullable=False, index=True
-    )
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False, index=True)
     actor: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     actor_role: Mapped[str] = mapped_column(String(32), nullable=False)
     action: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
@@ -132,9 +126,7 @@ class NotificationModel(Base):
     __tablename__ = "notifications"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    notification_id: Mapped[str] = mapped_column(
-        String(64), unique=True, nullable=False, index=True
-    )
+    notification_id: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     severity: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
     channel: Mapped[str] = mapped_column(String(32), default="soc_ui", nullable=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)

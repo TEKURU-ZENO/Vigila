@@ -30,9 +30,7 @@ def test_health_and_prometheus_metrics(client: TestClient) -> None:
 
 
 @pytest.mark.unit
-def test_asset_registry_and_tier_filtering(
-    client: TestClient, role_headers: dict[Role, dict[str, str]]
-) -> None:
+def test_asset_registry_and_tier_filtering(client: TestClient, role_headers: dict[Role, dict[str, str]]) -> None:
     admin_hdr = role_headers[Role.SECURITY_ADMIN]
     viewer_hdr = role_headers[Role.VIEWER]
 
@@ -71,9 +69,7 @@ def test_asset_registry_and_tier_filtering(
 
 
 @pytest.mark.unit
-def test_config_versioning_and_notifications(
-    client: TestClient, role_headers: dict[Role, dict[str, str]]
-) -> None:
+def test_config_versioning_and_notifications(client: TestClient, role_headers: dict[Role, dict[str, str]]) -> None:
     admin_hdr = role_headers[Role.SECURITY_ADMIN]
     analyst_hdr = role_headers[Role.SOC_ANALYST]
 
@@ -159,9 +155,7 @@ def test_model_registry_lifecycle_and_audit_chain_tamper_detection(
 
     # Simulate direct DB tampering and confirm AuditService catches it immediately
     with client.app.state.db.session_factory() as session:
-        first_row = session.execute(
-            select(AuditLogModel).order_by(AuditLogModel.id.asc()).limit(1)
-        ).scalar_one()
+        first_row = session.execute(select(AuditLogModel).order_by(AuditLogModel.id.asc()).limit(1)).scalar_one()
         first_row.outcome = "TAMPERED"
         session.commit()
         tamper_check = AuditService.verify_chain(session)

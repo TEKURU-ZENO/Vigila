@@ -154,9 +154,7 @@ class FeatureExtractor:
         out["bytes_per_packet_received"] = b_recv / np.maximum(p_recv, 1.0)
         out["byte_asymmetry_ratio"] = (b_sent - b_recv) / np.maximum(total_bytes, 1.0)
         out["packet_asymmetry_ratio"] = (p_sent - p_recv) / np.maximum(total_pkts, 1.0)
-        out["dst_port_bucket"] = (
-            out["dst_port"].fillna(0).astype(int).map(bucket_port).astype(float)
-        )
+        out["dst_port_bucket"] = out["dst_port"].fillna(0).astype(int).map(bucket_port).astype(float)
 
         if "dns_query_length" not in out.columns:
             out["dns_query_length"] = 0.0

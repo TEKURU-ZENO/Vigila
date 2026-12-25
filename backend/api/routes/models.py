@@ -33,10 +33,7 @@ def register_model(
     existing = db.execute(
         select(ModelRegistryModel).where(
             (ModelRegistryModel.model_id == payload.model_id)
-            | (
-                (ModelRegistryModel.name == payload.name)
-                & (ModelRegistryModel.version == payload.version)
-            )
+            | ((ModelRegistryModel.name == payload.name) & (ModelRegistryModel.version == payload.version))
         )
     ).scalar_one_or_none()
     if existing is not None:
@@ -78,9 +75,7 @@ def promote_model(
     db: Session = Depends(get_db_session),
 ) -> ModelRegistryModel:
     """Promote a candidate model stage (INV-07: requires SECURITY_ADMIN approval)."""
-    model = db.execute(
-        select(ModelRegistryModel).where(ModelRegistryModel.model_id == model_id)
-    ).scalar_one_or_none()
+    model = db.execute(select(ModelRegistryModel).where(ModelRegistryModel.model_id == model_id)).scalar_one_or_none()
     if model is None:
         raise NotFoundError(f"Model '{model_id}' not found.")
 

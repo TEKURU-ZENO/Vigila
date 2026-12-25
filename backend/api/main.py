@@ -9,19 +9,33 @@ from fastapi import FastAPI
 from sqlalchemy import select
 
 from backend.api.middleware.request_context import RequestContextMiddleware
-from backend.api.routes import assets, audit, auth, config, events, health, models, notifications
+from backend.api.routes import (
+    assets,
+    audit,
+    auth,
+    config,
+    events,
+    health,
+    intelligence,
+    models,
+    notifications,
+)
 from backend.core.config import Settings, get_settings
 from backend.core.exceptions import register_exception_handlers
 from backend.core.logging import configure_logging, get_logger
+from backend.detection.orchestrator import DetectionOrchestrator
 from backend.governance.permissions.rbac import Role, hash_password
 from backend.governance.safety.guard import SafetyGuard
 from backend.ingestion.kafka.deduplicator import EventDeduplicator
 from backend.ingestion.kafka.pipeline import InMemoryKafkaBroker, StreamingIngestionEngine
 from backend.ingestion.normalizer.normalizer import EventNormalizer
+from backend.investigation.incidents.manager import IncidentManager
 from backend.storage.elasticsearch.client import ElasticsearchEventStore
+from backend.storage.neo4j.client import Neo4jGraphStore
 from backend.storage.postgres.database import DatabaseManager
 from backend.storage.postgres.models import UserModel
 from backend.storage.redis.client import RedisStateStore
+from backend.threat_intelligence.enrichment.enricher import ThreatIntelEngine
 
 logger = get_logger(__name__)
 
@@ -77,6 +91,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         deduplicator=EventDeduplicator(redis_store),
         es_store=es_store,
     )
+    neo4j_store = Neo4jGraphStore(force_memory=cfg.redis_force_memory)
+    cyber_graph = neo4j_store.local_graph
+    detection_orchestrator = DetectionOrchestrator(
+        redis_store=redis_store,
+        kafka_broker=kafka_broker,
+        es_store=es_store,
+    )
+    threat_intel = ThreatIntelEngine(cyber_graph=cyber_graph)
+    incident_manager = IncidentManager(cyber_graph=cyber_graph, threat_intel=threat_intel)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -88,12 +111,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             autonomy_mode=cfg.vigilia_autonomy_mode.value,
         )
         yield
+        neo4j_store.close()
         db_manager.dispose()
 
     app = FastAPI(
         title="VIGILIA — Autonomous Cyber Defense Intelligence API",
-        version="0.1.0",
-        description="Core Platform, Telemetry Ingestion, and Governance API",
+        version="0.2.0",
+        description="Core Platform, Telemetry Ingestion, AI Detection, Temporal Graph & Investigation API",
         lifespan=lifespan,
     )
 
@@ -104,6 +128,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.safety_guard = safety_guard
     app.state.kafka_broker = kafka_broker
     app.state.ingestion_engine = ingestion_engine
+    app.state.neo4j_store = neo4j_store
+    app.state.cyber_graph = cyber_graph
+    app.state.detection_orchestrator = detection_orchestrator
+    app.state.threat_intel = threat_intel
+    app.state.incident_manager = incident_manager
 
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
@@ -120,6 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(models.router, prefix=prefix)
     app.include_router(audit.router, prefix=prefix)
     app.include_router(notifications.router, prefix=prefix)
+    app.include_router(intelligence.router, prefix=prefix)
 
     return app
 

@@ -93,15 +93,11 @@ class BehavioralProfiler:
 
         dst = event.destination_entity
         is_auth_fail = event.event_type == "auth_failure"
-        total_bytes = float(event.features.get("bytes_sent", 0) or 0) + float(
-            event.features.get("bytes_received", 0) or 0
-        )
+        total_bytes = float(event.features.get("bytes_sent", 0) or 0) + float(event.features.get("bytes_received", 0) or 0)
 
         # Score against baseline BEFORE incorporating current event (prevents self-masking)
         mature = profile.total_events >= self.min_baseline_events
-        is_new_dst = (
-            1.0 if (dst is not None and mature and dst not in profile.known_destinations) else 0.0
-        )
+        is_new_dst = 1.0 if (dst is not None and mature and dst not in profile.known_destinations) else 0.0
         bytes_z = profile.bytes_stats.z_score(total_bytes)
 
         window_dests = {d for _, d, _ in profile.recent_events if d is not None}
@@ -111,9 +107,7 @@ class BehavioralProfiler:
         baseline_fanout = max(profile.fanout_stats.mean, 1.0)
         fanout_ratio = float(window_fanout) / baseline_fanout if mature else 1.0
 
-        window_failed_auths = sum(1 for _, _, fail in profile.recent_events if fail) + (
-            1 if is_auth_fail else 0
-        )
+        window_failed_auths = sum(1 for _, _, fail in profile.recent_events if fail) + (1 if is_auth_fail else 0)
 
         # Update sliding window always; guard mature baseline stats against burst poisoning (R5)
         is_outlier = mature and (abs(bytes_z) >= 3.0 or (is_new_dst == 1.0 and fanout_ratio >= 2.0))
