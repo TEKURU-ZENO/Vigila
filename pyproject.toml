@@ -1,0 +1,134 @@
+[project]
+name = "vigilia"
+version = "0.1.0"
+description = "VIGILIA — Autonomous Cyber Defense Intelligence: Vigilant Intelligence for Graph-Based Intrusion Learning, Investigation, and Action"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - Research & Defense Engineering" }
+authors = [
+    { name = "VIGILIA Research & Engineering" }
+]
+keywords = [
+    "cybersecurity",
+    "intrusion-detection",
+    "temporal-graph-neural-networks",
+    "reinforcement-learning",
+    "autonomous-cyber-defense",
+    "threat-intelligence",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Phase 0 keeps runtime dependencies minimal; phase-specific stacks are added
+# incrementally under optional-dependencies and promoted as phases activate.
+dependencies = [
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+# Phase 1: Infrastructure & Core Platform
+platform = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "sqlalchemy>=2.0.35,<3.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
+    "redis>=5.2.0,<6.0.0",
+    "elasticsearch>=8.15.0,<9.0.0",
+    "prometheus-client>=0.21.0,<1.0.0",
+    "structlog>=24.4.0,<25.0.0",
+    "pyjwt[crypto]>=2.9.0,<3.0.0",
+    "passlib[argon2]>=1.7.4,<2.0.0",
+]
+# Phase 2: Telemetry & Streaming
+streaming = [
+    "confluent-kafka>=2.6.0,<3.0.0",
+]
+# Phase 3-5: Feature Engineering & Tabular/Deep Detection
+ml = [
+    "numpy>=1.26.0,<3.0.0",
+    "pandas>=2.2.0,<3.0.0",
+    "polars>=1.12.0,<2.0.0",
+    "pyarrow>=18.0.0,<19.0.0",
+    "scikit-learn>=1.5.0,<2.0.0",
+    "xgboost>=2.1.0,<3.0.0",
+    "lightgbm>=4.5.0,<5.0.0",
+    "shap>=0.46.0,<1.0.0",
+    "mlflow>=2.18.0,<3.0.0",
+]
+# Phase 6: Graph Intelligence
+graph = [
+    "neo4j>=5.26.0,<6.0.0",
+    "networkx>=3.4.0,<4.0.0",
+]
+# Phase 9: Cyber Digital Twin & RL Research
+rl = [
+    "gymnasium>=1.0.0,<2.0.0",
+    "stable-baselines3>=2.4.0,<3.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "pytest-cov>=6.0.0,<7.0.0",
+    "ruff>=0.8.0,<1.0.0",
+    "mypy>=1.13.0,<2.0.0",
+    "pre-commit>=4.0.0,<5.0.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit (security checks)
+    "SIM", # flake8-simplify
+]
+ignore = ["S101"] # allow assert in tests (scoped further in per-file-ignores)
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "unit: Fast isolated unit tests",
+    "integration: Service and database integration tests",
+    "model: ML/GNN/RL model validation tests",
+    "security: Security, RBAC, and adversarial resilience tests",
+    "simulation: Cyber digital twin and RL environment tests",
+    "e2e: End-to-end pipeline verification tests",
+]
