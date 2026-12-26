@@ -169,3 +169,73 @@ class DANNDetector:
             tx = torch.from_numpy(np.asarray(x, dtype=np.float32))
             logits, _ = self._net(tx, grl_lambda=0.0)
             return torch.sigmoid(logits).numpy().astype(np.float64)
+
+
+class SubspaceAlignmentAdapter:
+    """Unsupervised Subspace Alignment (Fernando et al., ICCV 2013) projecting source PCA onto unlabeled target PCA."""
+
+    def __init__(self, *, n_components: int | None = None) -> None:
+        self.n_components = n_components
+        self._src_mean: np.ndarray | None = None
+        self._tgt_mean: np.ndarray | None = None
+        self._xs_aligned_proj: np.ndarray | None = None
+        self._xt_proj: np.ndarray | None = None
+
+    def fit(self, x_source: np.ndarray, x_target_unlabeled: np.ndarray) -> SubspaceAlignmentAdapter:
+        """Fit PCA subspaces strictly on source and UNLABELED target adaptation features (zero target labels)."""
+        xs = np.asarray(x_source, dtype=np.float64)
+        xt = np.asarray(x_target_unlabeled, dtype=np.float64)
+        d = min(xs.shape[1], xt.shape[1])
+        k = min(self.n_components or max(d - 2, 2), d)
+
+        self._src_mean = np.mean(xs, axis=0)
+        self._tgt_mean = np.mean(xt, axis=0)
+
+        xs_c = xs - self._src_mean
+        xt_c = xt - self._tgt_mean
+
+        _, _, vt_s = np.linalg.svd(xs_c, full_matrices=False)
+        _, _, vt_t = np.linalg.svd(xt_c, full_matrices=False)
+        basis_s = vt_s[:k].T  # (d, k)
+        basis_t = vt_t[:k].T  # (d, k)
+        # Optimal linear mapping M* = X_S^T X_T aligns source coordinates to target principal subspace
+        m_star = basis_s.T @ basis_t
+        self._xs_aligned_proj = basis_s @ m_star  # (d, k)
+        self._xt_proj = basis_t  # (d, k)
+        return self
+
+    def transform_source(self, x_source: np.ndarray) -> np.ndarray:
+        if self._src_mean is None or self._xs_aligned_proj is None:
+            raise RuntimeError("SubspaceAlignmentAdapter must be fitted first.")
+        return (np.asarray(x_source, dtype=np.float64) - self._src_mean) @ self._xs_aligned_proj
+
+    def transform_target(self, x_target: np.ndarray) -> np.ndarray:
+        if self._tgt_mean is None or self._xt_proj is None:
+            raise RuntimeError("SubspaceAlignmentAdapter must be fitted first.")
+        return (np.asarray(x_target, dtype=np.float64) - self._tgt_mean) @ self._xt_proj
+
+
+def augment_source_domain_jitter(
+    x_source: np.ndarray,
+    y_source: np.ndarray,
+    *,
+    n_views: int = 2,
+    scale_std: float = 0.25,
+    noise_std: float = 0.15,
+    dropout_prob: float = 0.10,
+    seed: int = 42,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Zero-shot Domain Generalization augmentation (ZERO target data): multi-scale jitter + feature dropout."""
+    rng = np.random.default_rng(seed)
+    xs_list = [np.asarray(x_source, dtype=np.float64)]
+    ys_list = [np.asarray(y_source, dtype=int)]
+    base_x = xs_list[0]
+    for _ in range(n_views):
+        # Random multiplicative domain scaling per feature + additive sensor jitter + feature masking
+        col_scales = np.clip(rng.normal(1.0, scale_std, size=(1, base_x.shape[1])), 0.4, 2.0)
+        noise = rng.normal(0.0, noise_std, size=base_x.shape)
+        mask = (rng.random(size=base_x.shape) >= dropout_prob).astype(np.float64)
+        aug = (base_x * col_scales + noise) * mask
+        xs_list.append(aug)
+        ys_list.append(ys_list[0])
+    return np.vstack(xs_list), np.concatenate(ys_list)

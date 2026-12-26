@@ -1,7 +1,7 @@
-# VIGILIA — Phase 0 to Phase 20 Development & Maturation Tracker
+# VIGILIA — Phase 0 to Phase 24 Development & External Validation Tracker
 
-**Methodology:** Vertical integration first, intelligence expansion second, autonomy last, scientific rigor throughout.  
-**Current Active Phase:** **ALL PHASES (0–20) COMPLETE — Release v2.0.0 (`VIGILIA MATURATION`) Delivered & Verified.**
+**Methodology:** Vertical integration first, intelligence expansion second, autonomy last, external scientific validation throughout.  
+**Current Active Phase:** **ALL PHASES (0–24) COMPLETE — Release v2.1.0 (`VIGILIA EXTERNAL VALIDATION`) Delivered & Verified.**
 
 ---
 
@@ -12,8 +12,9 @@
 | **Release 1** | **VIGILIA CORE** | Phases 0–4 | Foundation, Core Platform, Telemetry, Datasets, Baseline Detection | **COMPLETE (Verified)** |
 | **Release 2** | **VIGILIA INTELLIGENCE** | Phases 5–7 | Advanced/Temporal/OOD Detection, Temporal GNNs, TI & Investigation | **COMPLETE (Verified)** |
 | **Release 3** | **VIGILIA AUTONOMY** | Phases 8–10 | Predictive Forecasting, Cyber Digital Twin & Safe RL, Controlled Response | **COMPLETE (Verified)** |
-| **Release 4** | **VIGILIA ASCENDANT** | Phases 11–12 | Security Command Center, Multi-Agent Workflows, Validation & Release | **COMPLETE (Verified)** |
-| **Release 5** | **VIGILIA MATURATION** | Phases 13–20 | Audit Remediation: Provenance, CIs, UDA, Leakage-Proof TGN, Safe RL 2.0, Response 2.0, 3-Pipeline CI & v2.0.0 Freeze | **COMPLETE (Verified)** |
+| **Release 4** | **VIGILIA ASCENDANT** | Phases 11–12 | Security Command Center, Multi-Agent Workflows, Validation & Release (`v1.0.0`) | **COMPLETE (Verified)** |
+| **Release 5** | **VIGILIA MATURATION** | Phases 13–20 | Audit Remediation: Provenance, CIs, UDA, Leakage-Proof TGN, Safe RL 2.0, Response 2.0, 3-Pipeline CI (`v2.0.0`) | **COMPLETE (Verified)** |
+| **Release 6** | **VIGILIA EXTERNAL VALIDATION** | Phases 21–24 | Full-Scale Disjoint Datasets, Real `TON_IoT` Zeek Graph + G7–G11, Independent CAGE Range + Recurrent Safe PPO, Fault Injection & Runbooks (`v2.1.0`) | **COMPLETE (Verified)** |
 
 ---
 
@@ -218,3 +219,32 @@
 - [x] Authored [MODEL_CARDS.md](MODEL_CARDS.md), [DATA_CARDS.md](DATA_CARDS.md), updated [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md) (epistemic status matrix), and revised [VIGILIA_RESEARCH_TECHNICAL_REPORT.md](../research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md) with strict `[DEMONSTRATED]` / `[IMPLEMENTED]` / `[PROPOSED]` claim separation
 - [x] Generated `research/REPRODUCIBILITY_MANIFEST.json` with SHA-256 hashes of all datasets, benchmarks, and reports
 - [x] Full verification suite (`ruff`, `pytest`, Next.js production build, YAML schema checks) passed and tagged `v2.0.0`
+
+---
+
+## Release 6 — VIGILIA EXTERNAL VALIDATION (Phases 21–24 — v2.1.0 Audit Programme)
+
+### Phase 21 — Independent Full-Scale Dataset Validation
+**Status:** `COMPLETE (Verified)`
+- [x] Expanded real raw coverage (`214,394` real flows: `60k` CICIDS2017, `60k` UNSW-NB15, `60k` TON_IoT, `100%` NSL-KDD `34,394` rows) preserving raw repeated flows (`dedup_mode="raw_preserve_repeats"`)
+- [x] Strictly non-transductive disjoint session-block adaptation/test splits recorded in `research/reports/phase21_data_partition_manifest.json` (`adapt_test_overlap_rows = 0`)
+- [x] Added two new generalization/adaptation baselines (`Domain-Jitter DG` [zero-shot] & `SubspaceAlignmentAdapter` [disjoint UDA]) alongside Source-Only, CORAL, and DANN across a 6-pair multi-source transfer matrix (`research/reports/phase21_full_scale_benchmark.json`)
+- [x] Block-bootstrap 95% CIs + Phipson-Smyth finite-sample p-value floor (`> 0`, never literal `0.0`)
+
+### Phase 22 — Real-World Graph Intelligence & Shortcut Audits (G7–G11)
+**Status:** `COMPLETE (Verified)`
+- [x] Track A (`G7`–`G11`): Temporal scrambling (`G8`: `-0.631 F1` confirming temporal reliance), entity UUID permutation (`G9`: `identifier_shortcut_detected = false`), feature confounder ablation (`G10`), and independent Peer-Mesh generator (`G11`: `TGN F1=0.795` vs `XGBoost F1=0.521`)
+- [x] Track B (`is_synthetic: false`): Real-world multi-host + DNS + service temporal graph built from `25,000` real `TON_IoT` Zeek flows (`2,274` entities, `3,522` edges; `TGN ROC-AUC=0.997, F1=0.974, ECE=0.014`)
+- [x] Upgraded `TemporalCyberGraph.extract_subgraph` with explicit `investigation_role` labels (`CONFIRMED_EVIDENCE`, `ATTACK_ASSOCIATED`, `CONTEXTUAL_NEIGHBOR`, `UNRESOLVED`)
+
+### Phase 23 — Independent Cyber Range Evaluation & Improved Recurrent Safe RL
+**Status:** `COMPLETE (Verified)`
+- [x] Built independent CAGE-inspired Cyber Range (`backend/simulation/independent_range/range_env.py`) with 4-stage Red-Team FSM, decoys, service restoration, and 2 unseen topologies (`cage_unseen_bank_16`, `cage_unseen_hospital_15`)
+- [x] Passed all 6/6 formal `FrozenSafetyShield` independence checks (`backend/simulation/independent_range/shield_audit.py`) with `0` policy violations
+- [x] Implemented upgraded **`RecurrentSafePPOAgent` (GRU-GAE + safe warm-start + Lagrangian bounds)** cutting Level 2 Twin damage by `55%` and false containments by `56%` vs stateless `ConstrainedSafePPO`, alongside multi-seed evaluation in `research/reports/phase23_independent_range_benchmark.json`
+
+### Phase 24 — Operational Deployment, Fault-Injection & Release Hardening
+**Status:** `COMPLETE (Verified)`
+- [x] 4-stage dual-control `ExecutionMaturity` ladder (`SIMULATED`, `ISOLATED_LAB`, `AUTHORIZED_TEST_NETWORK`, `PRODUCTION_APPROVED`)
+- [x] All 8 fault-injection tests passing (`tests/security/test_phase24_operational_validation.py`): concurrent worker race, cross-restart SQLite approval replay, policy drift, adapter failure, receipt crash reconciliation, in-flight Emergency Stop abort, scoped adapter boundary, and sustained `>= 1,000 EPS` Zeek telemetry verification
+- [x] Authored [OPERATIONAL_RUNBOOKS.md](OPERATIONAL_RUNBOOKS.md), fixed `tests/end_to_end` + CycloneDX SBOMs + frontend build in `ci-release-validation.yml`, updated `README.md` with explicit limitations, verified full suite, and tagged **`v2.1.0`**

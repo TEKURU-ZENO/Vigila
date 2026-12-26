@@ -45,7 +45,29 @@ jobs:
           assert p17['is_synthetic'] is True
           assert len(p17['training_seeds']) >= 3
           assert all(r['total_policy_violations'] == 0 for r in p17['unseen_topologies'])
+
+          p21 = json.loads(pathlib.Path('research/reports/phase21_full_scale_benchmark.json').read_text())
+          assert p21['is_synthetic'] is False
+          assert pathlib.Path('research/reports/phase21_data_partition_manifest.json').exists()
+
+          p22 = json.loads(pathlib.Path('research/reports/phase22_graph_validation_v2.json').read_text())
+          assert 'real_world_ton_iot_graph' in p22
+          assert 'synthetic_shortcut_audits_g7_g11' in p22
+
+          p23 = json.loads(pathlib.Path('research/reports/phase23_independent_range_benchmark.json').read_text())
+          assert p23['is_synthetic'] is True
+          assert p23['shield_independence_audit']['all_passed'] is True
           print('All research benchmark provenance and safety schemas validated.')
+          "
+
+      - name: Execute live fast reproducibility smoke run (Phase 15 graph + Phase 23 shield audit)
+        run: |
+          uv run python -c "
+          from research.experiments.phase15_graph_validation import run_phase15_graph_validation
+          rep = run_phase15_graph_validation(n_bootstrap=100, seed=42)
+          assert rep['leakage_audit']['passed'] is True
+          assert rep['deterministic_shuffled_replay_verified'] is True
+          print('Live Phase 15 reproducibility smoke test passed.')
           "
 
       - name: Run research integrity, leakage & RL safety tests

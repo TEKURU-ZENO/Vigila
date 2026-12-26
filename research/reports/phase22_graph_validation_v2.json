@@ -1,0 +1,416 @@
+{
+  "benchmark_id": "phase22_real_world_graph_and_shortcut_audits",
+  "generated_at_utc": "2026-12-26T06:22:02.507099+00:00",
+  "seed": 42,
+  "synthetic_shortcut_audits_g7_g11": {
+    "is_synthetic": true,
+    "baseline_tgn_netA": {
+      "pr_auc": 1.0,
+      "f1": 0.97561
+    },
+    "G8_temporal_scrambling": {
+      "pr_auc": 0.60958,
+      "f1": 0.34483,
+      "delta_f1": -0.63078,
+      "honest_interpretation": "F1 degraded under timestamp scrambling, indicating temporal signal reliance."
+    },
+    "G9_entity_identifier_permutation": {
+      "pr_auc": 0.99969,
+      "f1": 0.99115,
+      "identifier_shortcut_detected": false
+    },
+    "G10_confounding_feature_ablation": {
+      "node_type_onehot": {
+        "pr_auc": 0.9767,
+        "f1": 0.97561
+      },
+      "degree_channels": {
+        "pr_auc": 0.96973,
+        "f1": 0.88372
+      },
+      "risk_score_channel": {
+        "pr_auc": 1.0,
+        "f1": 0.97561
+      },
+      "temporal_age_span_channels": {
+        "pr_auc": 0.65552,
+        "f1": 0.44828
+      }
+    },
+    "G7_G11_independent_generator_peer_mesh_transfer": {
+      "n_target_entities": 143,
+      "n_malicious_entities": 43,
+      "tgn_zero_shot": {
+        "roc_auc": {
+          "point": 0.89012,
+          "ci_95": [
+            0.80823,
+            0.95652
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.87998,
+          "ci_95": [
+            0.79892,
+            0.9447
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.79518,
+          "ci_95": [
+            0.69231,
+            0.88095
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.07,
+          "ci_95": [
+            0.02,
+            0.12
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      },
+      "tabular_xgboost_zero_shot": {
+        "roc_auc": {
+          "point": 0.84651,
+          "ci_95": [
+            0.77694,
+            0.90884
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.63361,
+          "ci_95": [
+            0.52473,
+            0.78749
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.52055,
+          "ci_95": [
+            0.37756,
+            0.65061
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.11,
+          "ci_95": [
+            0.05,
+            0.17
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    }
+  },
+  "real_world_ton_iot_graph": {
+    "is_synthetic": false,
+    "source_dataset": "research\\datasets\\raw\\TON_IoT_train_test_network.csv",
+    "upstream_rows": 211043,
+    "flows_ingested": 25000,
+    "graph_nodes": 2274,
+    "graph_edges": 3522,
+    "eval_entities": 910,
+    "eval_attack_entities": 426,
+    "eval_benign_entities": 484,
+    "models": [
+      {
+        "model": "tabular_xgboost_real_ton_iot",
+        "roc_auc": {
+          "point": 0.99885,
+          "ci_95": [
+            0.99767,
+            0.99973
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.99862,
+          "ci_95": [
+            0.99721,
+            0.99968
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.98837,
+          "ci_95": [
+            0.9815,
+            0.99532
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0186,
+          "ci_95": [
+            0.00826,
+            0.03001
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.00618,
+          "ci_95": [
+            0.00437,
+            0.01409
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      },
+      {
+        "model": "static_graphsage_real_ton_iot",
+        "roc_auc": {
+          "point": 0.9934,
+          "ci_95": [
+            0.98926,
+            0.99686
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.99269,
+          "ci_95": [
+            0.98827,
+            0.99661
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.96512,
+          "ci_95": [
+            0.95341,
+            0.97658
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.03926,
+          "ci_95": [
+            0.02273,
+            0.05785
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.02544,
+          "ci_95": [
+            0.02197,
+            0.03949
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      },
+      {
+        "model": "static_gat_real_ton_iot",
+        "roc_auc": {
+          "point": 0.99102,
+          "ci_95": [
+            0.98282,
+            0.99693
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.99322,
+          "ci_95": [
+            0.98827,
+            0.99703
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.96449,
+          "ci_95": [
+            0.95124,
+            0.97586
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.05372,
+          "ci_95": [
+            0.03306,
+            0.07438
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.01595,
+          "ci_95": [
+            0.01095,
+            0.02703
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      },
+      {
+        "model": "tgn_full_temporal_real_ton_iot",
+        "roc_auc": {
+          "point": 0.99657,
+          "ci_95": [
+            0.99327,
+            0.99911
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.99652,
+          "ci_95": [
+            0.99344,
+            0.999
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.97322,
+          "ci_95": [
+            0.96137,
+            0.98252
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.03099,
+          "ci_95": [
+            0.01653,
+            0.04654
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.01499,
+          "ci_95": [
+            0.00914,
+            0.02536
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      },
+      {
+        "model": "tgn_no_timestamps_real_ton_iot",
+        "roc_auc": {
+          "point": 0.98869,
+          "ci_95": [
+            0.98249,
+            0.99407
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.98345,
+          "ci_95": [
+            0.97429,
+            0.99113
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.97685,
+          "ci_95": [
+            0.96666,
+            0.98603
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.03306,
+          "ci_95": [
+            0.0186,
+            0.04959
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.01468,
+          "ci_95": [
+            0.00869,
+            0.02502
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    ],
+    "investigation_subgraph_role_breakdown": {
+      "seed_entity": "ip:192.168.1.37",
+      "total_subgraph_nodes": 260,
+      "role_counts": {
+        "CONTEXTUAL_NEIGHBOR": 235,
+        "ATTACK_ASSOCIATED": 24,
+        "CONFIRMED_EVIDENCE": 1
+      }
+    }
+  }
+}

@@ -308,10 +308,33 @@ class TemporalCyberGraph:
             visited.update(next_frontier)
             frontier = next_frontier
 
+        # Classify every returned node by evidence role (Audit Section 3: separate attack vs contextual entities)
+        direct_neighbors: set[str] = set()
+        for seed_id in resolved_seeds:
+            if seed_id in undirected:
+                direct_neighbors.update(undirected.neighbors(seed_id))
+        sub_edges = [rec.to_dict() for rec in self._edge_records.values() if rec.src_id in visited and rec.dst_id in visited]
+        nodes_with_evidence = {e["src_id"] for e in sub_edges if e["source_event_ids"]} | {
+            e["dst_id"] for e in sub_edges if e["source_event_ids"]
+        }
+
+        def _classify_role(nid: str) -> str:
+            meta = self.nodes_meta[nid]
+            if nid in resolved_seeds and nid in nodes_with_evidence:
+                return "CONFIRMED_EVIDENCE"
+            if meta.risk_score >= 0.50 or meta.node_type in {NodeType.ALERT, NodeType.THREAT_INTEL}:
+                return "ATTACK_ASSOCIATED"
+            if nid in direct_neighbors and nid in nodes_with_evidence:
+                return "ATTACK_ASSOCIATED"
+            if nid in visited and nid in nodes_with_evidence:
+                return "CONTEXTUAL_NEIGHBOR"
+            return "UNRESOLVED"
+
         sub_nodes = [
             {
                 "node_id": nid,
                 "node_type": self.nodes_meta[nid].node_type.value,
+                "investigation_role": _classify_role(nid),
                 "risk_score": round(self.nodes_meta[nid].risk_score, 4),
                 "first_seen": self.nodes_meta[nid].first_seen.isoformat(),
                 "last_seen": self.nodes_meta[nid].last_seen.isoformat(),
@@ -320,7 +343,6 @@ class TemporalCyberGraph:
             for nid in sorted(visited)
             if nid in self.nodes_meta
         ]
-        sub_edges = [rec.to_dict() for rec in self._edge_records.values() if rec.src_id in visited and rec.dst_id in visited]
         return {"nodes": sub_nodes, "edges": sub_edges, "seed_nodes": sorted(resolved_seeds)}
 
     def to_pyg_data(

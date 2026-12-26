@@ -56,6 +56,7 @@ class PairedBootstrapTest:
             "diff_a_minus_b": round(self.diff_a_minus_b, 5),
             "ci_95": [round(self.ci_95_low, 5), round(self.ci_95_high, 5)],
             "p_value_two_sided": round(self.p_value_two_sided, 6),
+            "p_value_resolution_floor": round(1.0 / (self.n_resamples + 1), 6),
             "adjusted_p_value": round(self.adjusted_p_value, 6) if self.adjusted_p_value is not None else None,
             "significant_alpha_005": self.significant_alpha_005,
             "n_resamples": self.n_resamples,
@@ -189,9 +190,11 @@ def paired_bootstrap_compare(
         diffs[i] = float(fn(y[idx], sa[idx]) - fn(y[idx], sb[idx]))
 
     lo, hi = np.quantile(diffs, [0.025, 0.975])
-    # Two-sided bootstrap p-value testing H0: diff == 0
-    p_le = float(np.mean(diffs <= 0.0))
-    p_ge = float(np.mean(diffs >= 0.0))
+    # Finite-sample Phipson-Smyth bootstrap p-value floor (count + 1) / (B + 1): never reports literal 0.0!
+    count_le = int(np.sum(diffs <= 0.0))
+    count_ge = int(np.sum(diffs >= 0.0))
+    p_le = float((count_le + 1) / (n_resamples + 1))
+    p_ge = float((count_ge + 1) / (n_resamples + 1))
     p_two_sided = min(1.0, 2.0 * min(p_le, p_ge))
     return PairedBootstrapTest(
         metric=metric_name,

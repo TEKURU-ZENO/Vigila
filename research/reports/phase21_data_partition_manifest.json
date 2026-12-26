@@ -1,0 +1,559 @@
+{
+  "manifest_version": "2.1.0",
+  "generated_at_utc": "2026-12-26T06:19:52.813000+00:00",
+  "feature_compatibility_version": "2.0.0",
+  "dedup_mode": "raw_preserve_repeats",
+  "datasets": {
+    "cicids2017": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "Friday-WorkingHours-Morning.pcap_ISCX.csv": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b"
+      },
+      "upstream_rows": 703245,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.08532,
+      "scale_tier": "EXPANDED_FULL_CAPTURE_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.37727
+    },
+    "unsw_nb15": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "UNSW_NB15_training-set.csv": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa"
+      },
+      "upstream_rows": 175341,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.34219,
+      "scale_tier": "EXPANDED_RAW_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.68082
+    },
+    "ton_iot": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "TON_IoT_train_test_network.csv": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974"
+      },
+      "upstream_rows": 211043,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.2843,
+      "scale_tier": "EXPANDED_RAW_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.76308
+    },
+    "nsl_kdd": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "NSL_KDD_test.csv": "c037e0a40883235d780af2b428a27de2d820e6b96113cf758447644382d99637"
+      },
+      "upstream_rows": 34394,
+      "loaded_rows": 34394,
+      "fraction_of_upstream": 1.0,
+      "scale_tier": "FULL_DATASET",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.65509
+    }
+  },
+  "transfers": {
+    "cicids2017_to_unsw_nb15": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "preprocessing_sha256": "64cbfea7f95672a994ccb27597d757fdf1e0d03c3fcdbf4206b0c0eb710f254c",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 30000,
+        "test_rows": 30000,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "9c023875d813ce8e",
+        "test_row_id_sha256": "ab1e42dfa7ced5fc",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    },
+    "cicids2017_to_ton_iot": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio",
+        "dst_port_bucket"
+      ],
+      "preprocessing_sha256": "34f53308e084b7210a88cf6cd351f7e997fc84d9aab82599ae7f5f166e4e0c29",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 30000,
+        "test_rows": 30000,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "9c023875d813ce8e",
+        "test_row_id_sha256": "ab1e42dfa7ced5fc",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    },
+    "cicids2017_to_nsl_kdd": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "preprocessing_sha256": "64cbfea7f95672a994ccb27597d757fdf1e0d03c3fcdbf4206b0c0eb710f254c",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 17190,
+        "test_rows": 17204,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "c59d0e32c81175ee",
+        "test_row_id_sha256": "a50b9ca10ccee2d3",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    },
+    "unsw_nb15_to_cicids2017": {
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "preprocessing_sha256": "bea2973f58363eeb9eab94ee5a42ea6574f3c66a29fffd287508fbc25d0c4176",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 30000,
+        "test_rows": 30000,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "9c023875d813ce8e",
+        "test_row_id_sha256": "ab1e42dfa7ced5fc",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    },
+    "unsw_nb15_to_ton_iot": {
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "ton_iot",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "preprocessing_sha256": "bea2973f58363eeb9eab94ee5a42ea6574f3c66a29fffd287508fbc25d0c4176",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 30000,
+        "test_rows": 30000,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "9c023875d813ce8e",
+        "test_row_id_sha256": "ab1e42dfa7ced5fc",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    },
+    "unsw_nb15_to_nsl_kdd": {
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "nsl_kdd",
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "preprocessing_sha256": "bea2973f58363eeb9eab94ee5a42ea6574f3c66a29fffd287508fbc25d0c4176",
+      "source_partition": {
+        "train_rows": 45000,
+        "val_rows": 15000,
+        "train_blocks": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18
+        ],
+        "val_blocks": [
+          3,
+          7,
+          11,
+          15,
+          19
+        ],
+        "train_row_id_sha256": "ba853107efaf140e",
+        "val_row_id_sha256": "3aa0abf277cd00d4"
+      },
+      "target_partition": {
+        "split_strategy": "disjoint_alternating_session_blocks_non_transductive",
+        "adapt_rows": 17190,
+        "test_rows": 17204,
+        "adapt_blocks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "test_blocks": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19
+        ],
+        "adapt_row_id_sha256": "c59d0e32c81175ee",
+        "test_row_id_sha256": "a50b9ca10ccee2d3",
+        "adapt_test_overlap_rows": 0
+      },
+      "target_labels_used_in_adaptation": false
+    }
+  }
+}

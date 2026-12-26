@@ -25,14 +25,24 @@ jobs:
       - name: Sync all dependencies
         run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
 
-      - name: Run Security, Red-Team & E2E Validation Suite
-        run: uv run pytest tests/security tests/e2e -v
+      - name: Run Security, Red-Team & End-to-End Validation Suite
+        run: uv run pytest tests/security tests/end_to_end -v
+
+      - name: Validate Kubernetes & Docker Compose Manifests
+        run: |
+          python -c "
+          import pathlib, yaml
+          for path in ('docker-compose.yml', 'infrastructure/k8s/vigilia-api.yaml'):
+              docs = list(yaml.safe_load_all(pathlib.Path(path).read_text(encoding='utf-8')))
+              assert len(docs) >= 1
+          print('Container and Kubernetes manifests validated.')
+          "
 
       - name: Verify Reproducibility Manifest SHA-256 Checksums
         run: |
           python -c "
           import hashlib, json, pathlib
-          manifest = json.loads(pathlib.Path('research/REPRODUCIBILITY_MANIFEST.json').read_text())
+          manifest = json.loads(pathlib.Path('research/REPRODUCIBILITY_MANIFEST.json').read_text(encoding='utf-8'))
           for rel_path, expected_sha in manifest['artifact_sha256'].items():
               p = pathlib.Path(rel_path)
               assert p.exists(), f'Missing release artifact: {rel_path}'
@@ -41,16 +51,61 @@ jobs:
           print(f'Verified {len(manifest[\"artifact_sha256\"])} release artifacts.')
           "
 
-      - name: Generate Python & Node SBOM (Dependency Inventory JSON)
+      - name: Generate CycloneDX-Structured Python & Node SBOMs
         run: |
-          uv pip list --format=json > sbom-python.json
-          node -e "const pkg=require('./frontend/package.json'); console.log(JSON.stringify({name:pkg.name,version:pkg.version,dependencies:pkg.dependencies,devDependencies:pkg.devDependencies},null,2));" > sbom-frontend.json
+          uv pip list --format=json > raw-py-deps.json
+          python -c "
+          import json, pathlib
+          py_deps = json.loads(pathlib.Path('raw-py-deps.json').read_text(encoding='utf-8'))
+          cdx_py = {
+              'bomFormat': 'CycloneDX',
+              'specVersion': '1.5',
+              'version': 1,
+              'components': [{'type': 'library', 'name': d['name'], 'version': d['version'], 'purl': f'pkg:pypi/{d[\"name\"]}@{d[\"version\"]}'} for d in py_deps],
+          }
+          pathlib.Path('sbom-python.cdx.json').write_text(json.dumps(cdx_py, indent=2), encoding='utf-8')
+          lock = json.loads(pathlib.Path('frontend/package-lock.json').read_text(encoding='utf-8'))
+          pkgs = lock.get('packages', {})
+          cdx_js = {
+              'bomFormat': 'CycloneDX',
+              'specVersion': '1.5',
+              'version': 1,
+              'components': [
+                  {'type': 'library', 'name': k.replace('node_modules/', ''), 'version': v.get('version', 'unknown'), 'purl': f'pkg:npm/{k.replace(\"node_modules/\", \"\")}@{v.get(\"version\", \"unknown\")}'}
+                  for k, v in pkgs.items() if k.startswith('node_modules/')
+              ],
+          }
+          pathlib.Path('sbom-frontend.cdx.json').write_text(json.dumps(cdx_js, indent=2), encoding='utf-8')
+          "
 
-      - name: Upload SBOM Artifacts
+      - name: Upload Release SBOM & Manifest Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: vigilia-release-sbom
+          retention-days: 90
           path: |
-            sbom-python.json
-            sbom-frontend.json
+            sbom-python.cdx.json
+            sbom-frontend.cdx.json
             research/REPRODUCIBILITY_MANIFEST.json
+
+  release-frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked dependencies, Typecheck & Production Build
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build

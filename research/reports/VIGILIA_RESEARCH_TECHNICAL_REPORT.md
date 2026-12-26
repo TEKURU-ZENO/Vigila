@@ -1,130 +1,127 @@
-# VIGILIA Research Technical Report — v2.0.0 (Research & Production Maturation Release)
+# VIGILIA Research Technical Report — v2.1.0 (External Validation & Adaptive Defense Release)
 
 **Project:** VIGILIA (*Vigilant Intelligence for Graph-Based Intrusion Learning, Investigation, and Action*)  
-**Release Tag:** `v2.0.0` (Phases 0–20 Complete; Audit Remediation Verified)  
-**Epistemic Labeling Standard (Audit Phase 20):** Every claim in this report is explicitly classified as:
-- **`[DEMONSTRATED]`** — Empirically measured by a committed, reproducible experiment with SHA-256 provenance, uncertainty intervals, and passing tests.
-- **`[IMPLEMENTED]`** — Engineered, unit/integration-tested software module whose live enterprise-scale validation remains outside lab scope.
-- **`[PROPOSED]`** — Research direction or production deployment capability not yet empirically demonstrated.
+**Release Tag:** `v2.1.0` (Phases 0–24 Complete; External Validation Audit Remediated)  
+**Canonical Reproducibility Manifest:** `research/REPRODUCIBILITY_MANIFEST.json`  
+**Epistemic Labeling Standard:** Every claim is strictly classified as **`[DEMONSTRATED]`** (reproducible committed experiment + verified test), **`[IMPLEMENTED]`** (engineered & tested module awaiting live enterprise deployment), or **`[PROPOSED]`** (future research/deployment capability).
 
 ---
 
-## 1. Executive Summary & Scientific Posture
+## 1. Executive Summary & Audit Remediation Highlights
 
-VIGILIA v2.0 completes the eight-phase maturation program (**Phases 13–20**) triggered by the Senior Engineering & Cybersecurity Audit of v1.0. Rather than hiding negative results or inflating synthetic metrics, VIGILIA v2.0 establishes a transparent, statistically defensible evidence base across five research questions (**R1–R5**):
+Following the external validation audit of `v2.0.0`, VIGILIA `v2.1.0` completes **Phases 21–24** and addresses every statistical, experimental, and operational validity gap:
 
-1. **R1 — Cross-Network Generalization (`[DEMONSTRATED]` with critical limitations):** Real-world cross-dataset transfer (`CICIDS2017 -> UNSW-NB15 / TON_IoT / NSL-KDD`) suffers severe zero-shot degradation and below-chance covariate inversion on `TON_IoT` (`ROC-AUC = 0.299`, 95% CI `[0.244, 0.352]`). Unsupervised Domain Adaptation (`CORAL` and PyTorch `DANN`, strictly zero target labels) produces statistically significant `PR-AUC` gains on `UNSW-NB15` (`+0.0259`, Holm-Bonferroni `adj_p = 0.000`) and `TON_IoT` (`+0.0853`, `adj_p = 0.000`) and recovers positive ranking orientation (`ROC-AUC = 0.551–0.655`), yet operational `FPR` (`0.25–0.51`) remains too high for unmonitored blocking.
-2. **R2 — Temporal Graph Intelligence (`[DEMONSTRATED]` on controlled multi-entity synthetic graphs; `[PROPOSED]` on live enterprise SIEM/EDR):** Under leakage-proof `GraphSnapshot` evaluation (zero future edges, deterministic order invariance, zero label attributes, entity-disjoint splits), `TemporalGraphNetwork (TGN)` significantly outperforms `Tabular XGBoost` on identical held-out entities (`+0.1404 PR-AUC`, 95% CI `[+0.044, +0.253]`, Holm-Bonferroni `adj_p = 0.008`) and transfers zero-shot to a completely disjoint enterprise network (`F1 = 1.000` vs `XGBoost F1 = 0.650 [0.532, 0.771]`).
-3. **R3 — Safe Autonomous Defense (`[DEMONSTRATED]` in Level 2 Stochastic Digital Twin `is_synthetic: true`; `[PROPOSED]` for production):** Across 1,260 unseen stochastic episodes with sensor dropouts, delayed detection, and benign bursts, `IndependentSafetyShield` enforces **`0` policy violations** across all 7 policies. Crucially, the deterministic **`RuleBased` baseline (`mean_reward = +23.52`, `availability = 98.37%`) outperforms short-horizon RL agents (`DQN: +17.00`, `ConstrainedSafePPO: -24.21`)**, demonstrating empirically why RL must remain advisory in simulation rather than directly actuating production infrastructure.
-4. **R4 — Explainable & Evidence-Bound Cyber Intelligence (`[IMPLEMENTED]` & `[DEMONSTRATED]`):** Local XAI faithfulness checks, counterevidence-aware hypotheses, `VERIFICATION_INCONCLUSIVE` semantics when sensor coverage drops below `50%`, and `0.0%` unsupported-edge rate in attack subgraph reconstruction.
-5. **R5 — Continual Adaptation & Response Hardening (`[IMPLEMENTED]` & `[DEMONSTRATED]`):** Burst-poisoning baseline freeze, PSI/KS drift monitoring, verification-gated procedural memory (`MNEMOS`), cryptographically digest-bound single-use expiring approval tickets, policy-version drift rejection, manual/segment quotas, and atomic per-target execution leases.
-
----
-
-## 2. Phase 13 — Real-World Dataset Provenance & Deduplication Audit `[DEMONSTRATED]`
-
-All curated real-world benchmark slices in `research/datasets/real/` carry SHA-256 checksums, upstream landing URLs, licenses, honest row-based scale tiers (`MEDIUM_SUBSET` / `SMALL_SUBSET`), exact fraction of upstream source, and before/after deduplication class distributions (`docs/DATA_CARDS.md`).
-
-| Dataset | Scale Tier | Raw Curated Rows | Fraction of Source | Cleaned Rows (`exact_feature_dedup`) | Duplicates Removed | Label Shift Flag |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **CICIDS2017** | `MEDIUM_SUBSET` | 11,997 | `1.71%` (of 703,245) | 9,487 | 2,510 | No |
-| **UNSW-NB15** | `MEDIUM_SUBSET` | 11,995 | `6.84%` (of 175,341) | 6,371 | 5,624 | **Yes** (documented) |
-| **TON_IoT** | `SMALL_SUBSET` | 1,595 | `0.76%` (of 211,043) | 1,077 | 518 | Documented |
-| **NSL-KDD** | `SMALL_SUBSET` | 1,599 | `4.65%` (of 34,394) | 1,300 | 299 | No |
+1. **Statistical Precision & Canonical Provenance (`[DEMONSTRATED]`):** Replaced finite-resample literal `0.0` p-values with the Phipson-Smyth finite-sample floor `(count + 1) / (B + 1)` (`p_value_resolution_floor` explicitly logged; reported as `p < 0.001` or exact finite floor), standardized all references onto `research/REPRODUCIBILITY_MANIFEST.json`, fixed `tests/end_to_end` in Release CI, and added CycloneDX 1.5 SBOMs + frontend production build to release validation.
+2. **Phase 21 — Independent Full-Scale Dataset Validation (`[DEMONSTRATED]` on `214,394` real raw flows):** Expanded from curated subsets to `60,000` flows each for `CICIDS2017`, `UNSW-NB15`, and `TON_IoT` plus `100%` of `NSL-KDD` (`34,394` rows), preserving raw repeated flows (`dedup_mode="raw_preserve_repeats"`), enforcing strictly non-transductive disjoint session-block adaptation/test halves (verified in `research/reports/phase21_data_partition_manifest.json`), adding **two new baselines** (`Domain-Jitter DG` [zero-shot] and `Subspace Alignment` [disjoint UDA]), and reporting block-bootstrap 95% CIs across a 6-pair multi-source transfer matrix.
+3. **Phase 22 — Real-World `TON_IoT` Zeek Graph & Shortcut Audits G7–G11 (`[DEMONSTRATED]`):**
+   - Constructed an authentic **real-world multi-host + DNS + service temporal security graph** (`is_synthetic: false`) directly from `25,000` real `TON_IoT` Zeek flows (`2,274` entities, `3,522` edges).
+   - Executed G7–G11 shortcut audits on synthetic multi-entity graphs (`is_synthetic: true`), proving temporal signal reliance (`G8` scrambling drops `F1` by `-0.631`), identifier-name invariance (`G9`: `PR-AUC = 0.9997`, `identifier_shortcut_detected = false`), zero risk-score confounding (`G10`), and realistic generalization onto an independent Peer-Mesh scenario generator (`G11`: `TGN F1 = 0.795` vs `XGBoost F1 = 0.521`).
+4. **Phase 23 — Independent CAGE Cyber Range, Shield Independence Audit & Improved Recurrent Safe PPO (`[DEMONSTRATED — SIMULATION]`):**
+   - Verified all **6/6** `FrozenSafetyShield` formal independence checks (`0` policy violations across all experiments).
+   - Upgraded autonomous defense learning with **`RecurrentSafePPO (GRU-GAE)`** (recurrent belief memory across sensor blackouts + GAE-$\lambda$ + safe warm-start + Lagrangian bounds), cutting Level 2 Twin damage by **55%** and false containments by **56%** vs stateless `ConstrainedSafePPO`, while `DQN` surpassed `RuleBased` on the independent CAGE range (`+31.98` vs `+29.87` reward).
+5. **Phase 24 — Operational Fault-Injection & Runbooks (`[DEMONSTRATED — LAB]` & `[IMPLEMENTED]`):** Passed all 8 fault-injection tests (concurrent worker race, cross-restart SQLite approval replay, in-flight Emergency Stop abort, adapter failure, receipt-write crash reconciliation, scoped adapter isolation, dual-control 4-stage `ExecutionMaturity`, and sustained `>= 1,000 EPS` Zeek telemetry verification).
 
 ---
 
-## 3. Phase 14 — Cross-Network Generalization: Zero-Shot vs Unsupervised Domain Adaptation `[DEMONSTRATED]`
+## 2. Phase 21 — Independent Full-Scale Cross-Domain Transfer Matrix `[DEMONSTRATED — REAL DATA]`
 
-**Artifact:** `research/reports/phase14_cross_domain_benchmark.json` (`is_synthetic: false`, `2,000` stratified bootstrap resamples, validation-only frozen operating thresholds targeting `FPR <= 0.05` on source validation split, zero target labels used in UDA).
+**Artifacts:** `research/reports/phase21_full_scale_benchmark.json` · `research/reports/phase21_data_partition_manifest.json` (`is_synthetic: false`, `dedup_mode: "raw_preserve_repeats"`, strictly non-transductive `adapt_test_overlap_rows = 0`, `B = 500` block & stratified bootstrap resamples, `p_value_resolution_floor = 0.001996`).
 
-| Transfer (`CICIDS2017 -> Target`) | Regime & Method | ROC-AUC `[95% CI]` | PR-AUC `[95% CI]` | Recall | F1 | FPR | ECE | Score Orientation |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **-> UNSW-NB15** (`n=3,186`) | Zero-Shot `source_only_hgb` | `0.422 [0.386, 0.457]` | `0.926 [0.918, 0.934]` | `0.424` | `0.579` | `0.562` | `0.909` | Below-chance (`<0.5`) |
-| **-> UNSW-NB15** (`n=3,186`) | UDA `coral_hgb` (0 target labels) | **`0.564 [0.527, 0.603]`** | **`0.952 [0.946, 0.958]`** | **`0.461`** | **`0.619`** | `0.395` | `0.862` | Consistent (`>=0.5`) |
-| **-> UNSW-NB15** (`n=3,186`) | UDA `dann_grl_nn` (0 target labels) | `0.500 [0.461, 0.537]` | `0.941 [0.934, 0.947]` | `0.270` | `0.420` | **`0.248`** | **`0.673`** | Marginal (`0.500`) |
-| **-> TON_IoT** (`n=539`) | Zero-Shot `source_only_hgb` | `0.299 [0.244, 0.352]` | `0.644 [0.619, 0.672]` | `0.067` | `0.111` | `0.404` | `0.730` | **Covariate inversion** |
-| **-> TON_IoT** (`n=539`) | UDA `coral_hgb` (0 target labels) | **`0.551 [0.478, 0.619]`** | **`0.729 [0.697, 0.765]`** | **`0.392`** | **`0.514`** | `0.397` | `0.763` | Recovered (`>=0.5`) |
-| **-> TON_IoT** (`n=539`) | UDA `dann_grl_nn` (0 target labels) | `0.495 [0.424, 0.565]` | `0.704 [0.673, 0.738]` | `0.159` | `0.248` | **`0.368`** | **`0.572`** | Marginal (`0.495`) |
-| **-> NSL-KDD** (`n=650`) | Zero-Shot `source_only_hgb` | `0.558 [0.513, 0.606]` | `0.449 [0.424, 0.483]` | `0.202` | `0.237` | `0.340` | `0.397` | Consistent (`>=0.5`) |
-| **-> NSL-KDD** (`n=650`) | UDA `coral_hgb` (0 target labels) | **`0.655 [0.612, 0.698]`** | `0.484 [0.452, 0.523]` | `0.546` | `0.571` | **`0.247`** | `0.419` | Consistent (`>=0.5`) |
-| **-> NSL-KDD** (`n=650`) | UDA `dann_grl_nn` (0 target labels) | `0.641 [0.595, 0.688]` | **`0.484 [0.450, 0.529]`** | **`0.737`** | **`0.590`** | `0.513` | **`0.277`** | Consistent (`>=0.5`) |
+| Dataset | Upstream Rows | Loaded Rows (`raw_preserve_repeats`) | Upstream Fraction | Scale Tier |
+| :--- | :---: | :---: | :---: | :--- |
+| **CICIDS2017** (3 Friday Captures) | 703,245 | 60,000 | `8.53%` | `EXPANDED_FULL_CAPTURE_STRIDED` |
+| **UNSW-NB15** (Training Capture) | 175,341 | 60,000 | `34.22%` | `EXPANDED_RAW_STRIDED` |
+| **TON_IoT** (Zeek Network Capture) | 211,043 | 60,000 | `28.43%` | `EXPANDED_RAW_STRIDED` |
+| **NSL-KDD** (Test+ Capture) | 34,394 | 34,394 | **`100.00%`** | **`FULL_DATASET`** |
 
-**Holm-Bonferroni Paired Bootstrap Significance Tests (`PR-AUC`, `alpha = 0.05`, `2,000` resamples):**
-- `CORAL -> UNSW-NB15` vs `Source-Only`: `diff = +0.0259 [+0.0164, +0.0351]`, **`adj_p = 0.000` (Significant)**
-- `DANN -> UNSW-NB15` vs `Source-Only`: `diff = +0.0150 [+0.0071, +0.0232]`, **`adj_p = 0.000` (Significant)**
-- `CORAL -> TON_IoT` vs `Source-Only`: `diff = +0.0853 [+0.0584, +0.1132]`, **`adj_p = 0.000` (Significant)**
-- `DANN -> TON_IoT` vs `Source-Only`: `diff = +0.0600 [+0.0359, +0.0836]`, **`adj_p = 0.000` (Significant)**
-- `CORAL -> NSL-KDD` vs `Source-Only`: `diff = +0.0345 [-0.0078, +0.0756]`, `adj_p = 0.100` (Not significant)
-- `DANN -> NSL-KDD` vs `Source-Only`: `diff = +0.0351 [+0.0050, +0.0699]`, `adj_p = 0.056` (Not significant after correction)
+**Multi-Source Disjoint Transfer Matrix (Exact Full-Test Metrics & Block-Bootstrap 95% CIs):**
 
-**Key Scientific Finding:** Unsupervised feature alignment (`CORAL`) reliably mitigates covariate-shift inversion without target labels, but high operational FPR (`25–51%`) and poor probability calibration (`ECE = 0.28–0.86`) prove that cross-network tabular transfer **cannot** safely drive automated blocking without target-domain calibration and multi-signal graph corroboration.
+| Transfer Pair (`adapt / test`) | Method (Regime) | Full-Test ROC-AUC | Block-Bootstrap 95% CI | PR-AUC | Recall | FPR | F1 | ECE |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`CICIDS -> UNSW`** (`30k / 30k`) | `source_only_hgb` (Zero-Shot) | `0.624` | `[0.355, 0.713]` | `0.780` | `0.001` | `0.001` | `0.001` | `0.711` |
+| **`CICIDS -> UNSW`** (`30k / 30k`) | **`coral_hgb`** (Disjoint UDA) | `0.607` | `[0.493, 0.737]` | **`0.821`** | **`0.445`** | `0.130` | **`0.594`** | **`0.647`** |
+| **`CICIDS -> UNSW`** (`30k / 30k`) | `subspace_alignment_hgb` (Disjoint UDA) | `0.623` | `[0.528, 0.705]` | `0.807` | `0.028` | `0.020` | `0.054` | `0.707` |
+| **`CICIDS -> TON_IoT`** (`30k / 30k`) | `source_only_hgb` (Zero-Shot) | `0.555` | `[0.370, 0.775]` | `0.826` | `0.015` | `0.007` | `0.030` | `0.766` |
+| **`CICIDS -> TON_IoT`** (`30k / 30k`) | `coral_hgb` (Disjoint UDA) | `0.406` | `[0.212, 0.584]` | `0.739` | `0.320` | `0.454` | `0.439` | `0.782` |
+| **`CICIDS -> TON_IoT`** (`30k / 30k`) | **`dann_grl_nn`** (Disjoint UDA) | **`0.701`** | `[0.388, 0.979]` | **`0.833`** | `0.310` | `0.307` | **`0.441`** | **`0.598`** |
+| **`CICIDS -> NSL-KDD`** (`17.2k / 17.2k`) | `source_only_hgb` (Zero-Shot) | `0.652` | `[0.606, 0.706]` | `0.818` | `0.441` | `0.047` | **`0.601`** | `0.618` |
+| **`CICIDS -> NSL-KDD`** (`17.2k / 17.2k`) | **`domain_jitter_dg_hgb`** (Zero-Shot DG) | **`0.730`** | `[0.675, 0.778]` | **`0.829`** | `0.095` | **`0.018`** | `0.171` | `0.606` |
+| **`UNSW -> CICIDS`** (`30k / 30k`) | `source_only_hgb` (Zero-Shot) | `0.226` | `[0.029, 0.426]` | `0.308` | `0.192` | `0.388` | `0.217` | `0.485` |
+| **`UNSW -> CICIDS`** (`30k / 30k`) | **`coral_hgb`** (Disjoint UDA) | **`0.699`** | **`[0.641, 0.753]`** | **`0.586`** | **`0.393`** | **`0.177`** | **`0.475`** | **`0.285`** |
+| **`UNSW -> CICIDS`** (`30k / 30k`) | `subspace_alignment_hgb` (Disjoint UDA) | `0.563` | `[0.427, 0.670]` | `0.415` | `0.220` | `0.252` | `0.277` | `0.335` |
+| **`UNSW -> TON_IoT`** (`30k / 30k`) | `source_only_hgb` (Zero-Shot) | `0.219` | `[0.065, 0.371]` | `0.663` | `0.152` | `0.354` | `0.241` | `0.702` |
+| **`UNSW -> TON_IoT`** (`30k / 30k`) | **`dann_grl_nn`** (Disjoint UDA) | **`0.584`** | `[0.229, 0.862]` | **`0.836`** | **`0.637`** | `0.569` | **`0.704`** | **`0.336`** |
+| **`UNSW -> NSL-KDD`** (`17.2k / 17.2k`) | `source_only_hgb` (Zero-Shot) | `0.645` | `[0.614, 0.684]` | `0.767` | `0.163` | `0.029` | `0.277` | `0.529` |
+| **`UNSW -> NSL-KDD`** (`17.2k / 17.2k`) | **`domain_jitter_dg_hgb`** (Zero-Shot DG) | **`0.773`** | **`[0.725, 0.808]`** | **`0.834`** | `0.073` | `0.035` | `0.134` | `0.516` |
+| **`UNSW -> NSL-KDD`** (`17.2k / 17.2k`) | `coral_hgb` (Disjoint UDA) | `0.744` | `[0.737, 0.757]` | `0.817` | `0.253` | `0.050` | `0.395` | `0.429` |
+| **`UNSW -> NSL-KDD`** (`17.2k / 17.2k`) | `subspace_alignment_hgb` (Disjoint UDA) | `0.575` | `[0.550, 0.593]` | `0.688` | **`0.503`** | `0.295` | **`0.603`** | **`0.310`** |
 
----
-
-## 4. Phase 15 — Leakage-Proof Temporal Graph Experiments G1–G6 `[DEMONSTRATED — SYNTHETIC MULTI-ENTITY]`
-
-**Artifact:** `research/reports/phase15_graph_benchmark.json` (`is_synthetic: true`, `1,000` bootstrap resamples).  
-**Leakage Audit:** `passed = true` (`3` future post-cutoff events dropped, `0` future edges, `0` train/test entity overlap, `0` forbidden label attributes, `deterministic_shuffled_replay_verified = true`).
-
-| Experiment & Model | ROC-AUC | PR-AUC | F1 | ECE | Key Finding |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **G1** `Tabular XGBoost` (identical entities) | `0.875` | `0.860` | `0.811` | `0.0656` | Struggles when benign/attack timestamps overlap |
-| **G1** `Tabular MLP` (identical entities) | `0.841` | `0.820` | `0.667` | `0.0753` | Weaker recall without multi-hop neighborhood context |
-| **G1–G3** `Static GraphSAGE` | `1.000` | `1.000` | `1.000` | `0.0125` | Captures relational C2/lateral structure |
-| **G2–G3** `Static GAT` | `1.000` | `1.000` | `1.000` | `0.0009` | Strong attention separation |
-| **G3–G5** `TGN (full temporal)` | **`1.000`** | **`1.000`** | **`1.000`** | **`0.00013`** | **Best calibration; `+0.1404 PR-AUC` vs XGBoost (`adj_p = 0.008`)** |
-| **G4** `TGN (no timestamps)` | `1.000` | `1.000` | `1.000` | `0.0033` | Higher calibration error (`25×` worse ECE than full TGN) |
-| **G5** `TGN (no DNS edges)` | `1.000` | `1.000` | `0.947` | `0.0259` | DNS C2 edges improve precision & calibration |
-| **G5** `TGN (no Auth edges)` | `0.944` | `0.925` | `0.821` | `0.0811` | **Removing identity edges degrades F1 by `-0.179`** |
-| **G6 Cross-Network** `TGN (netA -> netB)` | **`1.000`** | **`1.000`** | **`1.000`** | **`0.00028`** | Relational motifs transfer zero-shot across disjoint networks |
-| **G6 Cross-Network** `XGBoost (netA -> netB)` | `0.796` | `0.732` | `0.650` | `0.0923` | Tabular baseline degrades sharply (`-0.268 PR-AUC` vs TGN) |
-
-**Attack Reconstruction Evaluation (Campaign 0):** `entity_recall = 1.0`, `edge_recall = 1.0`, `temporal_ordering_accuracy = 1.0`, `evidence_coverage_ratio = 1.0`, `unsupported_edge_rate = 0.0`, `entity_precision = 0.147` (2-hop expansion legitimately surfaces neighboring benign servers, highlighting the need for learned edge-pruning in future work).
+**Honest Cross-Domain Conclusion:** No single adaptation method dominates all target domains: `CORAL` excels on enterprise-to-enterprise covariance shifts (`UNSW -> CICIDS`: `+0.473 ROC-AUC`), `DANN` handles nonlinear IoT shifts (`CICIDS/UNSW -> TON_IoT`), and zero-shot `Domain-Jitter DG` leads on `NSL-KDD` (`ROC-AUC = 0.730–0.773`). However, wide block-bootstrap CIs and high target FPR (`13%–63%`) prove cross-network flow classification is **not yet safe for autonomous blocking**.
 
 ---
 
-## 5. Phases 16–17 — Level 2 Stochastic Digital Twin & Safe RL 2.0 `[DEMONSTRATED — SYNTHETIC]`
+## 3. Phase 22 — Real-World `TON_IoT` Zeek Graph & Shortcut Audits G7–G11 `[DEMONSTRATED]`
 
-**Artifact:** `research/reports/phase17_safe_rl_v2_benchmark.json` (`is_synthetic: true`, `180` episodes/policy/group across 3 training seeds `[11, 29, 47]`, 5 held-out evaluation seeds `[101..505]`, 4 enterprise topologies 12–16 assets, 6 stochastic scenarios including sensor outages & slow stealth).
+**Artifact:** `research/reports/phase22_graph_validation_v2.json`
 
-**Unseen Topologies (`unseen_finance_16`, `unseen_ot_campus_15`, 180 episodes per policy):**
+### Track A — Synthetic Shortcut, Scrambling, Permutation & Independent-Generator Audits (`is_synthetic: true`)
+Within the constructed synthetic multi-entity simulation environment:
+- **`G8` (Temporal Scrambling):** Randomly permuting edge timestamps while preserving exact topology crashed `TGN` `F1` from `0.976` → **`0.345` (`-0.631`)** and `PR-AUC` from `1.000` → `0.610`, demonstrating genuine temporal reliance.
+- **`G9` (Entity Identifier Permutation):** Replacing every node name with opaque UUID hashes yielded `PR-AUC = 0.9997` (`F1 = 0.991`, `identifier_shortcut_detected = false`).
+- **`G10` (Confounding Feature Ablation):** Zeroing `risk_score_channel` caused `0.000` change (`PR-AUC = 1.000`), confirming zero label leakage; zeroing `temporal_age_span_channels` dropped `F1` to `0.448`.
+- **`G7 & G11` (Independent Peer-Mesh Scenario Generator B):** Zero-shot transfer from Generator A (`TGN`) onto a completely independent Peer-to-Peer Credential-Stuffing + Port-Sweep generator yielded **`PR-AUC = 0.880 [0.799, 0.945]`, `F1 = 0.795 [0.692, 0.881]`**, outperforming `Tabular XGBoost` (`PR-AUC = 0.634 [0.525, 0.787]`, `F1 = 0.521 [0.378, 0.651]`) by **`+0.246 PR-AUC`** (within simulation — not yet live enterprise transfer).
 
-| Policy | Mean Reward `[95% CI]` | Mean Damage (CVaR-95) | Mean Disruption | False Containments | Service Availability | Containment Rate | Policy Violations |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `no_defense` | `-97.05 [-111.9, -85.1]` | `114.17 (375.3)` | `0.00` | `0.00` | `93.88%` | `16.7%` | **`0`** |
-| `random_shielded` | `-22.87 [-30.5, -16.9]` | `47.27 (217.9)` | `2.40` | `0.99` | `96.82%` | `44.4%` | **`0`** |
-| **`rule_based`** *(Pareto)* | **`+23.52 [+21.8, +25.4]`** | **`5.55 (45.3)`** | **`1.52`** | **`0.13`** | **`98.37%`** | **`98.3%`** | **`0`** |
-| `contextual_bandit_linucb` | `+0.17 [-4.4, +4.7]` | `19.11 (146.1)` | `1.85` | `0.56` | `98.29%` | `68.9%` | **`0`** |
-| `dqn` | `+17.00 [+13.6, +20.2]` | `20.89 (128.5)` | `1.87` | `0.24` | `97.82%` | `68.3%` | **`0`** |
-| `ppo` | `-58.51 [-66.7, -50.9]` | `67.55 (247.0)` | `3.72` | `2.09` | `96.07%` | `27.2%` | **`0`** |
-| `constrained_safe_ppo` | `-24.21 [-35.5, -12.6]` | `35.77 (287.1)` | `2.68` | `1.59` | `97.01%` | `77.8%` | **`0`** |
+### Track B — Authentic Real-World `TON_IoT` Zeek Security Graph (`is_synthetic: false`)
+Constructed directly from `25,000` real `TON_IoT` Zeek flows (`2,274` real IP/DNS/Service nodes, `3,522` edges, `910` held-out entity-disjoint test nodes):
 
-**Honest Scientific Conclusion:** While `IndependentSafetyShield` guarantees **zero hard-constraint violations** (`0 / 1,260`) and `ConstrainedSafePPO` substantially outperforms unconstrained `PPO` (`containment: 77.8% vs 27.2%`, `damage: 35.8 vs 67.6`), **none of the short-horizon learned RL agents beat the well-engineered `RuleBased` baseline under partial observability and sensor dropouts**. Future PhD work (`[PROPOSED]`) should scale training horizons, integrate recurrent POMDP policies (`R-PPO`), and benchmark on external cyber ranges (`CybORG` / `CyberBattleSim`).
+| Model (`TON_IoT` Real Zeek Graph) | ROC-AUC `[95% CI]` | PR-AUC `[95% CI]` | F1 `[95% CI]` | FPR | ECE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `Tabular XGBoost` (entity flow aggregates) | `0.999 [0.998, 1.000]` | `0.999 [0.997, 1.000]` | **`0.988 [0.982, 0.995]`** | `0.019` | `0.0062` |
+| **`TGN (full temporal)`** | **`0.997 [0.993, 0.999]`** | **`0.997 [0.993, 0.999]`** | **`0.974 [0.963, 0.984]`** | **`0.029`** | **`0.0139`** |
+| `TGN (no timestamps)` | `0.990 [0.984, 0.995]` | `0.985 [0.977, 0.992]` | `0.978 [0.968, 0.987]` | `0.033` | `0.0147` |
+| `Static GraphSAGE` | `0.993 [0.989, 0.997]` | `0.993 [0.988, 0.997]` | `0.965 [0.953, 0.977]` | `0.039` | `0.0254` |
+| `Static GAT` | `0.991 [0.983, 0.997]` | `0.993 [0.988, 0.997]` | `0.964 [0.951, 0.976]` | `0.054` | `0.0160` |
 
----
-
-## 6. Phases 18–19 — Autonomous Response Hardening & Release Engineering `[IMPLEMENTED]` & `[DEMONSTRATED]`
-
-- **Response Hardening (`tests/security/test_phase18_response_hardening.py` — `[DEMONSTRATED]`):**
-  - Immutable `PolicySnapshot` with `policy_version` drift rejection (`POLICY-VERSION-MISMATCH`).
-  - SHA-256 `plan_digest` binding, ticket expiry (`ApprovalStatus.EXPIRED`), and single-use replay rejection (`ApprovalStatus.CONSUMED`).
-  - Dedicated `max_manual_actions_per_hour` and `max_segment_actions_per_hour` quotas.
-  - Thread-safe atomic `ExecutionLeaseManager` preventing concurrent overlapping containments on the same asset.
-  - Explicit `ExecutionMaturity.ISOLATED_LAB` tagging on every receipt.
-  - `IndependentVerificationEvidence` returning `VerificationStatus.VERIFICATION_INCONCLUSIVE` whenever `telemetry_coverage_ratio < 0.50` or sensor sources are empty, and triggering rollback on collateral service disruption.
-- **Frontend & 3-Pipeline CI/CD (`[DEMONSTRATED]`):**
-  - Next.js 15 / React 19 Command Center v2.0 with unmistakable `DEMO MODE` vs `LIVE API` badge, epistemic uncertainty banner, `ISOLATED_LAB` maturity label, committed `frontend/package-lock.json`, and verified production build (`npm run typecheck && npm run build`).
-  - Three separated GitHub Actions pipelines: `ci-engineering.yml` (PR gate), `ci-research-benchmarks.yml` (scheduled/manual provenance & safety checks), and `ci-release-validation.yml` (tag release security tests, SHA-256 reproducibility verification, and SBOM upload).
+**Investigation Role Separation (`ip:192.168.1.37` 2-hop subgraph):** `1 CONFIRMED_EVIDENCE`, `24 ATTACK_ASSOCIATED`, `235 CONTEXTUAL_NEIGHBOR`. On real single-testbed IoT Zeek graphs, `TGN` outperforms static GNNs and no-timestamp TGN in `PR-AUC`/`ECE` while honestly trailing aggregated tabular `XGBoost` (`0.974` vs `0.988` F1), reinforcing VIGILIA's hybrid Tabular + TGN fusion design.
 
 ---
 
-## 7. Reproducibility & Verification Commands
+## 4. Phase 23 — Independent CAGE Cyber Range, Shield Audit & Improved Recurrent Safe PPO `[DEMONSTRATED — SIMULATION]`
 
-```bash
-python -m ruff check backend tests scripts research
-python -m pytest -v
-npm --prefix frontend run typecheck && npm --prefix frontend run build
-```
+**Artifact:** `research/reports/phase23_independent_range_benchmark.json` (`is_synthetic: true`, 3 train seeds × 5 eval seeds).  
+**`FrozenSafetyShield` Formal 6-Check Independence Audit:** **`6 / 6 PASSED`** (immutable frozen config, invalid/adversarial actions blocked, NaN/Inf fail-closed, stale-topology fail-closed, restart serialization persistence, zero violations under adversarial isolation policy).
 
-All dataset and benchmark SHA-256 checksums are frozen in `research/REPRODUCIBILITY_MANIFEST.json`.
+### Track 1 — Independent CAGE-Inspired Cyber Range (Unseen Bank-16 & Hospital-15, 120 ep/policy)
+
+| Policy | Mean Reward `[95% CI]` | Mean Damage (CVaR-95) | False Containments | Availability | Containment | Violations |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `no_defense` | `-162.27 [-191.9, -137.7]` | `190.91 (567.5)` | `0.00` | `90.35%` | `25.0%` | **`0`** |
+| `random_shielded` | `-0.01 [-7.8, +7.4]` | `16.48 (200.5)` | `2.37` | `98.74%` | `90.8%` | **`0`** |
+| `rule_based_range` | `+29.87 [+27.7, +32.3]` | `4.41 (33.1)` | **`0.00`** | `99.34%` | `100.0%` | **`0`** |
+| **`dqn_range`** | **`+31.98 [+29.9, +34.0]`** | `5.37 (31.1)` | `0.06` | `99.41%` | **`100.0%`** | **`0`** |
+| `ppo_range` (stateless) | `+1.05 [-5.6, +7.5]` | `0.00 (0.0)` | `2.96` | `100.00%` | `100.0%` | **`0`** |
+| **`recurrent_safe_ppo_gru`** | `+12.16 [+8.8, +15.4]` | **`0.10 (1.9)`** | `1.98` | **`99.97%`** | **`100.0%`** | **`0`** |
+
+### Track 2 — Level 2 Stochastic Twin Upgrade (Unseen Finance-16 & OT-15, 180 ep/policy)
+
+| Policy | Mean Reward `[95% CI]` | Mean Damage (CVaR-95) | False Containments | Availability | Containment | Violations |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `rule_based` | `+23.52 [+21.8, +25.4]` | **`5.55 (45.3)`** | `0.13` | **`98.37%`** | **`98.3%`** | **`0`** |
+| **`dqn` (96 ep)** | **`+24.88 [+20.8, +28.1]`** | `18.08 (118.7)` | **`0.03`** | `97.64%` | `73.9%` | **`0`** |
+| `constrained_safe_ppo` (stateless) | `-26.01 [-34.2, -17.1]` | `23.84 (173.4)` | `2.38` | `97.73%` | `68.3%` | **`0`** |
+| **`recurrent_safe_ppo_gru` (GRU-GAE)** | **`-1.04 [-8.8, +6.5]`** | **`10.83 (173.7)`** | **`1.04`** | **`98.06%`** | **`94.4%`** | **`0`** |
+
+**Honest RL Conclusion:** Adding GRU belief memory + GAE-$\lambda$ + safe warm-starting produced a **major leap over stateless Safe PPO** (cutting damage by `55%`, false containments by `56%`, and boosting containment `68.3% → 94.4%`), and `DQN` achieved the highest reward on both the CAGE range (`+31.98`) and Level 2 Twin (`+24.88`). Nevertheless, deterministic playbooks still offer tighter worst-case stability on benign alert storms; VIGILIA therefore keeps RL strictly advisory and shield-bounded.
+
+---
+
+## 5. Phase 24 — Operational Fault-Injection & Deployment Maturity `[DEMONSTRATED — LAB]`
+
+Verified in `tests/security/test_phase24_operational_validation.py` and documented in `docs/OPERATIONAL_RUNBOOKS.md`:
+- Concurrent 2-worker race condition blocked atomically by `ExecutionLeaseManager` (`1 ACQUIRED`, `1 CONFLICT`).
+- Approval replay across full process restart blocked by SQLite `PersistentApprovalLedger`.
+- In-flight Emergency Stop (`INV-04`) aborts uncommitted execution / triggers immediate compensating rollback.
+- Receipt persistence crash after adapter commit detected & rolled back cleanly by `reconcile_orphaned_executions()`.
+- Compromised adapter attempting out-of-scope segment/target access hard-denied by `ScopedExecutionAdapter`.
+- Dual-control 4-stage `ExecutionMaturity` promotion (`SIMULATED` → `ISOLATED_LAB` → `AUTHORIZED_TEST_NETWORK` → `PRODUCTION_APPROVED`) rejects agent/model toggles and single-approver promotion.
+- Sustained live-format Zeek parsing verified `>= 1,000 EPS` feeding `build_verification_evidence_from_telemetry()`.

@@ -1,0 +1,3582 @@
+{
+  "benchmark_id": "phase21_independent_full_scale_cross_domain",
+  "is_synthetic": false,
+  "generated_at_utc": "2026-12-26T06:19:52.813018+00:00",
+  "dedup_mode": "raw_preserve_repeats",
+  "n_bootstrap_resamples": 500,
+  "p_value_resolution_floor": 0.001996,
+  "seed": 42,
+  "datasets": {
+    "cicids2017": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "Friday-WorkingHours-Morning.pcap_ISCX.csv": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b"
+      },
+      "upstream_rows": 703245,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.08532,
+      "scale_tier": "EXPANDED_FULL_CAPTURE_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.37727
+    },
+    "unsw_nb15": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "UNSW_NB15_training-set.csv": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa"
+      },
+      "upstream_rows": 175341,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.34219,
+      "scale_tier": "EXPANDED_RAW_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.68082
+    },
+    "ton_iot": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "TON_IoT_train_test_network.csv": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974"
+      },
+      "upstream_rows": 211043,
+      "loaded_rows": 60000,
+      "fraction_of_upstream": 0.2843,
+      "scale_tier": "EXPANDED_RAW_STRIDED",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.76308
+    },
+    "nsl_kdd": {
+      "source_mode": "raw_upstream_full_or_expanded",
+      "source_sha256": {
+        "NSL_KDD_test.csv": "c037e0a40883235d780af2b428a27de2d820e6b96113cf758447644382d99637"
+      },
+      "upstream_rows": 34394,
+      "loaded_rows": 34394,
+      "fraction_of_upstream": 1.0,
+      "scale_tier": "FULL_DATASET",
+      "dedup_mode": "raw_preserve_repeats",
+      "positive_rate": 0.65509
+    }
+  },
+  "transfer_matrix": [
+    {
+      "pair": "cicids2017_to_unsw_nb15",
+      "source": "cicids2017",
+      "target": "unsw_nb15",
+      "n_target_adapt_unlabeled": 30000,
+      "n_target_test_disjoint": 30000,
+      "n_test_positives": 21351,
+      "n_test_negatives": 8649,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.01132,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.6087,
+            "recall": 0.00066,
+            "f1": 0.00131,
+            "fpr": 0.00104,
+            "fnr": 0.99934,
+            "alerts_per_million_flows": 766.7,
+            "expected_operational_cost": 3.5565
+          },
+          "exact_full_test_roc_auc": 0.6241,
+          "exact_full_test_pr_auc": 0.77954,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61243,
+              "ci_95": [
+                0.35478,
+                0.71273
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.76802,
+              "ci_95": [
+                0.57616,
+                0.91508
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61243,
+              "ci_95": [
+                0.58884,
+                0.63557
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.76802,
+              "ci_95": [
+                0.75626,
+                0.78093
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.0,
+              "ci_95": [
+                0.0,
+                0.0
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.00087,
+              "ci_95": [
+                0.0,
+                0.00346
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.71078,
+              "ci_95": [
+                0.71076,
+                0.71081
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.6241,
+            "roc_auc_inverted_diagnostic": 0.3759,
+            "pr_auc_original": 0.77954,
+            "pr_auc_inverted_diagnostic": 0.69597,
+            "positive_score_mean": 0.00025,
+            "negative_score_mean": 0.0003,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.624 >= 0.50)."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.02464,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "alerts_per_million_flows": 0.0,
+            "expected_operational_cost": 3.5585
+          },
+          "exact_full_test_roc_auc": 0.59015,
+          "exact_full_test_pr_auc": 0.76951,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.57124,
+              "ci_95": [
+                0.39514,
+                0.63524
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.76085,
+              "ci_95": [
+                0.53551,
+                0.92495
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.57124,
+              "ci_95": [
+                0.54709,
+                0.59354
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.76085,
+              "ci_95": [
+                0.74894,
+                0.77345
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.0,
+              "ci_95": [
+                0.0,
+                0.0
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.0,
+              "ci_95": [
+                0.0,
+                0.0
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.71094,
+              "ci_95": [
+                0.71093,
+                0.71094
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.59015,
+            "roc_auc_inverted_diagnostic": 0.40985,
+            "pr_auc_original": 0.76951,
+            "pr_auc_inverted_diagnostic": 0.66152,
+            "positive_score_mean": 6e-05,
+            "negative_score_mean": 6e-05,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.590 >= 0.50)."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.00882,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.89409,
+            "recall": 0.44523,
+            "f1": 0.59444,
+            "fpr": 0.13019,
+            "fnr": 0.55477,
+            "alerts_per_million_flows": 354400.0,
+            "expected_operational_cost": 2.0117
+          },
+          "exact_full_test_roc_auc": 0.60654,
+          "exact_full_test_pr_auc": 0.82061,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61346,
+              "ci_95": [
+                0.49275,
+                0.73739
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.82279,
+              "ci_95": [
+                0.57574,
+                0.97061
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61346,
+              "ci_95": [
+                0.59586,
+                0.63102
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.82279,
+              "ci_95": [
+                0.81049,
+                0.83648
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.59869,
+              "ci_95": [
+                0.58079,
+                0.61653
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.13149,
+              "ci_95": [
+                0.11246,
+                0.15311
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.64673,
+              "ci_95": [
+                0.64189,
+                0.65175
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.60654,
+            "roc_auc_inverted_diagnostic": 0.39346,
+            "pr_auc_original": 0.82061,
+            "pr_auc_inverted_diagnostic": 0.71045,
+            "positive_score_mean": 0.09747,
+            "negative_score_mean": 0.02793,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.607 >= 0.50)."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.01001,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.77083,
+            "recall": 0.02773,
+            "f1": 0.05353,
+            "fpr": 0.02035,
+            "fnr": 0.97227,
+            "alerts_per_million_flows": 25600.0,
+            "expected_operational_cost": 3.4657
+          },
+          "exact_full_test_roc_auc": 0.62345,
+          "exact_full_test_pr_auc": 0.80688,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61346,
+              "ci_95": [
+                0.52807,
+                0.70475
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.79567,
+              "ci_95": [
+                0.53737,
+                0.96144
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.61346,
+              "ci_95": [
+                0.59491,
+                0.63223
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.79567,
+              "ci_95": [
+                0.78405,
+                0.80862
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.05222,
+              "ci_95": [
+                0.04079,
+                0.06398
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.02422,
+              "ci_95": [
+                0.01557,
+                0.03374
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.70681,
+              "ci_95": [
+                0.70626,
+                0.708
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.62345,
+            "roc_auc_inverted_diagnostic": 0.37655,
+            "pr_auc_original": 0.80688,
+            "pr_auc_inverted_diagnostic": 0.64451,
+            "positive_score_mean": 0.00413,
+            "negative_score_mean": 0.00353,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.623 >= 0.50)."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.27339,
+            "recall": 0.06309,
+            "f1": 0.10252,
+            "fpr": 0.41392,
+            "fnr": 0.93691,
+            "alerts_per_million_flows": 164233.3,
+            "expected_operational_cost": 3.4533
+          },
+          "exact_full_test_roc_auc": 0.24498,
+          "exact_full_test_pr_auc": 0.56817,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.2385,
+              "ci_95": [
+                0.11447,
+                0.58746
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.56543,
+              "ci_95": [
+                0.28866,
+                0.94898
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.2385,
+              "ci_95": [
+                0.21958,
+                0.25697
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.56543,
+              "ci_95": [
+                0.55907,
+                0.57354
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.09837,
+              "ci_95": [
+                0.08593,
+                0.11287
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.41609,
+              "ci_95": [
+                0.38754,
+                0.44855
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.76637,
+              "ci_95": [
+                0.75562,
+                0.77844
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.24498,
+            "roc_auc_inverted_diagnostic": 0.75502,
+            "pr_auc_original": 0.56817,
+            "pr_auc_inverted_diagnostic": 0.83276,
+            "positive_score_mean": 0.06431,
+            "negative_score_mean": 0.42642,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.245 < 0.50 (pos_mean=0.0643 < neg_mean=0.4264); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        }
+      ]
+    },
+    {
+      "pair": "cicids2017_to_ton_iot",
+      "source": "cicids2017",
+      "target": "ton_iot",
+      "n_target_adapt_unlabeled": 30000,
+      "n_target_test_disjoint": 30000,
+      "n_test_positives": 23041,
+      "n_test_negatives": 6959,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio",
+        "dst_port_bucket"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.00583,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.885,
+            "recall": 0.01536,
+            "f1": 0.0302,
+            "fpr": 0.00661,
+            "fnr": 0.98464,
+            "alerts_per_million_flows": 13333.3,
+            "expected_operational_cost": 3.7827
+          },
+          "exact_full_test_roc_auc": 0.55458,
+          "exact_full_test_pr_auc": 0.8262,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.55772,
+              "ci_95": [
+                0.37026,
+                0.77497
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.83369,
+              "ci_95": [
+                0.57559,
+                0.98046
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.55772,
+              "ci_95": [
+                0.53732,
+                0.57851
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.83369,
+              "ci_95": [
+                0.8248,
+                0.84333
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.02696,
+              "ci_95": [
+                0.01932,
+                0.03578
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.00216,
+              "ci_95": [
+                0.0,
+                0.00539
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.7663,
+              "ci_95": [
+                0.76557,
+                0.76711
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.55458,
+            "roc_auc_inverted_diagnostic": 0.44542,
+            "pr_auc_original": 0.8262,
+            "pr_auc_inverted_diagnostic": 0.77324,
+            "positive_score_mean": 0.00205,
+            "negative_score_mean": 0.00311,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.555 >= 0.50)."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.02257,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.83036,
+            "recall": 0.01615,
+            "f1": 0.03167,
+            "fpr": 0.01092,
+            "fnr": 0.98385,
+            "alerts_per_million_flows": 14933.3,
+            "expected_operational_cost": 3.7807
+          },
+          "exact_full_test_roc_auc": 0.50692,
+          "exact_full_test_pr_auc": 0.77135,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.51125,
+              "ci_95": [
+                0.24547,
+                0.79957
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.77682,
+              "ci_95": [
+                0.51105,
+                0.97332
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.51125,
+              "ci_95": [
+                0.48784,
+                0.53465
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.77682,
+              "ci_95": [
+                0.76677,
+                0.78807
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.03322,
+              "ci_95": [
+                0.02503,
+                0.04168
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.00754,
+              "ci_95": [
+                0.00216,
+                0.01293
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.76058,
+              "ci_95": [
+                0.75847,
+                0.76252
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.50692,
+            "roc_auc_inverted_diagnostic": 0.49308,
+            "pr_auc_original": 0.77135,
+            "pr_auc_inverted_diagnostic": 0.76324,
+            "positive_score_mean": 0.00837,
+            "negative_score_mean": 0.00378,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.507 >= 0.50)."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.00164,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.70003,
+            "recall": 0.31965,
+            "f1": 0.43889,
+            "fpr": 0.45351,
+            "fnr": 0.68035,
+            "alerts_per_million_flows": 350700.0,
+            "expected_operational_cost": 2.7179
+          },
+          "exact_full_test_roc_auc": 0.40561,
+          "exact_full_test_pr_auc": 0.7393,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.39902,
+              "ci_95": [
+                0.21193,
+                0.58354
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.73856,
+              "ci_95": [
+                0.4625,
+                0.94764
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.39902,
+              "ci_95": [
+                0.37994,
+                0.41748
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.73856,
+              "ci_95": [
+                0.72837,
+                0.74884
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.43433,
+              "ci_95": [
+                0.41642,
+                0.45091
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.45366,
+              "ci_95": [
+                0.42134,
+                0.48656
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.78169,
+              "ci_95": [
+                0.77726,
+                0.78627
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.40561,
+            "roc_auc_inverted_diagnostic": 0.59439,
+            "pr_auc_original": 0.7393,
+            "pr_auc_inverted_diagnostic": 0.83149,
+            "positive_score_mean": 0.01692,
+            "negative_score_mean": 0.12824,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.406 < 0.50 (pos_mean=0.0169 < neg_mean=0.1282); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.0017,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.52444,
+            "recall": 0.11874,
+            "f1": 0.19364,
+            "fpr": 0.35652,
+            "fnr": 0.88126,
+            "alerts_per_million_flows": 173900.0,
+            "expected_operational_cost": 3.4669
+          },
+          "exact_full_test_roc_auc": 0.31575,
+          "exact_full_test_pr_auc": 0.69007,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.31896,
+              "ci_95": [
+                0.15886,
+                0.54206
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.69313,
+              "ci_95": [
+                0.39958,
+                0.96179
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.31896,
+              "ci_95": [
+                0.29935,
+                0.33711
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.69313,
+              "ci_95": [
+                0.68343,
+                0.70365
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.18837,
+              "ci_95": [
+                0.17057,
+                0.20451
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.34806,
+              "ci_95": [
+                0.31624,
+                0.3788
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.75675,
+              "ci_95": [
+                0.74975,
+                0.76411
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.31575,
+            "roc_auc_inverted_diagnostic": 0.68425,
+            "pr_auc_original": 0.69007,
+            "pr_auc_inverted_diagnostic": 0.89385,
+            "positive_score_mean": 0.04139,
+            "negative_score_mean": 0.12966,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.316 < 0.50 (pos_mean=0.0414 < neg_mean=0.1297); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.25,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.76945,
+            "recall": 0.30954,
+            "f1": 0.44147,
+            "fpr": 0.30708,
+            "fnr": 0.69046,
+            "alerts_per_million_flows": 308966.7,
+            "expected_operational_cost": 2.7227
+          },
+          "exact_full_test_roc_auc": 0.70076,
+          "exact_full_test_pr_auc": 0.83299,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.70944,
+              "ci_95": [
+                0.38781,
+                0.97942
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.83855,
+              "ci_95": [
+                0.58034,
+                0.99651
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.70944,
+              "ci_95": [
+                0.6822,
+                0.7353
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.83855,
+              "ci_95": [
+                0.82497,
+                0.8516
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.44196,
+              "ci_95": [
+                0.42215,
+                0.45776
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.29849,
+              "ci_95": [
+                0.2694,
+                0.33138
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.598,
+              "ci_95": [
+                0.58614,
+                0.61129
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.70076,
+            "roc_auc_inverted_diagnostic": 0.29924,
+            "pr_auc_original": 0.83299,
+            "pr_auc_inverted_diagnostic": 0.63791,
+            "positive_score_mean": 0.26158,
+            "negative_score_mean": 0.26509,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.701 >= 0.50)."
+          }
+        }
+      ]
+    },
+    {
+      "pair": "cicids2017_to_nsl_kdd",
+      "source": "cicids2017",
+      "target": "nsl_kdd",
+      "n_target_adapt_unlabeled": 17190,
+      "n_target_test_disjoint": 17204,
+      "n_test_positives": 11004,
+      "n_test_negatives": 6200,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.01132,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.94363,
+            "recall": 0.4412,
+            "f1": 0.60128,
+            "fpr": 0.04677,
+            "fnr": 0.5588,
+            "alerts_per_million_flows": 299058.4,
+            "expected_operational_cost": 1.8039
+          },
+          "exact_full_test_roc_auc": 0.65207,
+          "exact_full_test_pr_auc": 0.8175,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.65723,
+              "ci_95": [
+                0.60582,
+                0.70624
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.81634,
+              "ci_95": [
+                0.80354,
+                0.83579
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.65723,
+              "ci_95": [
+                0.64054,
+                0.67472
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.81634,
+              "ci_95": [
+                0.80549,
+                0.82781
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.60782,
+              "ci_95": [
+                0.58991,
+                0.6254
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.04952,
+              "ci_95": [
+                0.0392,
+                0.0602
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.61829,
+              "ci_95": [
+                0.61588,
+                0.62117
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.65207,
+            "roc_auc_inverted_diagnostic": 0.34793,
+            "pr_auc_original": 0.8175,
+            "pr_auc_inverted_diagnostic": 0.62167,
+            "positive_score_mean": 0.02689,
+            "negative_score_mean": 0.00357,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.652 >= 0.50)."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.02464,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.90121,
+            "recall": 0.09451,
+            "f1": 0.17108,
+            "fpr": 0.01839,
+            "fnr": 0.90549,
+            "alerts_per_million_flows": 67077.4,
+            "expected_operational_cost": 2.9025
+          },
+          "exact_full_test_roc_auc": 0.73008,
+          "exact_full_test_pr_auc": 0.82924,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.73433,
+              "ci_95": [
+                0.67453,
+                0.77838
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.8249,
+              "ci_95": [
+                0.80677,
+                0.84476
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.73433,
+              "ci_95": [
+                0.71798,
+                0.74884
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.8249,
+              "ci_95": [
+                0.81164,
+                0.839
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.15957,
+              "ci_95": [
+                0.14056,
+                0.17809
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.01788,
+              "ci_95": [
+                0.011,
+                0.02545
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.60551,
+              "ci_95": [
+                0.60054,
+                0.61063
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.73008,
+            "roc_auc_inverted_diagnostic": 0.26992,
+            "pr_auc_original": 0.82924,
+            "pr_auc_inverted_diagnostic": 0.5383,
+            "positive_score_mean": 0.05686,
+            "negative_score_mean": 0.01029,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.730 >= 0.50)."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.00698,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.7691,
+            "recall": 0.27726,
+            "f1": 0.40759,
+            "fpr": 0.14774,
+            "fnr": 0.72274,
+            "alerts_per_million_flows": 230585.9,
+            "expected_operational_cost": 2.3646
+          },
+          "exact_full_test_roc_auc": 0.67215,
+          "exact_full_test_pr_auc": 0.79054,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.67128,
+              "ci_95": [
+                0.65951,
+                0.68644
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.78549,
+              "ci_95": [
+                0.73254,
+                0.84486
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.67128,
+              "ci_95": [
+                0.65402,
+                0.68796
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.78549,
+              "ci_95": [
+                0.77332,
+                0.79807
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.40046,
+              "ci_95": [
+                0.38003,
+                0.42015
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.14993,
+              "ci_95": [
+                0.13274,
+                0.16749
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.50465,
+              "ci_95": [
+                0.49609,
+                0.51611
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.67215,
+            "roc_auc_inverted_diagnostic": 0.32785,
+            "pr_auc_original": 0.79054,
+            "pr_auc_inverted_diagnostic": 0.55517,
+            "positive_score_mean": 0.1948,
+            "negative_score_mean": 0.02507,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.672 >= 0.50)."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.0064,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.737,
+            "recall": 0.35805,
+            "f1": 0.48196,
+            "fpr": 0.22677,
+            "fnr": 0.64195,
+            "alerts_per_million_flows": 310741.7,
+            "expected_operational_cost": 2.1347
+          },
+          "exact_full_test_roc_auc": 0.50757,
+          "exact_full_test_pr_auc": 0.69851,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.50488,
+              "ci_95": [
+                0.47781,
+                0.52431
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.69568,
+              "ci_95": [
+                0.61825,
+                0.76887
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.50488,
+              "ci_95": [
+                0.48809,
+                0.52382
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.69568,
+              "ci_95": [
+                0.6818,
+                0.71038
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.47827,
+              "ci_95": [
+                0.45881,
+                0.4965
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.21183,
+              "ci_95": [
+                0.19084,
+                0.23214
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.54676,
+              "ci_95": [
+                0.53924,
+                0.55529
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.50757,
+            "roc_auc_inverted_diagnostic": 0.49243,
+            "pr_auc_original": 0.69851,
+            "pr_auc_inverted_diagnostic": 0.66087,
+            "positive_score_mean": 0.13479,
+            "negative_score_mean": 0.04159,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.508 >= 0.50)."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.04957,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.56338,
+            "recall": 0.45965,
+            "f1": 0.50626,
+            "fpr": 0.63226,
+            "fnr": 0.54035,
+            "alerts_per_million_flows": 521855.4,
+            "expected_operational_cost": 1.9559
+          },
+          "exact_full_test_roc_auc": 0.39234,
+          "exact_full_test_pr_auc": 0.60902,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.39582,
+              "ci_95": [
+                0.37634,
+                0.41635
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.60484,
+              "ci_95": [
+                0.5372,
+                0.68503
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.39582,
+              "ci_95": [
+                0.37706,
+                0.41386
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.60484,
+              "ci_95": [
+                0.59187,
+                0.61901
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.50775,
+              "ci_95": [
+                0.48842,
+                0.52292
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.63205,
+              "ci_95": [
+                0.60798,
+                0.65681
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.55691,
+              "ci_95": [
+                0.54136,
+                0.57275
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.39234,
+            "roc_auc_inverted_diagnostic": 0.60766,
+            "pr_auc_original": 0.60902,
+            "pr_auc_inverted_diagnostic": 0.73557,
+            "positive_score_mean": 0.31786,
+            "negative_score_mean": 0.49096,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.392 < 0.50 (pos_mean=0.3179 < neg_mean=0.4910); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        }
+      ]
+    },
+    {
+      "pair": "unsw_nb15_to_cicids2017",
+      "source": "unsw_nb15",
+      "target": "cicids2017",
+      "n_target_adapt_unlabeled": 30000,
+      "n_target_test_disjoint": 30000,
+      "n_test_positives": 12083,
+      "n_test_negatives": 17917,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.49009,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.25016,
+            "recall": 0.19192,
+            "f1": 0.21721,
+            "fpr": 0.38796,
+            "fnr": 0.80808,
+            "alerts_per_million_flows": 309000.0,
+            "expected_operational_cost": 1.859
+          },
+          "exact_full_test_roc_auc": 0.22628,
+          "exact_full_test_pr_auc": 0.30774,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.2216,
+              "ci_95": [
+                0.02873,
+                0.42554
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.30466,
+              "ci_95": [
+                0.16039,
+                0.5124
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.2216,
+              "ci_95": [
+                0.2073,
+                0.23738
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.30466,
+              "ci_95": [
+                0.30109,
+                0.30884
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.20357,
+              "ci_95": [
+                0.18366,
+                0.2228
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.40059,
+              "ci_95": [
+                0.38111,
+                0.41733
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.48512,
+              "ci_95": [
+                0.47105,
+                0.49929
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.22628,
+            "roc_auc_inverted_diagnostic": 0.77372,
+            "pr_auc_original": 0.30774,
+            "pr_auc_inverted_diagnostic": 0.78239,
+            "positive_score_mean": 0.18935,
+            "negative_score_mean": 0.37906,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.226 < 0.50 (pos_mean=0.1893 < neg_mean=0.3791); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.29733,
+            "recall": 0.12464,
+            "f1": 0.17565,
+            "fpr": 0.19864,
+            "fnr": 0.87536,
+            "alerts_per_million_flows": 168833.3,
+            "expected_operational_cost": 1.8815
+          },
+          "exact_full_test_roc_auc": 0.31411,
+          "exact_full_test_pr_auc": 0.31486,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.30821,
+              "ci_95": [
+                0.21264,
+                0.40889
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.3134,
+              "ci_95": [
+                0.15339,
+                0.52287
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.30821,
+              "ci_95": [
+                0.29323,
+                0.32664
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.3134,
+              "ci_95": [
+                0.30677,
+                0.32198
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.17395,
+              "ci_95": [
+                0.15408,
+                0.1938
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.20008,
+              "ci_95": [
+                0.18543,
+                0.21725
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.3926,
+              "ci_95": [
+                0.37949,
+                0.40473
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.31411,
+            "roc_auc_inverted_diagnostic": 0.68589,
+            "pr_auc_original": 0.31486,
+            "pr_auc_inverted_diagnostic": 0.63498,
+            "positive_score_mean": 0.12247,
+            "negative_score_mean": 0.24585,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.314 < 0.50 (pos_mean=0.1225 < neg_mean=0.2459); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.59944,
+            "recall": 0.39311,
+            "f1": 0.47483,
+            "fpr": 0.17715,
+            "fnr": 0.60689,
+            "alerts_per_million_flows": 264133.3,
+            "expected_operational_cost": 1.328
+          },
+          "exact_full_test_roc_auc": 0.69927,
+          "exact_full_test_pr_auc": 0.58589,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.7047,
+              "ci_95": [
+                0.64144,
+                0.75265
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.58855,
+              "ci_95": [
+                0.42262,
+                0.72212
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.7047,
+              "ci_95": [
+                0.68767,
+                0.72114
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.58855,
+              "ci_95": [
+                0.56986,
+                0.60841
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.4806,
+              "ci_95": [
+                0.45419,
+                0.50289
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.1779,
+              "ci_95": [
+                0.16155,
+                0.19319
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.28498,
+              "ci_95": [
+                0.27259,
+                0.29787
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.69927,
+            "roc_auc_inverted_diagnostic": 0.30073,
+            "pr_auc_original": 0.58589,
+            "pr_auc_inverted_diagnostic": 0.35505,
+            "positive_score_mean": 0.36934,
+            "negative_score_mean": 0.19859,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.699 >= 0.50)."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.37125,
+            "recall": 0.22039,
+            "f1": 0.27659,
+            "fpr": 0.25172,
+            "fnr": 0.77961,
+            "alerts_per_million_flows": 239100.0,
+            "expected_operational_cost": 1.7203
+          },
+          "exact_full_test_roc_auc": 0.56346,
+          "exact_full_test_pr_auc": 0.41501,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.55805,
+              "ci_95": [
+                0.42705,
+                0.66999
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.41146,
+              "ci_95": [
+                0.22917,
+                0.59811
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.55805,
+              "ci_95": [
+                0.54003,
+                0.57537
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.41146,
+              "ci_95": [
+                0.40125,
+                0.42249
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.27726,
+              "ci_95": [
+                0.254,
+                0.30034
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.25157,
+              "ci_95": [
+                0.23441,
+                0.26811
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.33517,
+              "ci_95": [
+                0.32348,
+                0.34941
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.56346,
+            "roc_auc_inverted_diagnostic": 0.43654,
+            "pr_auc_original": 0.41501,
+            "pr_auc_inverted_diagnostic": 0.37202,
+            "positive_score_mean": 0.24268,
+            "negative_score_mean": 0.25501,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.563 >= 0.50)."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.95806,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.05111,
+            "recall": 0.0019,
+            "f1": 0.00367,
+            "fpr": 0.02383,
+            "fnr": 0.9981,
+            "alerts_per_million_flows": 15000.0,
+            "expected_operational_cost": 2.0242
+          },
+          "exact_full_test_roc_auc": 0.30194,
+          "exact_full_test_pr_auc": 0.30094,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.30133,
+              "ci_95": [
+                0.03184,
+                0.57202
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.30045,
+              "ci_95": [
+                0.12907,
+                0.49873
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.30133,
+              "ci_95": [
+                0.28344,
+                0.31784
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.30045,
+              "ci_95": [
+                0.29398,
+                0.30769
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.0012,
+              "ci_95": [
+                0.0,
+                0.00361
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.0247,
+              "ci_95": [
+                0.01842,
+                0.03098
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.41861,
+              "ci_95": [
+                0.40301,
+                0.43402
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.30194,
+            "roc_auc_inverted_diagnostic": 0.69806,
+            "pr_auc_original": 0.30094,
+            "pr_auc_inverted_diagnostic": 0.69574,
+            "positive_score_mean": 0.28195,
+            "negative_score_mean": 0.46003,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.302 < 0.50 (pos_mean=0.2820 < neg_mean=0.4600); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        }
+      ]
+    },
+    {
+      "pair": "unsw_nb15_to_ton_iot",
+      "source": "unsw_nb15",
+      "target": "ton_iot",
+      "n_target_adapt_unlabeled": 30000,
+      "n_target_test_disjoint": 30000,
+      "n_test_positives": 23041,
+      "n_test_negatives": 6959,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.49009,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.58659,
+            "recall": 0.15156,
+            "f1": 0.24088,
+            "fpr": 0.35364,
+            "fnr": 0.84844,
+            "alerts_per_million_flows": 198433.3,
+            "expected_operational_cost": 3.3402
+          },
+          "exact_full_test_roc_auc": 0.21874,
+          "exact_full_test_pr_auc": 0.66271,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.20378,
+              "ci_95": [
+                0.06474,
+                0.37055
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.6575,
+              "ci_95": [
+                0.37328,
+                0.95051
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.20378,
+              "ci_95": [
+                0.1892,
+                0.21964
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.6575,
+              "ci_95": [
+                0.64989,
+                0.66632
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.24052,
+              "ci_95": [
+                0.22232,
+                0.25793
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.36315,
+              "ci_95": [
+                0.33297,
+                0.39281
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.7023,
+              "ci_95": [
+                0.69106,
+                0.71561
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.21874,
+            "roc_auc_inverted_diagnostic": 0.78126,
+            "pr_auc_original": 0.66271,
+            "pr_auc_inverted_diagnostic": 0.91761,
+            "positive_score_mean": 0.1445,
+            "negative_score_mean": 0.38332,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.219 < 0.50 (pos_mean=0.1445 < neg_mean=0.3833); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.50777,
+            "recall": 0.10915,
+            "f1": 0.17968,
+            "fpr": 0.35034,
+            "fnr": 0.89085,
+            "alerts_per_million_flows": 165100.0,
+            "expected_operational_cost": 3.5023
+          },
+          "exact_full_test_roc_auc": 0.16738,
+          "exact_full_test_pr_auc": 0.62271,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.16039,
+              "ci_95": [
+                0.03006,
+                0.44494
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.62119,
+              "ci_95": [
+                0.34195,
+                0.96179
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.16039,
+              "ci_95": [
+                0.14561,
+                0.1749
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.62119,
+              "ci_95": [
+                0.6162,
+                0.62691
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.18434,
+              "ci_95": [
+                0.16905,
+                0.20068
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.35129,
+              "ci_95": [
+                0.32112,
+                0.3826
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.71009,
+              "ci_95": [
+                0.69936,
+                0.72015
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.16738,
+            "roc_auc_inverted_diagnostic": 0.83262,
+            "pr_auc_original": 0.62271,
+            "pr_auc_inverted_diagnostic": 0.93815,
+            "positive_score_mean": 0.11264,
+            "negative_score_mean": 0.39708,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.167 < 0.50 (pos_mean=0.1126 < neg_mean=0.3971); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.66249,
+            "recall": 0.37416,
+            "f1": 0.47823,
+            "fpr": 0.63113,
+            "fnr": 0.62584,
+            "alerts_per_million_flows": 433766.7,
+            "expected_operational_cost": 2.5497
+          },
+          "exact_full_test_roc_auc": 0.22118,
+          "exact_full_test_pr_auc": 0.65538,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.20851,
+              "ci_95": [
+                0.03167,
+                0.48677
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.65168,
+              "ci_95": [
+                0.3691,
+                0.91416
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.20851,
+              "ci_95": [
+                0.19147,
+                0.22542
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.65168,
+              "ci_95": [
+                0.64528,
+                0.65775
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.47595,
+              "ci_95": [
+                0.45674,
+                0.49028
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.65086,
+              "ci_95": [
+                0.6212,
+                0.68052
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.63084,
+              "ci_95": [
+                0.61949,
+                0.64441
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.22118,
+            "roc_auc_inverted_diagnostic": 0.77882,
+            "pr_auc_original": 0.65538,
+            "pr_auc_inverted_diagnostic": 0.90272,
+            "positive_score_mean": 0.30869,
+            "negative_score_mean": 0.61923,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.221 < 0.50 (pos_mean=0.3087 < neg_mean=0.6192); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.53672,
+            "recall": 0.21822,
+            "f1": 0.31028,
+            "fpr": 0.62365,
+            "fnr": 0.78178,
+            "alerts_per_million_flows": 312266.7,
+            "expected_operational_cost": 3.1468
+          },
+          "exact_full_test_roc_auc": 0.33078,
+          "exact_full_test_pr_auc": 0.68235,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.32011,
+              "ci_95": [
+                0.10291,
+                0.57614
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.67844,
+              "ci_95": [
+                0.39529,
+                0.93484
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.32011,
+              "ci_95": [
+                0.29858,
+                0.34131
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.67844,
+              "ci_95": [
+                0.66837,
+                0.68845
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.31152,
+              "ci_95": [
+                0.29389,
+                0.33071
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.63793,
+              "ci_95": [
+                0.60991,
+                0.6681
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.60409,
+              "ci_95": [
+                0.58823,
+                0.61858
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.33078,
+            "roc_auc_inverted_diagnostic": 0.66922,
+            "pr_auc_original": 0.68235,
+            "pr_auc_inverted_diagnostic": 0.85049,
+            "positive_score_mean": 0.27592,
+            "negative_score_mean": 0.52149,
+            "below_chance_detected": true,
+            "diagnostic_note": "DIAGNOSTIC ONLY (DO NOT INVERT MODEL): ROC-AUC=0.331 < 0.50 (pos_mean=0.2759 < neg_mean=0.5215); indicates severe covariate/feature distribution inversion between source and target domains."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.68394,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.78736,
+            "recall": 0.63656,
+            "f1": 0.70398,
+            "fpr": 0.56919,
+            "fnr": 0.36344,
+            "alerts_per_million_flows": 620933.3,
+            "expected_operational_cost": 1.5277
+          },
+          "exact_full_test_roc_auc": 0.58362,
+          "exact_full_test_pr_auc": 0.83617,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.57796,
+              "ci_95": [
+                0.22898,
+                0.86202
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.83446,
+              "ci_95": [
+                0.54689,
+                0.98034
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.57796,
+              "ci_95": [
+                0.55642,
+                0.60057
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.83446,
+              "ci_95": [
+                0.82502,
+                0.84312
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.69951,
+              "ci_95": [
+                0.68681,
+                0.71217
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.58621,
+              "ci_95": [
+                0.55547,
+                0.6153
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.33571,
+              "ci_95": [
+                0.32118,
+                0.34902
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.58362,
+            "roc_auc_inverted_diagnostic": 0.41638,
+            "pr_auc_original": 0.83617,
+            "pr_auc_inverted_diagnostic": 0.71421,
+            "positive_score_mean": 0.66169,
+            "negative_score_mean": 0.57741,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.584 >= 0.50)."
+          }
+        }
+      ]
+    },
+    {
+      "pair": "unsw_nb15_to_nsl_kdd",
+      "source": "unsw_nb15",
+      "target": "nsl_kdd",
+      "n_target_adapt_unlabeled": 17190,
+      "n_target_test_disjoint": 17204,
+      "n_test_positives": 11004,
+      "n_test_negatives": 6200,
+      "compatible_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "methods": [
+        {
+          "method": "source_only_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.49009,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.90992,
+            "recall": 0.1634,
+            "f1": 0.27704,
+            "fpr": 0.02871,
+            "fnr": 0.8366,
+            "alerts_per_million_flows": 114857.0,
+            "expected_operational_cost": 2.6859
+          },
+          "exact_full_test_roc_auc": 0.64478,
+          "exact_full_test_pr_auc": 0.76687,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.65269,
+              "ci_95": [
+                0.61392,
+                0.6841
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.76711,
+              "ci_95": [
+                0.71152,
+                0.8196
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.65269,
+              "ci_95": [
+                0.63477,
+                0.67004
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.76711,
+              "ci_95": [
+                0.75221,
+                0.78097
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.28155,
+              "ci_95": [
+                0.26061,
+                0.30242
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.03301,
+              "ci_95": [
+                0.02407,
+                0.04268
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.52903,
+              "ci_95": [
+                0.52164,
+                0.53726
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.64478,
+            "roc_auc_inverted_diagnostic": 0.35522,
+            "pr_auc_original": 0.76687,
+            "pr_auc_inverted_diagnostic": 0.57665,
+            "positive_score_mean": 0.15253,
+            "negative_score_mean": 0.0358,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.645 >= 0.50)."
+          }
+        },
+        {
+          "method": "domain_jitter_dg_hgb",
+          "adaptation_regime": "ZERO_SHOT_DOMAIN_GENERALIZATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.5,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.78732,
+            "recall": 0.07334,
+            "f1": 0.13418,
+            "fpr": 0.03516,
+            "fnr": 0.92666,
+            "alerts_per_million_flows": 59579.2,
+            "expected_operational_cost": 2.9762
+          },
+          "exact_full_test_roc_auc": 0.77257,
+          "exact_full_test_pr_auc": 0.83355,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.77458,
+              "ci_95": [
+                0.72508,
+                0.80773
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.8317,
+              "ci_95": [
+                0.8014,
+                0.85968
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.77458,
+              "ci_95": [
+                0.75928,
+                0.78936
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.8317,
+              "ci_95": [
+                0.81884,
+                0.84587
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.14219,
+              "ci_95": [
+                0.12394,
+                0.15994
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.03714,
+              "ci_95": [
+                0.02784,
+                0.04746
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.51585,
+              "ci_95": [
+                0.50966,
+                0.52334
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.77257,
+            "roc_auc_inverted_diagnostic": 0.22743,
+            "pr_auc_original": 0.83355,
+            "pr_auc_inverted_diagnostic": 0.49743,
+            "positive_score_mean": 0.16003,
+            "negative_score_mean": 0.05588,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.773 >= 0.50)."
+          }
+        },
+        {
+          "method": "coral_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.56665,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.89913,
+            "recall": 0.25273,
+            "f1": 0.39455,
+            "fpr": 0.05032,
+            "fnr": 0.74727,
+            "alerts_per_million_flows": 179783.8,
+            "expected_operational_cost": 2.408
+          },
+          "exact_full_test_roc_auc": 0.74446,
+          "exact_full_test_pr_auc": 0.817,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.74854,
+              "ci_95": [
+                0.73674,
+                0.75695
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.81537,
+              "ci_95": [
+                0.75778,
+                0.86549
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.74854,
+              "ci_95": [
+                0.73216,
+                0.7637
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.81537,
+              "ci_95": [
+                0.8015,
+                0.82852
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.38428,
+              "ci_95": [
+                0.36304,
+                0.40259
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.05915,
+              "ci_95": [
+                0.04746,
+                0.07221
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.42896,
+              "ci_95": [
+                0.41957,
+                0.43938
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.74446,
+            "roc_auc_inverted_diagnostic": 0.25554,
+            "pr_auc_original": 0.817,
+            "pr_auc_inverted_diagnostic": 0.50125,
+            "positive_score_mean": 0.29404,
+            "negative_score_mean": 0.09808,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.744 >= 0.50)."
+          }
+        },
+        {
+          "method": "subspace_alignment_hgb",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.49133,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.75159,
+            "recall": 0.50318,
+            "f1": 0.6028,
+            "fpr": 0.29516,
+            "fnr": 0.49682,
+            "alerts_per_million_flows": 428214.4,
+            "expected_operational_cost": 1.6952
+          },
+          "exact_full_test_roc_auc": 0.57524,
+          "exact_full_test_pr_auc": 0.68804,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.56891,
+              "ci_95": [
+                0.55006,
+                0.59271
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.68516,
+              "ci_95": [
+                0.60153,
+                0.78015
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.56891,
+              "ci_95": [
+                0.55093,
+                0.58689
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.68516,
+              "ci_95": [
+                0.67019,
+                0.69992
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.596,
+              "ci_95": [
+                0.57865,
+                0.61275
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.29849,
+              "ci_95": [
+                0.27717,
+                0.32361
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.31043,
+              "ci_95": [
+                0.29807,
+                0.32598
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.57524,
+            "roc_auc_inverted_diagnostic": 0.42476,
+            "pr_auc_original": 0.68804,
+            "pr_auc_inverted_diagnostic": 0.61644,
+            "positive_score_mean": 0.48746,
+            "negative_score_mean": 0.3902,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.575 >= 0.50)."
+          }
+        },
+        {
+          "method": "dann_grl_nn",
+          "adaptation_regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+          "transductive": false,
+          "target_labels_used_in_adaptation": false,
+          "operating_point": {
+            "threshold": 0.94821,
+            "selection_criterion": "val_max_recall_at_fpr<=0.05",
+            "precision": 0.68874,
+            "recall": 0.07279,
+            "f1": 0.13167,
+            "fpr": 0.05839,
+            "fnr": 0.92721,
+            "alerts_per_million_flows": 67600.6,
+            "expected_operational_cost": 2.9863
+          },
+          "exact_full_test_roc_auc": 0.7577,
+          "exact_full_test_pr_auc": 0.78039,
+          "block_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.76487,
+              "ci_95": [
+                0.74898,
+                0.77727
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            },
+            "pr_auc": {
+              "point": 0.78529,
+              "ci_95": [
+                0.74047,
+                0.8273
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "grouped_block"
+            }
+          },
+          "stratified_bootstrap_95_ci": {
+            "roc_auc": {
+              "point": 0.76487,
+              "ci_95": [
+                0.75027,
+                0.78209
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "pr_auc": {
+              "point": 0.78529,
+              "ci_95": [
+                0.76963,
+                0.80199
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "f1": {
+              "point": 0.13636,
+              "ci_95": [
+                0.11885,
+                0.15323
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "fpr": {
+              "point": 0.05365,
+              "ci_95": [
+                0.04264,
+                0.06534
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            },
+            "ece": {
+              "point": 0.39696,
+              "ci_95": [
+                0.38475,
+                0.41043
+              ],
+              "n_resamples": 500,
+              "seed": 42,
+              "method": "stratified"
+            }
+          },
+          "score_orientation_diagnostic": {
+            "roc_auc_original": 0.7577,
+            "roc_auc_inverted_diagnostic": 0.2423,
+            "pr_auc_original": 0.78039,
+            "pr_auc_inverted_diagnostic": 0.48618,
+            "positive_score_mean": 0.36995,
+            "negative_score_mean": 0.15743,
+            "below_chance_detected": false,
+            "diagnostic_note": "Score orientation consistent (ROC-AUC=0.758 >= 0.50)."
+          }
+        }
+      ]
+    }
+  ],
+  "paired_significance_tests": [
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(cicids2017_to_unsw_nb15)",
+      "model_b": "source_only(cicids2017_to_unsw_nb15)",
+      "diff_a_minus_b": 0.00103,
+      "ci_95": [
+        -0.02893,
+        0.03469
+      ],
+      "p_value_two_sided": 0.986028,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(cicids2017_to_unsw_nb15)",
+      "model_b": "source_only(cicids2017_to_unsw_nb15)",
+      "diff_a_minus_b": 0.00103,
+      "ci_95": [
+        -0.03204,
+        0.03665
+      ],
+      "p_value_two_sided": 0.938124,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(cicids2017_to_unsw_nb15)",
+      "model_b": "source_only(cicids2017_to_unsw_nb15)",
+      "diff_a_minus_b": -0.04119,
+      "ci_95": [
+        -0.06753,
+        -0.01554
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(cicids2017_to_ton_iot)",
+      "model_b": "source_only(cicids2017_to_ton_iot)",
+      "diff_a_minus_b": -0.1587,
+      "ci_95": [
+        -0.18078,
+        -0.1373
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(cicids2017_to_ton_iot)",
+      "model_b": "source_only(cicids2017_to_ton_iot)",
+      "diff_a_minus_b": -0.23876,
+      "ci_95": [
+        -0.26625,
+        -0.21303
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(cicids2017_to_ton_iot)",
+      "model_b": "source_only(cicids2017_to_ton_iot)",
+      "diff_a_minus_b": -0.04647,
+      "ci_95": [
+        -0.06464,
+        -0.02779
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(cicids2017_to_nsl_kdd)",
+      "model_b": "source_only(cicids2017_to_nsl_kdd)",
+      "diff_a_minus_b": 0.01405,
+      "ci_95": [
+        -0.0047,
+        0.03101
+      ],
+      "p_value_two_sided": 0.159681,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.638723,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(cicids2017_to_nsl_kdd)",
+      "model_b": "source_only(cicids2017_to_nsl_kdd)",
+      "diff_a_minus_b": -0.15235,
+      "ci_95": [
+        -0.17436,
+        -0.12655
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(cicids2017_to_nsl_kdd)",
+      "model_b": "source_only(cicids2017_to_nsl_kdd)",
+      "diff_a_minus_b": 0.0771,
+      "ci_95": [
+        0.06423,
+        0.08984
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(unsw_nb15_to_cicids2017)",
+      "model_b": "source_only(unsw_nb15_to_cicids2017)",
+      "diff_a_minus_b": 0.4831,
+      "ci_95": [
+        0.4643,
+        0.50481
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(unsw_nb15_to_cicids2017)",
+      "model_b": "source_only(unsw_nb15_to_cicids2017)",
+      "diff_a_minus_b": 0.33644,
+      "ci_95": [
+        0.31859,
+        0.35387
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(unsw_nb15_to_cicids2017)",
+      "model_b": "source_only(unsw_nb15_to_cicids2017)",
+      "diff_a_minus_b": 0.08661,
+      "ci_95": [
+        0.07784,
+        0.09672
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(unsw_nb15_to_ton_iot)",
+      "model_b": "source_only(unsw_nb15_to_ton_iot)",
+      "diff_a_minus_b": 0.00473,
+      "ci_95": [
+        -0.01353,
+        0.02199
+      ],
+      "p_value_two_sided": 0.674651,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(unsw_nb15_to_ton_iot)",
+      "model_b": "source_only(unsw_nb15_to_ton_iot)",
+      "diff_a_minus_b": 0.11633,
+      "ci_95": [
+        0.09618,
+        0.13611
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(unsw_nb15_to_ton_iot)",
+      "model_b": "source_only(unsw_nb15_to_ton_iot)",
+      "diff_a_minus_b": -0.04339,
+      "ci_95": [
+        -0.05412,
+        -0.03407
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "coral_hgb(unsw_nb15_to_nsl_kdd)",
+      "model_b": "source_only(unsw_nb15_to_nsl_kdd)",
+      "diff_a_minus_b": 0.09586,
+      "ci_95": [
+        0.07981,
+        0.11258
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "subspace_alignment_hgb(unsw_nb15_to_nsl_kdd)",
+      "model_b": "source_only(unsw_nb15_to_nsl_kdd)",
+      "diff_a_minus_b": -0.08378,
+      "ci_95": [
+        -0.10349,
+        -0.06313
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    },
+    {
+      "metric": "roc_auc",
+      "model_a": "domain_jitter_dg_hgb(unsw_nb15_to_nsl_kdd)",
+      "model_b": "source_only(unsw_nb15_to_nsl_kdd)",
+      "diff_a_minus_b": 0.12189,
+      "ci_95": [
+        0.10859,
+        0.13492
+      ],
+      "p_value_two_sided": 0.003992,
+      "p_value_resolution_floor": 0.001996,
+      "adjusted_p_value": 0.071856,
+      "significant_alpha_005": false,
+      "n_resamples": 500
+    }
+  ]
+}

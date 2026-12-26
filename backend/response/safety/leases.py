@@ -11,11 +11,35 @@ from typing import Any
 
 
 class ExecutionMaturity(StrEnum):
-    """Explicit separation of defensive execution maturity tiers (Audit Section 6.2)."""
+    """Explicit 4-stage defensive execution maturity ladder (Audit Section 5)."""
 
-    SIMULATED_TWIN = "SIMULATED_TWIN"
+    SIMULATED = "SIMULATED"
     ISOLATED_LAB = "ISOLATED_LAB"
-    PRODUCTION_UNCONFIGURED = "PRODUCTION_UNCONFIGURED"
+    AUTHORIZED_TEST_NETWORK = "AUTHORIZED_TEST_NETWORK"
+    PRODUCTION_APPROVED = "PRODUCTION_APPROVED"
+
+
+@dataclass(frozen=True, slots=True)
+class MaturityPromotionRecord:
+    """Out-of-band human sign-off required to promote execution maturity beyond ISOLATED_LAB."""
+
+    target_maturity: ExecutionMaturity
+    security_approver: str
+    operations_approver: str
+    change_ticket_id: str
+    approved_at: datetime
+    allowed_segments: frozenset[str]
+
+    def validate_promotion(self, *, requested_by_agent: bool = False) -> None:
+        if requested_by_agent:
+            raise PermissionError("Autonomous models or AI agents cannot promote execution maturity.")
+        if self.target_maturity in {ExecutionMaturity.AUTHORIZED_TEST_NETWORK, ExecutionMaturity.PRODUCTION_APPROVED}:
+            if not self.security_approver or not self.operations_approver or not self.change_ticket_id:
+                raise PermissionError(
+                    f"Promotion to {self.target_maturity.value} requires dual human sign-off and change ticket."
+                )
+            if self.security_approver == self.operations_approver:
+                raise PermissionError("Dual-control violation: security_approver and operations_approver must differ.")
 
 
 @dataclass(slots=True)

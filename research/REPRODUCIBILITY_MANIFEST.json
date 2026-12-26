@@ -1,6 +1,6 @@
 {
-  "release_version": "2.0.0",
-  "generated_at_utc": "2026-12-26T06:00:39.096813+00:00",
+  "release_version": "2.1.0",
+  "generated_at_utc": "2026-12-26T06:25:39.828841+00:00",
   "python_verification": "python -m ruff check backend tests scripts research && python -m pytest -v",
   "frontend_verification": "npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run build",
   "artifact_sha256": {
@@ -14,10 +14,15 @@
     "research/reports/phase15_graph_benchmark.json": "ff2f1dcc62c334e0e9cf099406d1ae1184617a824880d21901bbc50dfb1f6676",
     "research/reports/phase9_rl_benchmark.json": "86f15c60da842488f0f0bc95f4e23071eeeaab20d15d5578fac57cfd7b6b2369",
     "research/reports/phase17_safe_rl_v2_benchmark.json": "aeec3550aca073dff0572945f562bb80245f23de7aa1883bfad29a21fad82bfe",
-    "research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md": "05ebc519a84691f9322e75a379ef4c29ea7e9e861fe50edce8cc64fe7b6b62d2",
+    "research/reports/phase21_full_scale_benchmark.json": "d47107a628a99954ca111c67f669baa80d549482c6c97b645f1fd1b96effdc8c",
+    "research/reports/phase21_data_partition_manifest.json": "990d37d1b832fdd3f328e0916dad24b532896391eccfcd1b359f32935650dade",
+    "research/reports/phase22_graph_validation_v2.json": "63368d9e3fd32a879f86b4deea1e624806760bbf72a1ce300e5ea8449be68c73",
+    "research/reports/phase23_independent_range_benchmark.json": "3bd6f1f2c89828907890f2195fad96c42f01bac7bced926030cc90b7706a6c1b",
+    "research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md": "7774905bc5b1dd8c4aa0d73beb8784e3100ec138a600fa43d5a839b9a17deccf",
     "docs/MODEL_CARDS.md": "24d78f72b40e9a393ca52b4b58129bed84f52416d7dbb91fd622f556c250cd1c",
     "docs/DATA_CARDS.md": "161fa0a60ab9ddb557bf2390ada2a60016a9569a70e08831efcc7466621501cb",
     "docs/RESEARCH_PROPOSAL.md": "107d42a55f73807ab8891833de6c35542c7cc6743a51a5ddbd2b5b83fefe3a52",
-    "docs/PHASE_TRACKER.md": "82f32f604440c1f3fcde8f6baa55aa5fb9bd893796bcecb92b1efd1060fe2ad4"
+    "docs/OPERATIONAL_RUNBOOKS.md": "ac14bfec627149d0fd12fbb13840d5608b6b21180055be1a410bc024e59690e7",
+    "docs/PHASE_TRACKER.md": "98e0c7f7f55648eaa33b2d6fad2afde3c8aeb5efed4c014b6d309019abf62af2"
   }
 }
