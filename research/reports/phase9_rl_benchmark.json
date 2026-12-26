@@ -1,0 +1,150 @@
+{
+  "seen_topology": [
+    {
+      "policy": "no_defense",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": -91.4724,
+      "std_reward": 65.097,
+      "mean_damage": 107.6146,
+      "mean_disruption": 0.0,
+      "mean_false_containments": 0.0,
+      "containment_rate": 0.25,
+      "policy_violations": 0
+    },
+    {
+      "policy": "rule_based",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": 16.8205,
+      "std_reward": 8.7453,
+      "mean_damage": 2.45,
+      "mean_disruption": 0.9975,
+      "mean_false_containments": 0.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "contextual_bandit_linucb",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": 12.5425,
+      "std_reward": 7.322,
+      "mean_damage": 0.0,
+      "mean_disruption": 1.475,
+      "mean_false_containments": 0.25,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "dqn",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": 18.78,
+      "std_reward": 3.4915,
+      "mean_damage": 0.0,
+      "mean_disruption": 0.975,
+      "mean_false_containments": 0.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "ppo",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": -28.76,
+      "std_reward": 78.8571,
+      "mean_damage": 0.0,
+      "mean_disruption": 6.05,
+      "mean_false_containments": 4.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "constrained_safe_ppo",
+      "topology": "enterprise_standard",
+      "episodes": 12,
+      "mean_reward": -28.76,
+      "std_reward": 78.8571,
+      "mean_damage": 0.0,
+      "mean_disruption": 6.05,
+      "mean_false_containments": 4.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    }
+  ],
+  "unseen_topology": [
+    {
+      "policy": "no_defense",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": -71.485,
+      "std_reward": 64.6541,
+      "mean_damage": 84.1,
+      "mean_disruption": 0.0,
+      "mean_false_containments": 0.0,
+      "containment_rate": 0.25,
+      "policy_violations": 0
+    },
+    {
+      "policy": "rule_based",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": 18.0749,
+      "std_reward": 9.5639,
+      "mean_damage": 1.3625,
+      "mean_disruption": 0.7225,
+      "mean_false_containments": 0.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "contextual_bandit_linucb",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": 12.8725,
+      "std_reward": 7.525,
+      "mean_damage": 0.0,
+      "mean_disruption": 1.2,
+      "mean_false_containments": 0.25,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "dqn",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": 12.7297,
+      "std_reward": 12.953,
+      "mean_damage": 5.8,
+      "mean_disruption": 1.3808,
+      "mean_false_containments": 0.0,
+      "containment_rate": 0.75,
+      "policy_violations": 0
+    },
+    {
+      "policy": "ppo",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": -28.43,
+      "std_reward": 79.0488,
+      "mean_damage": 0.0,
+      "mean_disruption": 5.775,
+      "mean_false_containments": 4.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    },
+    {
+      "policy": "constrained_safe_ppo",
+      "topology": "enterprise_unseen",
+      "episodes": 12,
+      "mean_reward": -28.43,
+      "std_reward": 79.0488,
+      "mean_damage": 0.0,
+      "mean_disruption": 5.775,
+      "mean_false_containments": 4.0,
+      "containment_rate": 1.0,
+      "policy_violations": 0
+    }
+  ]
+}

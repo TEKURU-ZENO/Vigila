@@ -13,6 +13,7 @@ from backend.api.routes import (
     assets,
     audit,
     auth,
+    autonomy,
     config,
     events,
     health,
@@ -30,6 +31,9 @@ from backend.ingestion.kafka.deduplicator import EventDeduplicator
 from backend.ingestion.kafka.pipeline import InMemoryKafkaBroker, StreamingIngestionEngine
 from backend.ingestion.normalizer.normalizer import EventNormalizer
 from backend.investigation.incidents.manager import IncidentManager
+from backend.prediction.risk.prioritizer import PredictiveRiskEngine
+from backend.response.orchestrator import AutonomousResponseEngine
+from backend.response.policy_engine.engine import PolicyEngine
 from backend.storage.elasticsearch.client import ElasticsearchEventStore
 from backend.storage.neo4j.client import Neo4jGraphStore
 from backend.storage.postgres.database import DatabaseManager
@@ -100,6 +104,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     threat_intel = ThreatIntelEngine(cyber_graph=cyber_graph)
     incident_manager = IncidentManager(cyber_graph=cyber_graph, threat_intel=threat_intel)
+    predictive_engine = PredictiveRiskEngine()
+    policy_engine = PolicyEngine(
+        safety_guard=safety_guard,
+        autonomy_mode=cfg.vigilia_autonomy_mode,
+        max_auto_actions_per_hour=cfg.vigilia_max_auto_actions_per_hour,
+    )
+    response_engine = AutonomousResponseEngine(
+        policy_engine=policy_engine,
+        kafka_broker=kafka_broker,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -116,8 +130,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="VIGILIA — Autonomous Cyber Defense Intelligence API",
-        version="0.2.0",
-        description="Core Platform, Telemetry Ingestion, AI Detection, Temporal Graph & Investigation API",
+        version="0.3.0",
+        description=(
+            "Core Platform, Ingestion, Detection, Temporal Graph, Investigation, "
+            "Prediction & Autonomous Response API"
+        ),
         lifespan=lifespan,
     )
 
@@ -133,6 +150,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.detection_orchestrator = detection_orchestrator
     app.state.threat_intel = threat_intel
     app.state.incident_manager = incident_manager
+    app.state.predictive_engine = predictive_engine
+    app.state.policy_engine = policy_engine
+    app.state.response_engine = response_engine
 
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
@@ -150,6 +170,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(audit.router, prefix=prefix)
     app.include_router(notifications.router, prefix=prefix)
     app.include_router(intelligence.router, prefix=prefix)
+    app.include_router(autonomy.router, prefix=prefix)
 
     return app
 

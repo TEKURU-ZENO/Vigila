@@ -192,8 +192,7 @@ class DetectionOrchestrator:
                     method="BEHAVIORAL_ATTRIBUTION",
                     top_contributors=beh_contribs[:5],
                     summary=(
-                        f"Disposition {disposition.value} with anomaly={anomaly_score:.2f}, "
-                        f"confidence={confidence:.2f}."
+                        f"Disposition {disposition.value} with anomaly={anomaly_score:.2f}, confidence={confidence:.2f}."
                     ),
                     known_limitations="Anomaly or heuristic evidence requires corroboration before containment.",
                 )
