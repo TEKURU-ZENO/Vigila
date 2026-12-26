@@ -1,8 +1,9 @@
 {
-  "release_version": "2.1.0",
-  "generated_at_utc": "2026-12-26T06:25:39.828841+00:00",
-  "python_verification": "python -m ruff check backend tests scripts research && python -m pytest -v",
+  "release_version": "3.0.0",
+  "generated_at_utc": "2026-12-26T07:49:52.162989+00:00",
+  "python_verification": "uv sync --locked --all-extras && uv run ruff check backend tests scripts research && uv run pytest -v",
   "frontend_verification": "npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run build",
+  "release_verification": "uv run python -m scripts.verify_release",
   "artifact_sha256": {
     "research/datasets/real/real_datasets_manifest.json": "14a701889b80d6618450fb6f6fb3118700efac68b74e43968165d82e9337d363",
     "research/datasets/real/cicids2017_real.csv.gz": "6d5e55922063ca73876620994bd8c3e222f72ea2a2f3df38402dc41a60011894",
@@ -18,11 +19,23 @@
     "research/reports/phase21_data_partition_manifest.json": "990d37d1b832fdd3f328e0916dad24b532896391eccfcd1b359f32935650dade",
     "research/reports/phase22_graph_validation_v2.json": "63368d9e3fd32a879f86b4deea1e624806760bbf72a1ce300e5ea8449be68c73",
     "research/reports/phase23_independent_range_benchmark.json": "3bd6f1f2c89828907890f2195fad96c42f01bac7bced926030cc90b7706a6c1b",
-    "research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md": "7774905bc5b1dd8c4aa0d73beb8784e3100ec138a600fa43d5a839b9a17deccf",
-    "docs/MODEL_CARDS.md": "24d78f72b40e9a393ca52b4b58129bed84f52416d7dbb91fd622f556c250cd1c",
-    "docs/DATA_CARDS.md": "161fa0a60ab9ddb557bf2390ada2a60016a9569a70e08831efcc7466621501cb",
+    "research/reports/phase26/timestamp_audit.json": "5fad3efabff23e7d6ce45675c1a89b7a460d7da86979ec5000c4a0f858f6b793",
+    "research/reports/phase26/temporal_split_manifest.json": "2b3c68054dd05685fd6c4d38a6cfcb54270534b8cd6bbc242666c7e8095d9225",
+    "research/reports/phase26/graph_leakage_audit.json": "2c1d7b48122d2f59b068b799d4f7e345d00638cda0f7d4487224bbac8f3fafe6",
+    "research/reports/phase26/temporal_benchmark.json": "c2d6443155e09538415ba5002d28f8a79524c389ecf770aeb686fc00d3b4f6d4",
+    "research/reports/phase28/full_capture_report.json": "2313eeafa6dd8abf3e227a93cfea89b3a5c295db58c4ccb2c689d6448f7046d0",
+    "research/reports/phase28/transfer_matrix.json": "84e40ef0480323ebcdb73718203da0f6e636142bd16dcb979ef32a67b376d370",
+    "research/reports/phase28/statistical_report.json": "d40d102e67defc4b4f88cee3b1c5dd6ce61abc36a4a9a4231eb9476f7654de21",
+    "research/reports/phase29/operational_and_range_report.json": "c1a05db0d1d1a0aa486e6364a2f3e46aa0fae6e1cafb2f25800598015d8b30f4",
+    "research/literature/ids_generalization_matrix.csv": "2cd8866f16187d58a5e57300975038315529a1ee5f82a0172765a30ce8938090",
+    "research/literature/RELATED_WORK.md": "73db8bb82b3605bfb571d46b5ec72c9ab28396dc1bfd4c95340bb9f7fde5d33d",
+    "research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md": "4836bd369893da3d86dc2223574798a3fa4e8ffdc2ffb2a3ca3eeb95d4250c91",
+    "docs/MODEL_CARDS.md": "5b48b8a1fc37a59bff6d5df164991d4123fb3685f6725aaf0ad181e196932138",
+    "docs/DATA_CARDS.md": "46cd4ae591eb4c111f73bd37863e107ac6d724e8284989ff3b922525179f30bb",
     "docs/RESEARCH_PROPOSAL.md": "107d42a55f73807ab8891833de6c35542c7cc6743a51a5ddbd2b5b83fefe3a52",
     "docs/OPERATIONAL_RUNBOOKS.md": "ac14bfec627149d0fd12fbb13840d5608b6b21180055be1a410bc024e59690e7",
-    "docs/PHASE_TRACKER.md": "98e0c7f7f55648eaa33b2d6fad2afde3c8aeb5efed4c014b6d309019abf62af2"
+    "docs/PHASE_TRACKER.md": "5a7ce584f329fcff532d0762555b9b04973d3ad750b0de332fc2adc522a43925",
+    "docs/PHASE_25_30_ISSUE_TRACKER.md": "555386b52ba83ce6a88a3e4c2e59d1873af56a1a3e3bfa7eb77ead4e7f79d072",
+    "docs/REPLICATION_GUIDE.md": "559c6ae9f9edcd02c6509bc978f160c74a2609c1e5cea38cc55797a4f7789ce0"
   }
 }

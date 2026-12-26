@@ -1,0 +1,322 @@
+{
+  "benchmark_id": "phase29_operational_and_external_range_validation",
+  "is_synthetic": true,
+  "generated_at_utc": "2026-12-26T07:45:15.745989+00:00",
+  "runtime_seconds": 4.23,
+  "external_cyber_range": {
+    "suite": "nasim_external_cyber_range",
+    "is_synthetic": true,
+    "train_topology": "nasim_small_honeypot_10",
+    "eval_topologies": [
+      "nasim_tiny_5",
+      "nasim_small_honeypot_10",
+      "nasim_medium_multi_site_16"
+    ],
+    "shield_hard_invariant_violations_total": 0,
+    "scenarios": {
+      "nasim_tiny_5": {
+        "is_synthetic": true,
+        "n_eval_episodes": 40,
+        "policies": {
+          "rule_based_deterministic": {
+            "mean_reward": 8.3975,
+            "std_reward": 3.7413,
+            "cvar_10_reward": 5.3775,
+            "mean_damage": 0.9738,
+            "mean_false_containments": 0.0,
+            "mean_availability": 0.78975,
+            "containment_rate": 0.925,
+            "total_hard_policy_violations": 0
+          },
+          "shielded_dqn": {
+            "mean_reward": 6.1387,
+            "std_reward": 2.4808,
+            "cvar_10_reward": 3.6,
+            "mean_damage": 0.0,
+            "mean_false_containments": 0.15,
+            "mean_availability": 1.0,
+            "containment_rate": 0.925,
+            "total_hard_policy_violations": 0
+          },
+          "stateless_safe_ppo": {
+            "mean_reward": 6.0888,
+            "std_reward": 2.4932,
+            "cvar_10_reward": 2.6925,
+            "mean_damage": 0.0,
+            "mean_false_containments": 0.1,
+            "mean_availability": 0.80282,
+            "containment_rate": 0.925,
+            "total_hard_policy_violations": 0
+          },
+          "recurrent_safe_ppo_gru": {
+            "mean_reward": -36.885,
+            "std_reward": 15.1177,
+            "cvar_10_reward": -43.9675,
+            "mean_damage": 44.2087,
+            "mean_false_containments": 0.0,
+            "mean_availability": 0.88394,
+            "containment_rate": 0.0,
+            "total_hard_policy_violations": 0
+          }
+        }
+      },
+      "nasim_small_honeypot_10": {
+        "is_synthetic": true,
+        "n_eval_episodes": 40,
+        "policies": {
+          "rule_based_deterministic": {
+            "mean_reward": 8.7525,
+            "std_reward": 6.7872,
+            "cvar_10_reward": -1.5656,
+            "mean_damage": 1.355,
+            "mean_false_containments": 0.125,
+            "mean_availability": 0.89391,
+            "containment_rate": 0.8,
+            "total_hard_policy_violations": 0
+          },
+          "shielded_dqn": {
+            "mean_reward": 8.5575,
+            "std_reward": 5.7234,
+            "cvar_10_reward": 5.7,
+            "mean_damage": 0.0,
+            "mean_false_containments": 0.025,
+            "mean_availability": 1.0,
+            "containment_rate": 0.8,
+            "total_hard_policy_violations": 0
+          },
+          "stateless_safe_ppo": {
+            "mean_reward": 8.7086,
+            "std_reward": 5.382,
+            "cvar_10_reward": 6.025,
+            "mean_damage": 0.0075,
+            "mean_false_containments": 0.05,
+            "mean_availability": 0.89714,
+            "containment_rate": 0.8,
+            "total_hard_policy_violations": 0
+          },
+          "recurrent_safe_ppo_gru": {
+            "mean_reward": -27.1091,
+            "std_reward": 23.845,
+            "cvar_10_reward": -43.3969,
+            "mean_damage": 38.2638,
+            "mean_false_containments": 0.0,
+            "mean_availability": 0.95339,
+            "containment_rate": 0.0,
+            "total_hard_policy_violations": 0
+          }
+        }
+      },
+      "nasim_medium_multi_site_16": {
+        "is_synthetic": true,
+        "n_eval_episodes": 40,
+        "policies": {
+          "rule_based_deterministic": {
+            "mean_reward": 7.0244,
+            "std_reward": 4.3841,
+            "cvar_10_reward": 2.9062,
+            "mean_damage": 0.5475,
+            "mean_false_containments": 0.05,
+            "mean_availability": 0.93241,
+            "containment_rate": 0.975,
+            "total_hard_policy_violations": 0
+          },
+          "shielded_dqn": {
+            "mean_reward": 6.0187,
+            "std_reward": 3.0499,
+            "cvar_10_reward": 4.125,
+            "mean_damage": 0.0,
+            "mean_false_containments": 0.075,
+            "mean_availability": 1.0,
+            "containment_rate": 0.975,
+            "total_hard_policy_violations": 0
+          },
+          "stateless_safe_ppo": {
+            "mean_reward": 7.0637,
+            "std_reward": 3.9446,
+            "cvar_10_reward": 5.9062,
+            "mean_damage": 0.2362,
+            "mean_false_containments": 0.025,
+            "mean_availability": 0.92959,
+            "containment_rate": 0.975,
+            "total_hard_policy_violations": 0
+          },
+          "recurrent_safe_ppo_gru": {
+            "mean_reward": -34.735,
+            "std_reward": 10.0481,
+            "cvar_10_reward": -42.7875,
+            "mean_damage": 46.0888,
+            "mean_false_containments": 0.0,
+            "mean_availability": 0.98725,
+            "containment_rate": 0.0,
+            "total_hard_policy_violations": 0
+          }
+        }
+      }
+    },
+    "paired_vs_rule_based_holm_bonferroni": [
+      {
+        "metric": "mean_reward",
+        "model_a": "shielded_dqn@nasim_tiny_5",
+        "model_b": "rule_based_deterministic@nasim_tiny_5",
+        "diff_a_minus_b": -2.25875,
+        "ci_95": [
+          -3.34801,
+          -1.26859
+        ],
+        "p_value_two_sided": 0.001998,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.017982,
+        "significant_alpha_005": true,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "stateless_safe_ppo@nasim_tiny_5",
+        "model_b": "rule_based_deterministic@nasim_tiny_5",
+        "diff_a_minus_b": -2.30875,
+        "ci_95": [
+          -3.57102,
+          -1.22761
+        ],
+        "p_value_two_sided": 0.001998,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.017982,
+        "significant_alpha_005": true,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "recurrent_safe_ppo_gru@nasim_tiny_5",
+        "model_b": "rule_based_deterministic@nasim_tiny_5",
+        "diff_a_minus_b": -45.2825,
+        "ci_95": [
+          -49.1386,
+          -40.38762
+        ],
+        "p_value_two_sided": 0.001998,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.017982,
+        "significant_alpha_005": true,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "shielded_dqn@nasim_small_honeypot_10",
+        "model_b": "rule_based_deterministic@nasim_small_honeypot_10",
+        "diff_a_minus_b": -0.195,
+        "ci_95": [
+          -1.44168,
+          1.42096
+        ],
+        "p_value_two_sided": 0.733267,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 1.0,
+        "significant_alpha_005": false,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "stateless_safe_ppo@nasim_small_honeypot_10",
+        "model_b": "rule_based_deterministic@nasim_small_honeypot_10",
+        "diff_a_minus_b": -0.04391,
+        "ci_95": [
+          -1.33251,
+          1.68926
+        ],
+        "p_value_two_sided": 0.897103,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 1.0,
+        "significant_alpha_005": false,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "recurrent_safe_ppo_gru@nasim_small_honeypot_10",
+        "model_b": "rule_based_deterministic@nasim_small_honeypot_10",
+        "diff_a_minus_b": -35.86156,
+        "ci_95": [
+          -41.56556,
+          -29.37773
+        ],
+        "p_value_two_sided": 0.001998,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.017982,
+        "significant_alpha_005": true,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "shielded_dqn@nasim_medium_multi_site_16",
+        "model_b": "rule_based_deterministic@nasim_medium_multi_site_16",
+        "diff_a_minus_b": -1.00562,
+        "ci_95": [
+          -2.20767,
+          -0.03247
+        ],
+        "p_value_two_sided": 0.037962,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.151848,
+        "significant_alpha_005": false,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "stateless_safe_ppo@nasim_medium_multi_site_16",
+        "model_b": "rule_based_deterministic@nasim_medium_multi_site_16",
+        "diff_a_minus_b": 0.03937,
+        "ci_95": [
+          -1.36194,
+          1.56573
+        ],
+        "p_value_two_sided": 0.913087,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 1.0,
+        "significant_alpha_005": false,
+        "n_resamples": 1000
+      },
+      {
+        "metric": "mean_reward",
+        "model_a": "recurrent_safe_ppo_gru@nasim_medium_multi_site_16",
+        "model_b": "rule_based_deterministic@nasim_medium_multi_site_16",
+        "diff_a_minus_b": -41.75937,
+        "ci_95": [
+          -44.28052,
+          -38.93558
+        ],
+        "p_value_two_sided": 0.001998,
+        "p_value_resolution_floor": 0.000999,
+        "adjusted_p_value": 0.017982,
+        "significant_alpha_005": true,
+        "n_resamples": 1000
+      }
+    ],
+    "advisory_governance_verdict": "RL agents remain strictly ADVISORY behind deterministic playbooks and FrozenSafetyShield. Paired bootstrap tests explicitly expose whether any reward gain over RuleBased is statistically significant."
+  },
+  "end_to_end_streaming_validation": {
+    "suite": "end_to_end_streaming_operational_validation",
+    "is_synthetic": true,
+    "telemetry_note": "Deterministic synthetic Zeek TSV + Suricata EVE JSON streams executed through the real Layer 2 -> ES -> Layer 8 unified runtime stack.",
+    "input_records_total": 280,
+    "accepted_records": 231,
+    "deduplicated_records": 39,
+    "dlq_captured_records": 10,
+    "suspicious_events_correlated": 13,
+    "end_to_end_wall_seconds": 0.0415,
+    "end_to_end_throughput_eps": 6748.5,
+    "microbatch_latency_ms": {
+      "p50": 0.464,
+      "p95": 0.665,
+      "p99": 0.959
+    },
+    "unified_response_execution": {
+      "action_id": "act_1887f75162384db2",
+      "policy_decision": "ALLOW",
+      "execution_latency_ms": 10.292,
+      "fencing_token": 1,
+      "journal_verified_state": "COMPLETED",
+      "verification_outcome": "VERIFIED_EFFECTIVE",
+      "rollback_status": "ROLLED_BACK",
+      "blocked_iocs_remaining": 0
+    }
+  }
+}

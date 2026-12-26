@@ -1,0 +1,438 @@
+{
+  "benchmark_id": "phase26_prospective_temporal_graph",
+  "is_synthetic": true,
+  "environment_type": "authentic_utc_prospective_multi_stage_telemetry",
+  "source_sha256": "d4434a58e42c5378bbb7e562e881909087b55c8751a1aec554612b84b5ce66f3",
+  "seed": 42,
+  "limitations": [
+    "SYNTHETIC PROSPECTIVE CORPUS: Cached public flow CSVs (TON_IoT/CICIDS2017/UNSW-NB15 training set) omit raw wall-clock timestamps; Phase 26 evaluates a strictly prospective UTC-timestamped multi-stage corpus.",
+    "All historical node features & graph edges strictly obey t <= T_cutoff; labels come strictly from t > T_cutoff."
+  ],
+  "timestamp_audit": {
+    "source_name": "vigilia_prospective_wall_clock_corpus_v1",
+    "source_sha256": "d4434a58e42c5378bbb7e562e881909087b55c8751a1aec554612b84b5ce66f3",
+    "timestamp_column": "timestamp",
+    "parser_version": "phase26-utc-strict-v1.0.0",
+    "total_records": 711,
+    "valid_timestamps": 711,
+    "missing_timestamps": 0,
+    "malformed_timestamps": 0,
+    "duplicate_timestamps": 0,
+    "out_of_order_records": 332,
+    "min_timestamp_utc": "2026-07-15T09:00:15.371496+00:00",
+    "max_timestamp_utc": "2026-07-15T12:59:43.146778+00:00",
+    "authentic_wall_clock_verified": true,
+    "notes": [
+      "Original timestamp strings retained alongside normalized UTC datetime.",
+      "Records sorted stably by event time after auditing out-of-order arrivals."
+    ]
+  },
+  "leakage_audit_passed": true,
+  "comparators": [
+    {
+      "model": "logistic_regression",
+      "roc_auc": 0.84824,
+      "pr_auc": 0.44721,
+      "f1": 0.43011,
+      "recall_at_5pct_fpr": 0.2,
+      "ece": 0.3043,
+      "brier": 0.24469,
+      "inference_ms": 0.11,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.84824,
+          "ci_95": [
+            0.78266,
+            0.90708
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.44721,
+          "ci_95": [
+            0.30391,
+            0.62031
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.43011,
+          "ci_95": [
+            0.38462,
+            0.4878
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "random_forest",
+      "roc_auc": 0.9088,
+      "pr_auc": 0.72064,
+      "f1": 0.42857,
+      "recall_at_5pct_fpr": 0.7,
+      "ece": 0.18642,
+      "brier": 0.14341,
+      "inference_ms": 4.59,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.9088,
+          "ci_95": [
+            0.84785,
+            0.96858
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.72064,
+          "ci_95": [
+            0.57292,
+            0.88415
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.42857,
+          "ci_95": [
+            0.33524,
+            0.53731
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "xgboost",
+      "roc_auc": 0.85493,
+      "pr_auc": 0.37756,
+      "f1": 0.46377,
+      "recall_at_5pct_fpr": 0.15,
+      "ece": 0.17466,
+      "brier": 0.16199,
+      "inference_ms": 1.06,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.85493,
+          "ci_95": [
+            0.78986,
+            0.91171
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.37756,
+          "ci_95": [
+            0.26736,
+            0.54538
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.46377,
+          "ci_95": [
+            0.36602,
+            0.56716
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "graph_free_temporal_gru",
+      "roc_auc": 0.81197,
+      "pr_auc": 0.32161,
+      "f1": 0.40816,
+      "recall_at_5pct_fpr": 0.2,
+      "ece": 0.26364,
+      "brier": 0.18448,
+      "inference_ms": 0.47,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.81197,
+          "ci_95": [
+            0.74081,
+            0.87681
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.32161,
+          "ci_95": [
+            0.23317,
+            0.53277
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.40816,
+          "ci_95": [
+            0.36364,
+            0.45977
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "static_graphsage",
+      "roc_auc": 0.86197,
+      "pr_auc": 0.37014,
+      "f1": 0.53333,
+      "recall_at_5pct_fpr": 0.2,
+      "ece": 0.2523,
+      "brier": 0.18995,
+      "inference_ms": 0.62,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.86197,
+          "ci_95": [
+            0.79859,
+            0.91375
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.37014,
+          "ci_95": [
+            0.27946,
+            0.5556
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.53333,
+          "ci_95": [
+            0.47059,
+            0.61538
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "static_gat",
+      "roc_auc": 0.88961,
+      "pr_auc": 0.51718,
+      "f1": 0.59701,
+      "recall_at_5pct_fpr": 0.4,
+      "ece": 0.16335,
+      "brier": 0.16067,
+      "inference_ms": 0.92,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.88961,
+          "ci_95": [
+            0.83116,
+            0.93734
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.51718,
+          "ci_95": [
+            0.36021,
+            0.69512
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.59701,
+          "ci_95": [
+            0.52632,
+            0.68966
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "tgn_full_authentic_utc",
+      "roc_auc": 0.81356,
+      "pr_auc": 0.26057,
+      "f1": 0.46341,
+      "recall_at_5pct_fpr": 0.0,
+      "ece": 0.24331,
+      "brier": 0.21954,
+      "inference_ms": 1.04,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.81356,
+          "ci_95": [
+            0.75169,
+            0.87422
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.26057,
+          "ci_95": [
+            0.21832,
+            0.35656
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.46341,
+          "ci_95": [
+            0.4,
+            0.53432
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "tgn_no_timestamps",
+      "roc_auc": 0.88275,
+      "pr_auc": 0.54875,
+      "f1": 0.38095,
+      "recall_at_5pct_fpr": 0.3,
+      "ece": 0.37393,
+      "brier": 0.32666,
+      "inference_ms": 2.32,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.88275,
+          "ci_95": [
+            0.82515,
+            0.93593
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.54875,
+          "ci_95": [
+            0.38008,
+            0.7222
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.38095,
+          "ci_95": [
+            0.34483,
+            0.42553
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "model": "tgn_shuffled_timestamps",
+      "roc_auc": 0.78081,
+      "pr_auc": 0.25458,
+      "f1": 0.37383,
+      "recall_at_5pct_fpr": 0.15,
+      "ece": 0.3881,
+      "brier": 0.36542,
+      "inference_ms": 2.04,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.78081,
+          "ci_95": [
+            0.70671,
+            0.85541
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.25458,
+          "ci_95": [
+            0.19734,
+            0.43593
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.37383,
+          "ci_95": [
+            0.33898,
+            0.41897
+          ],
+          "n_resamples": 500,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    }
+  ],
+  "early_detection_curve": [
+    {
+      "cutoff_offset_sec": 9000,
+      "lead_time_before_horizon_sec": 2100,
+      "tgn_roc_auc": 0.71947,
+      "tgn_pr_auc": 0.33099,
+      "positive_nodes": 20
+    },
+    {
+      "cutoff_offset_sec": 10000,
+      "lead_time_before_horizon_sec": 1100,
+      "tgn_roc_auc": 0.86159,
+      "tgn_pr_auc": 0.37235,
+      "positive_nodes": 20
+    },
+    {
+      "cutoff_offset_sec": 10800,
+      "lead_time_before_horizon_sec": 300,
+      "tgn_roc_auc": 0.81356,
+      "tgn_pr_auc": 0.26057,
+      "positive_nodes": 20
+    }
+  ],
+  "cold_start_entities": {
+    "n_unseen_entities": 38,
+    "n_unseen_positives": 0
+  }
+}

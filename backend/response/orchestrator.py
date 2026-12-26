@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from backend.governance.permissions.rbac import AuthenticatedPrincipal
@@ -19,7 +20,8 @@ from backend.response.policy_engine.engine import (
     ResponseActionType,
 )
 from backend.response.rollback.manager import RollbackManager
-from backend.response.safety.leases import ExecutionLeaseManager
+from backend.response.runtime.execution_service import ResponseExecutionService
+from backend.response.safety.leases import ExecutionLeaseManager, ExecutionMaturity, MaturityPromotionRecord
 from backend.response.verification.verifier import (
     IndependentVerificationEvidence,
     VerificationEngine,
@@ -56,13 +58,29 @@ class AutonomousResponseEngine:
         approval_manager: ApprovalManager | None = None,
         lease_manager: ExecutionLeaseManager | None = None,
         kafka_broker: KafkaBrokerProtocol | None = None,
+        runtime_db_path: Path | str | None = None,
+        maturity: ExecutionMaturity = ExecutionMaturity.ISOLATED_LAB,
+        allowed_segments: set[str] | None = None,
+        allowed_target_prefixes: tuple[str, ...] = (),
     ) -> None:
         self.policy_engine = policy_engine
         self.adapter = adapter or LabExecutionAdapter()
         self.approval_manager = approval_manager or ApprovalManager()
         self.lease_manager = lease_manager or ExecutionLeaseManager()
+        self.execution_service = ResponseExecutionService(
+            safety_guard=policy_engine.safety_guard,
+            adapter=self.adapter,
+            runtime_db_path=runtime_db_path,
+            maturity=maturity,
+            allowed_segments=allowed_segments,
+            allowed_target_prefixes=allowed_target_prefixes,
+        )
         self.rollback_manager = RollbackManager(self.adapter)
         self.kafka_broker = kafka_broker
+
+    def promote_maturity(self, record: MaturityPromotionRecord, *, requested_by_agent: bool = False) -> ExecutionMaturity:
+        """Enforce dual-control maturity promotion directly on the unified runtime."""
+        return self.execution_service.promote_maturity(record, requested_by_agent=requested_by_agent)
 
     def _emit_response_event(self, event_type: str, payload: dict[str, Any]) -> None:
         if self.kafka_broker is not None:
@@ -123,26 +141,15 @@ class AutonomousResponseEngine:
             self._emit_response_event("response.approval_requested", ticket.to_dict())
             return ResponseSubmissionResult(plan=plan, policy_evaluation=verdict, approval_ticket=ticket)
 
-        # PolicyDecision.ALLOW -> acquire atomic execution lease and execute under bounded autonomy
-        is_replay = plan.idempotency_key in self.adapter.receipts_by_idempotency
-        lease_acquired = False
-        if not is_replay:
-            self.lease_manager.acquire(
-                target_entity=plan.target_entity,
-                action_id=plan.action_id,
-                lease_seconds=min(max(plan.ttl_seconds, 60), 300),
-            )
-            lease_acquired = True
-        try:
-            receipt = self.adapter.execute(
-                plan,
-                autonomy_mode=self.policy_engine.autonomy_mode,
-                policy_decision=verdict.decision,
-                policy_rule_id=verdict.rule_id,
-            )
-        finally:
-            if lease_acquired:
-                self.lease_manager.release(plan.target_entity, action_id=plan.action_id)
+        # PolicyDecision.ALLOW -> route through unified ResponseExecutionService (no bypass path!)
+        receipt = self.execution_service.execute_authorized_plan(
+            plan,
+            autonomy_mode=self.policy_engine.autonomy_mode,
+            policy_decision=verdict.decision,
+            policy_rule_id=verdict.rule_id,
+            policy_version=verdict.policy_version,
+            require_durable_approval_consume=False,
+        )
         if not receipt.idempotent_replay:
             self.policy_engine.record_automated_execution(segment=plan.target_segment)
         self._emit_response_event("response.executed", receipt.to_dict())
@@ -156,7 +163,7 @@ class AutonomousResponseEngine:
         approve: bool,
         justification: str,
     ) -> ResponseSubmissionResult:
-        """Record human decision; verify digest, expiry, policy-version & single-use before executing."""
+        """Record human decision; verify digest, expiry, policy-version & durable single-use before executing."""
         ticket = self.approval_manager.decide(
             action_id,
             principal=principal,
@@ -177,28 +184,22 @@ class AutonomousResponseEngine:
             self._emit_response_event("response.rejected_or_denied", ticket.to_dict())
             return ResponseSubmissionResult(plan=ticket.plan, policy_evaluation=verdict, approval_ticket=ticket)
 
-        # Separate verification & single-use consumption boundary (Audit Section 6.1)
+        # Separate verification & single-use consumption boundary (in-memory + durable SQLite ledger)
         self.approval_manager.verify_and_consume(
             action_id,
             expected_plan_digest=ticket.plan.compute_digest(),
             current_policy_version=self.policy_engine.policy_version,
         )
 
-        self.lease_manager.acquire(
-            target_entity=ticket.plan.target_entity,
-            action_id=ticket.plan.action_id,
-            lease_seconds=min(max(ticket.plan.ttl_seconds, 60), 300),
+        receipt = self.execution_service.execute_authorized_plan(
+            ticket.plan,
+            autonomy_mode=self.policy_engine.autonomy_mode,
+            policy_decision=verdict.decision,
+            policy_rule_id=verdict.rule_id,
+            policy_version=verdict.policy_version,
+            approved_by=principal.username,
+            require_durable_approval_consume=True,
         )
-        try:
-            receipt = self.adapter.execute(
-                ticket.plan,
-                autonomy_mode=self.policy_engine.autonomy_mode,
-                policy_decision=verdict.decision,
-                policy_rule_id=verdict.rule_id,
-                approved_by=principal.username,
-            )
-        finally:
-            self.lease_manager.release(ticket.plan.target_entity, action_id=ticket.plan.action_id)
         if not receipt.idempotent_replay:
             self.policy_engine.record_manual_execution(segment=ticket.plan.target_segment)
         self._emit_response_event("response.executed_after_approval", receipt.to_dict())
@@ -230,11 +231,20 @@ class AutonomousResponseEngine:
             self._emit_response_event("response.auto_rolled_back", receipt.to_dict())
         else:
             self._emit_response_event("response.verified", outcome.to_dict())
+        self.execution_service.record_verification_outcome(action_id, outcome.status, summary=outcome.summary)
         return outcome, receipt
 
     def rollback(self, action_id: str, *, reason: str) -> ExecutionReceipt:
-        """Manually roll back an executed containment action."""
+        """Manually roll back an executed containment action and record durable journal transition."""
         receipt = self.rollback_manager.rollback_action(action_id, reason=reason)
+        if self.execution_service.intent_journal.get_intent(action_id) is not None:
+            from backend.response.runtime.execution_journal import ExecutionLifecycleState
+
+            self.execution_service.intent_journal.transition(
+                action_id,
+                ExecutionLifecycleState.ROLLED_BACK,
+                detail=f"Manual rollback completed: {reason}",
+            )
         self._emit_response_event("response.rolled_back", receipt.to_dict())
         return receipt
 

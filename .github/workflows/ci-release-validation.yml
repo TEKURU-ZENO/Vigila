@@ -22,63 +22,19 @@ jobs:
       - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Sync all dependencies
-        run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
+      - name: Sync locked dependencies
+        run: uv sync --locked --extra platform --extra streaming --extra ml --extra graph --dev
 
-      - name: Run Security, Red-Team & End-to-End Validation Suite
-        run: uv run pytest tests/security tests/end_to_end -v
+      - name: Run Security, Operational & End-to-End Validation Suite
+        run: uv run pytest tests/security tests/operational tests/end_to_end -v
 
-      - name: Validate Kubernetes & Docker Compose Manifests
-        run: |
-          python -c "
-          import pathlib, yaml
-          for path in ('docker-compose.yml', 'infrastructure/k8s/vigilia-api.yaml'):
-              docs = list(yaml.safe_load_all(pathlib.Path(path).read_text(encoding='utf-8')))
-              assert len(docs) >= 1
-          print('Container and Kubernetes manifests validated.')
-          "
+      - name: Run Unified Release Gate (Manifest SHA-256, Benchmarks, YAML & Provenance)
+        run: uv run python -m scripts.verify_release
 
-      - name: Verify Reproducibility Manifest SHA-256 Checksums
-        run: |
-          python -c "
-          import hashlib, json, pathlib
-          manifest = json.loads(pathlib.Path('research/REPRODUCIBILITY_MANIFEST.json').read_text(encoding='utf-8'))
-          for rel_path, expected_sha in manifest['artifact_sha256'].items():
-              p = pathlib.Path(rel_path)
-              assert p.exists(), f'Missing release artifact: {rel_path}'
-              actual = hashlib.sha256(p.read_bytes()).hexdigest()
-              assert actual == expected_sha, f'Checksum mismatch for {rel_path}: {actual} != {expected_sha}'
-          print(f'Verified {len(manifest[\"artifact_sha256\"])} release artifacts.')
-          "
+      - name: Generate CycloneDX 1.5 Python & Node SBOMs
+        run: uv run python -m scripts.generate_sbom
 
-      - name: Generate CycloneDX-Structured Python & Node SBOMs
-        run: |
-          uv pip list --format=json > raw-py-deps.json
-          python -c "
-          import json, pathlib
-          py_deps = json.loads(pathlib.Path('raw-py-deps.json').read_text(encoding='utf-8'))
-          cdx_py = {
-              'bomFormat': 'CycloneDX',
-              'specVersion': '1.5',
-              'version': 1,
-              'components': [{'type': 'library', 'name': d['name'], 'version': d['version'], 'purl': f'pkg:pypi/{d[\"name\"]}@{d[\"version\"]}'} for d in py_deps],
-          }
-          pathlib.Path('sbom-python.cdx.json').write_text(json.dumps(cdx_py, indent=2), encoding='utf-8')
-          lock = json.loads(pathlib.Path('frontend/package-lock.json').read_text(encoding='utf-8'))
-          pkgs = lock.get('packages', {})
-          cdx_js = {
-              'bomFormat': 'CycloneDX',
-              'specVersion': '1.5',
-              'version': 1,
-              'components': [
-                  {'type': 'library', 'name': k.replace('node_modules/', ''), 'version': v.get('version', 'unknown'), 'purl': f'pkg:npm/{k.replace(\"node_modules/\", \"\")}@{v.get(\"version\", \"unknown\")}'}
-                  for k, v in pkgs.items() if k.startswith('node_modules/')
-              ],
-          }
-          pathlib.Path('sbom-frontend.cdx.json').write_text(json.dumps(cdx_js, indent=2), encoding='utf-8')
-          "
-
-      - name: Upload Release SBOM & Manifest Artifacts
+      - name: Upload Release SBOM & Provenance Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: vigilia-release-sbom
@@ -87,6 +43,7 @@ jobs:
             sbom-python.cdx.json
             sbom-frontend.cdx.json
             research/REPRODUCIBILITY_MANIFEST.json
+            research/RELEASE_PROVENANCE.json
 
   release-frontend-build:
     runs-on: ubuntu-latest

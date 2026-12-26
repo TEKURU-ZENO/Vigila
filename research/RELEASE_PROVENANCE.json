@@ -1,0 +1,20 @@
+{
+  "provenance_schema": "vigilia.release_provenance.v1",
+  "release_version": "3.0.0",
+  "generated_at_utc": "2026-12-26T07:50:09.816682+00:00",
+  "git_commit_sha": "6233638bf325a89615fe8802b99930b78c166839",
+  "reproducibility_manifest_path": "research/REPRODUCIBILITY_MANIFEST.json",
+  "reproducibility_manifest_sha256": "f7971f96174ee9958b9d3aa13def428d44b2254949f9f742859a501d02c4a37d",
+  "dependency_lockfile_sha256": {
+    "uv.lock": "27686d618ad632985236fa4842f71b819b65fd6e224a6dc7407357e2d31c6c11",
+    "frontend/package-lock.json": "65031e0745b26620a1d4f59a922787aac4ddd34314de4ceb96ef9ea159d43b85",
+    "pyproject.toml": "5ba8cd1e5ddba82e3be43dcbcc5791819b73ccf7e4681697ee35a94db8450e98"
+  },
+  "verification_gates": [
+    "python -m research.validation.validate_manifest",
+    "python -m research.validation.validate_benchmarks",
+    "python -m ruff check backend tests scripts research",
+    "python -m pytest -v",
+    "npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run build"
+  ]
+}

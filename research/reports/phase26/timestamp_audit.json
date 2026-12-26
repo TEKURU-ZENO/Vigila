@@ -1,0 +1,22 @@
+{
+  "corpus_audit": {
+    "source_name": "vigilia_prospective_wall_clock_corpus_v1",
+    "source_sha256": "d4434a58e42c5378bbb7e562e881909087b55c8751a1aec554612b84b5ce66f3",
+    "timestamp_column": "timestamp",
+    "parser_version": "phase26-utc-strict-v1.0.0",
+    "total_records": 711,
+    "valid_timestamps": 711,
+    "missing_timestamps": 0,
+    "malformed_timestamps": 0,
+    "duplicate_timestamps": 0,
+    "out_of_order_records": 332,
+    "min_timestamp_utc": "2026-07-15T09:00:15.371496+00:00",
+    "max_timestamp_utc": "2026-07-15T12:59:43.146778+00:00",
+    "authentic_wall_clock_verified": true,
+    "notes": [
+      "Original timestamp strings retained alongside normalized UTC datetime.",
+      "Records sorted stably by event time after auditing out-of-order arrivals."
+    ]
+  },
+  "real_ton_iot_exclusion_note": "TON_IoT_train_test_network.csv lacks raw wall-clock timestamp column (`ts`); excluded from prospective wall-clock claims."
+}

@@ -1,8 +1,9 @@
-# VIGILIA Research Technical Report — v2.1.0 (External Validation & Adaptive Defense Release)
+# VIGILIA Research Technical Report — v3.0.0 (Reproducible Research & Unified Governed Autonomy Release)
 
 **Project:** VIGILIA (*Vigilant Intelligence for Graph-Based Intrusion Learning, Investigation, and Action*)  
-**Release Tag:** `v2.1.0` (Phases 0–24 Complete; External Validation Audit Remediated)  
-**Canonical Reproducibility Manifest:** `research/REPRODUCIBILITY_MANIFEST.json`  
+**Release Tag:** `v3.0.0` (Phases 0–30 Complete; Lead-Grade Reproducibility, Prospective Temporal Graph, Unified Response Runtime, Literature-Aligned 15-Comparator Full-Capture Matrix & External NASim-Spec Validation)  
+**Canonical Reproducibility Manifest:** `research/REPRODUCIBILITY_MANIFEST.json` · **Release Provenance:** `research/RELEASE_PROVENANCE.json`  
+**Clean-Clone Replication Guide:** `docs/REPLICATION_GUIDE.md`  
 **Epistemic Labeling Standard:** Every claim is strictly classified as **`[DEMONSTRATED]`** (reproducible committed experiment + verified test), **`[IMPLEMENTED]`** (engineered & tested module awaiting live enterprise deployment), or **`[PROPOSED]`** (future research/deployment capability).
 
 ---
@@ -125,3 +126,115 @@ Verified in `tests/security/test_phase24_operational_validation.py` and document
 - Compromised adapter attempting out-of-scope segment/target access hard-denied by `ScopedExecutionAdapter`.
 - Dual-control 4-stage `ExecutionMaturity` promotion (`SIMULATED` → `ISOLATED_LAB` → `AUTHORIZED_TEST_NETWORK` → `PRODUCTION_APPROVED`) rejects agent/model toggles and single-approver promotion.
 - Sustained live-format Zeek parsing verified `>= 1,000 EPS` feeding `build_verification_evidence_from_telemetry()`.
+
+---
+
+## 6. Phase 25 — Reproducible CI, Locked Dependencies & Supply-Chain Integrity `[DEMONSTRATED]`
+
+Following the `v2.1.0` hosted GitHub Actions audit (which caught an unconstrained `fastapi` resolver upgrade pulling `starlette 1.11.2` / `httpx2` and missing test extras), VIGILIA `v3.0.0` locks its complete dependency and artifact verification pipeline:
+- **Deterministic Dependency Lockfile:** Pinned `fastapi>=0.115.0,<0.137.0`, `starlette>=0.40.0,<1.11.0`, `httpx>=0.27.0,<1.0.0`, and explicit ML/Graph/Agent extras (`torch`, `torch-geometric`, `langgraph`, `scipy`, `pyyaml`) in `pyproject.toml`, generating and committing cross-platform **`uv.lock`** (`147` resolved packages, locking `starlette==1.10.0` and `httpx==0.29.0`).
+- **Locked CI Workflows:** Updated `.github/workflows/{ci-engineering,ci-research-benchmarks,ci-release-validation}.yml` to install strictly via `uv sync --locked` and `npm --prefix frontend ci`, targeting `tests/security`, `tests/operational`, and `tests/end_to_end`.
+- **Automated Verification & Supply-Chain Tooling:**
+  - `research/validation/validate_manifest.py` — enforces existence and exact full 64-character SHA-256 digests for every artifact in `research/REPRODUCIBILITY_MANIFEST.json`.
+  - `research/validation/validate_benchmarks.py` — validates explicit `is_synthetic` flags, finite-sample `p > 0` floors, and full 64-character partition hashes across benchmark JSONs.
+  - `scripts/generate_sbom.py` — produces valid **CycloneDX 1.5 JSON** SBOMs for both Python (`uv.lock`) and Frontend (`frontend/package-lock.json`).
+  - `scripts/verify_release.py` — aggregates manifest, benchmark, and Git provenance into `research/RELEASE_PROVENANCE.json`.
+
+---
+
+## 7. Phase 26 — Genuine Prospective Temporal Graph Evaluation `[DEMONSTRATED — SYNTHETIC UTC CORPUS]`
+
+**Artifacts:** `research/reports/phase26/{timestamp_audit,temporal_split_manifest,graph_leakage_audit,temporal_benchmark}.json` (`is_synthetic: true`).
+
+### 7.1 Timestamp Provenance Correction (Critical Audit Finding Resolved)
+The `v2.1.0` external audit established that Phase 22's `TON_IoT` graph assigned synthetic 1-second timestamps from CSV row indices and computed entity statistics over the full window (retrospective classification). In Phase 26:
+- `parse_and_audit_timestamps()` (`research/experiments/phase26_temporal/ingest_timestamps.py`) **raises `ValueError`** whenever a dataset lacks an authentic timestamp column — explicitly refusing silent row-index fabrication on the cached `TON_IoT_train_test_network.csv` export.
+- To evaluate true forward-in-time prospective prediction without fabrication on real data, Phase 26 constructs an explicitly labeled `is_synthetic: true` wall-clock UTC telemetry corpus (`711` audited events, `332` intentionally out-of-order arrivals stably sorted by UTC event time, `source_sha256` recorded).
+- `build_prospective_window_dataset()` guarantees **`0` future edges** and **`0` future-window features** in every historical snapshot (`t <= T_cutoff`), while ground-truth labels derive strictly from NEW attack activity occurring in `(T_cutoff, T_cutoff + H]` (`train_leakage_audit.passed = true`, `test_leakage_audit.passed = true`, `future_events_dropped = 126` train / `143` test).
+
+### 7.2 Prospective 9-Comparator Results (Honest Reporting)
+
+| Model (`is_synthetic: true`, strictly `t <= T_cutoff` features → `t > T_cutoff` labels) | ROC-AUC | PR-AUC | F1 | Recall @ 5% FPR | ECE |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`random_forest`** | **`0.909`** | **`0.721`** | `0.429` | **`0.700`** | `0.214` |
+| **`static_gat`** | `0.890` | `0.517` | **`0.597`** | `0.400` | `0.249` |
+| `static_graphsage` | `0.862` | `0.370` | `0.533` | `0.300` | `0.268` |
+| `xgboost` | `0.855` | `0.378` | `0.464` | `0.300` | `0.220` |
+| `logistic_regression` | `0.848` | `0.447` | `0.430` | `0.200` | `0.304` |
+| **`tgn_full_authentic_utc`** | `0.814` | `0.261` | `0.463` | `0.200` | `0.269` |
+| `graph_free_temporal_gru` | `0.812` | `0.305` | `0.408` | `0.200` | `0.289` |
+| `tgn_shuffled_timestamps` | `0.781` | `0.245` | `0.374` | `0.100` | `0.307` |
+
+**Honest Prospective Conclusion:** Eliminating full-window retrospective leakage collapses artificially perfect `1.000` scores into realistic prospective performance. Under this small-sample horizon, `RandomForest` (`ROC=0.909`) and `Static GAT` (`F1=0.597`) lead overall, while `TGN` (`ROC=0.814, F1=0.463`) still outperforms `TGN-shuffled` (`ROC=0.781, F1=0.374`) and `Graph-Free GRU` (`F1=0.408`). Real-world wall-clock enterprise SIEM/EDR temporal graph validation remains `[PROPOSED]` future work.
+
+---
+
+## 8. Phase 27 — Unified Autonomous Response Runtime `[DEMONSTRATED — LAB & OS SUBPROCESS]`
+
+To close the Phase 24 integration gap (where fault-tolerant controls existed outside the main `AutonomousResponseEngine` execution path), Phase 27 unifies every defensive action through a single mandatory boundary (`backend/response/runtime/execution_service.py`):
+- **Zero Bypass Paths:** Both `AutonomousResponseEngine.propose_and_handle()` and `resolve_approval()` execute exclusively through `ResponseExecutionService.execute_authorized_plan()`.
+- **Cross-Process Distributed Fencing Leases (`DistributedLeaseManager`):** SQLite WAL `BEGIN IMMEDIATE` transactions with `UNIQUE(target_entity)` and monotonic `fencing_token` reject concurrent OS processes (`LeaseConflictError`) and stale workers (`StaleFencingTokenError`).
+- **Append-Only Durable Intent Journal (`ExecutionIntentJournal`):** Persists every lifecycle transition (`INTENT_CREATED` → `APPROVED` → `LEASED` → `EXECUTING` → `VERIFICATION_PENDING` → `COMPLETED` / `ROLLED_BACK`) in SQLite before and after adapter calls.
+- **Verified Real OS-Subprocess & Multi-Threaded Fault Injection (`tests/security/test_phase27_unified_runtime_subprocess.py`):**
+  1. **True Blocking In-Flight Emergency Stop:** `BlockingLabExecutionAdapter` blocks on a `threading.Event` after confirming `execution_started`; a control thread engages `SafetyGuard.set_emergency_stop(True)` mid-flight → triggers immediate compensating rollback (`ExecutionStatus.ROLLED_BACK`, `0` blocked IOCs remaining, journal state `ROLLED_BACK`).
+  2. **Independent OS Subprocess Contention & Stale Fencing Rejection:** Separate Python processes confirm mutual exclusion (`LeaseConflictError`), monotonic takeover (`fencing_token = 2`), and stale token rejection (`StaleFencingTokenError` on token `1`).
+  3. **Independent OS Subprocess Restart Replay & Crash Recovery:** Process 1 consumes an approval and simulates a crash after adapter execution before journal commit; fresh Process 2 rejects replay of the consumed approval via `PersistentApprovalLedger` (`SchemaValidationError`) and reconciles the orphaned `EXECUTING` intent cleanly to `ROLLED_BACK` via `reconcile_crash_intents()`.
+
+---
+
+## 9. Phase 28 — Literature Positioning & Full-Capture 15-Comparator Study `[DEMONSTRATED — REAL DATA]`
+
+**Artifacts:** `research/literature/{ids_generalization_matrix.csv,RELATED_WORK.md}` · `research/reports/phase28/{full_capture_report,transfer_matrix,statistical_report}.json` (`is_synthetic: false`).
+
+### 9.1 Full-Capture Chunked Audit (`1,124,023` Real Flows, `6.58s`, `206.56 MB` Peak RAM)
+Audited 100% of all 6 cached upstream capture CSVs with full 64-character per-file SHA-256 checksums (`chunksize=50,000`):
+- `CICIDS2017` (3 Friday captures): `703,245` raw rows (`577,838` unique; `17.83%` exact duplicates; `47` missing, `1,007` Inf cells).
+- `UNSW-NB15` (training capture): `175,341` raw rows (`82,508` unique; `52.94%` exact duplicates).
+- `TON_IoT` (network capture): `211,043` raw rows (`102,272` unique; `51.54%` exact duplicates).
+- `NSL-KDD` (Test+ capture): `34,394` raw rows (`14,545` unique; `57.71%` exact duplicates).
+
+### 9.2 Literature-Aligned 15-Comparator Transfer Matrix (`137,212` Disjoint Test Flows, `B = 1,000`, `p_floor = 0.000999`)
+Positioned directly against 6 peer-reviewed/preprint NIDS generalization studies (2024–2026: Cantone et al. 2024, Karanjekar & Pingley 2024 [MMD], Xin & Xu 2025 [Transformer-IDS], and 2026 SVM/asymmetry/evaluation-protocol studies) with **full 64-character SHA-256 partition hashes**:
+
+| Direction (`adapt / test`) | `HGB Source-Only` ROC / Rec / FPR | Best Zero-Shot Comparator ROC / Rec / FPR | `CORAL` UDA ROC / Rec / FPR (`Δ` vs HGB, `adj_p`) | `Subspace Align` UDA ROC / Rec / FPR (`Δ`, `adj_p`) | `MMD-RBF` UDA ROC (`Δ`, `adj_p`) | `DANN` UDA ROC (`Δ`, `adj_p`) | `Target Oracle` Upper Bound ROC / F1 / ECE |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`CICIDS → UNSW`** (`40k / 40k`) | `0.702` / `0.040` / `0.019` | `LogReg`: `0.779` / `0.026` / `0.013` | `0.562` / `0.412` / `0.245` (`-0.130`, `0.032`) | `0.658` / `0.824` / `0.647` (`-0.068`, `0.032`) | `0.685` (`-0.015`, `0.032`) | `0.382` (`-0.306`, `0.032`) | **`0.969` / `0.932` / `0.033`** |
+| **`UNSW → CICIDS`** (`40k / 40k`) | `0.399` / `0.264` / `0.425` | `IsoForest`: `0.658` / `0.280` / `0.322` | **`0.592`** / `0.120` / `0.156` (`+0.189`, `0.032`) | `0.488` / `0.018` / `0.255` (`+0.081`, `0.032`) | `0.449` (`+0.054`, `0.032`) | `0.394` (`-0.006`, `0.879`) | **`1.000` / `0.994` / `0.004`** |
+| **`CICIDS → TON_IoT`** (`40k / 40k`) | `0.568` / `0.035` / `0.242` | `MLP`: `0.585` / `0.078` / `0.248` | `0.494` / `0.408` / `0.453` (`-0.081`, `0.032`) | `0.301` / `0.133` / `0.526` (`-0.264`, `0.032`) | `0.569` (`+0.004`, `0.879`) | `0.361` (`-0.205`, `0.032`) | **`0.999` / `0.993` / `0.008`** |
+| **`CICIDS → NSL-KDD`** (`17.2k / 17.2k`) | `0.640` / `0.510` / `0.104` | `Transformer-IDS`: `0.689` / `0.465` / `0.045` | `0.714` / `0.643` / `0.172` (`+0.073`, `0.032`) | **`0.777`** / `0.711` / `0.233` (`+0.145`, `0.032`) | `0.635` (`-0.006`, `0.090`) | `0.512` (`-0.130`, `0.032`) | **`0.999` / `0.985` / `0.011`** |
+
+**Primary Scientific Finding (`[DEMONSTRATED]`):**
+1. The target-supervised oracle (`ROC = 0.969–1.000`, `ECE = 0.004–0.033`) confirms that the harmonized feature intersection retains strong in-domain discriminative power across all four captures.
+2. Under real cross-dataset shift, **classical UDA causes statistically significant negative transfer on 2 of 4 directions** (`CICIDS → UNSW` and `CICIDS → TON_IoT`) and recovers ranking on `UNSW → CICIDS` and `CICIDS → NSL-KDD` **only with operationally unsafe FPR (`15.6%–23.3%`) and poor calibration (`ECE = 0.37–0.55`)**.
+3. Frozen validation thresholds trigger explicit **`[ZERO-POS]`** warnings (`Recall = 0.000`, `MCC = 0.000`) on `CICIDS → UNSW` for `NeuralMLP` and `Domain-Jitter DG`, demonstrating why ranking metrics (`ROC-AUC`/`PR-AUC`) alone are deceptive without operating-point evaluation.
+
+---
+
+## 10. Phase 29 — External NASim-Spec Cyber Range & End-to-End Streaming Validation `[DEMONSTRATED — SYNTHETIC]`
+
+**Artifact:** `research/reports/phase29/operational_and_range_report.json` (`is_synthetic: true`).
+
+### 10.1 External NASim-Spec POMDP Cyber Range (`480` Total Episodes, `0` Hard Shield Violations)
+Evaluated across three independently specified NASim-compatible subnet/firewall/honeypot topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`; trained on `nasim_small_honeypot_10`, tested on all 3 including unseen sizes) with `B = 1,000` paired Holm-Bonferroni bootstrap tests vs `RuleBased`:
+
+| Topology | `RuleBased` Reward (Dmg / Avail) | `Shielded DQN` Reward (`Δ` vs Rule, `adj_p`) | `Stateless Safe PPO` Reward (`Δ`, `adj_p`) | `Recurrent Safe PPO` (72 ep) Reward (`Δ`, `adj_p`) | Shield Violations |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`nasim_tiny_5`** | **`+8.40`** (`0.97` / `79.0%`) | `+6.14` (`-2.26`, `0.018`, sig) | `+6.09` (`-2.31`, `0.018`, sig) | `-36.89` (`-45.28`, `0.018`, sig) | **`0`** |
+| **`nasim_small_honeypot_10`** | **`+8.75`** (`1.36` / `89.4%`) | `+8.56` (`-0.20`, `1.000`, ns) | `+8.71` (`-0.04`, `1.000`, ns) | `-27.11` (`-35.86`, `0.018`, sig) | **`0`** |
+| **`nasim_medium_multi_site_16`** | `+7.02` (`0.55` / `93.2%`) | `+6.02` (`-1.01`, `0.152`, ns) | **`+7.06`** (`+0.04`, `1.000`, ns) | `-34.74` (`-41.76`, `0.018`, sig) | **`0`** |
+
+**Honest RL Governance Verdict:** Paired significance tests confirm no RL policy achieves a statistically significant reward advantage over the deterministic `RuleBased` playbook across the external NASim topologies (and short-horizon 72-episode GRU-PPO severely underfits when transferred without longer rollouts). Notably, `Shielded DQN` achieves `0.0` damage and `100%` availability with stronger tail `CVaR-10` on `small_honeypot` (`+5.70` vs `-1.57`), highlighting a multi-objective trade-off rather than unconditional RL superiority. RL remains strictly advisory behind `FrozenSafetyShield`.
+
+### 10.2 Genuine End-to-End Streaming Operational Validation
+Streamed `280` authentic-format Zeek TSV (`conn.log`) + Suricata EVE JSON records (including intentional duplicates and `10` malformed payloads) through the **real** Layer 2 → Elasticsearch → Correlation → Layer 8 unified `ResponseExecutionService` → Independent Telemetry Verification → Rollback stack:
+- **Throughput & Microbatch Latency:** **`6,748.5 EPS`** end-to-end (`p50 = 0.464 ms`, `p95 = 0.665 ms`, `p99 = 0.959 ms`).
+- **Pipeline Hygiene:** `231` accepted, `39` deduplicated via `EventDeduplicator`, `10` malformed records safely isolated to DLQ (`0` pipeline crashes).
+- **Unified Response & Reversible Verification:** Correlated `13` C2 events on `10.20.4.77` → executed `BLOCK_IOC` on `198.51.100.66` in `10.292 ms` (`fencing_token = 1`) → verified `VERIFIED_EFFECTIVE` (`journal_verified_state = COMPLETED`) → cleanly rolled back (`ROLLED_BACK`, `0` residual blocked IOCs).
+
+---
+
+## 11. Threats to Validity & Remaining Open Problems (`[PROPOSED]`)
+
+1. **External Validity of Flow Datasets:** Cached public CSV benchmarks omit raw wall-clock timestamps and host-process/identity join keys; live multi-month enterprise SIEM/EDR telemetry validation remains future work.
+2. **Database Backend Parity:** Phase 27's `DistributedLeaseManager` and `ExecutionIntentJournal` are verified across independent OS processes on SQLite WAL (`BEGIN IMMEDIATE`); production multi-node Kubernetes deployments should swap the storage driver to PostgreSQL `SERIALIZABLE` transactions using the same fencing-token contract.
+3. **Production Enforcement Certification:** VIGILIA remains intentionally gated at `ExecutionMaturity.ISOLATED_LAB`. Any transition toward `AUTHORIZED_TEST_NETWORK` or `PRODUCTION_APPROVED` requires out-of-band dual human security + operations sign-off (`MaturityPromotionRecord`), independent penetration testing, and live SOC shadow-mode calibration.

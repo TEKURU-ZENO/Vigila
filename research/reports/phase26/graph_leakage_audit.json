@@ -1,0 +1,18 @@
+{
+  "train_leakage_audit": {
+    "passed": true,
+    "future_events_dropped": 126,
+    "future_edges_present": 0,
+    "train_test_entity_overlap": 0,
+    "forbidden_label_attributes_found": [],
+    "violations": []
+  },
+  "test_leakage_audit": {
+    "passed": true,
+    "future_events_dropped": 143,
+    "future_edges_present": 0,
+    "train_test_entity_overlap": 0,
+    "forbidden_label_attributes_found": [],
+    "violations": []
+  }
+}

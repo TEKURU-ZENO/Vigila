@@ -1,7 +1,7 @@
-# VIGILIA — Phase 0 to Phase 24 Development & External Validation Tracker
+# VIGILIA — Phase 0 to Phase 30 Development, External Validation & Research Release Tracker
 
-**Methodology:** Vertical integration first, intelligence expansion second, autonomy last, external scientific validation throughout.  
-**Current Active Phase:** **ALL PHASES (0–24) COMPLETE — Release v2.1.0 (`VIGILIA EXTERNAL VALIDATION`) Delivered & Verified.**
+**Methodology:** Vertical integration first, intelligence expansion second, autonomy last, external scientific validation & reproducibility throughout.  
+**Current Active Phase:** **ALL PHASES (0–30) COMPLETE — Release v3.0.0 (`VIGILIA RESEARCH RELEASE`) Delivered & Verified.**
 
 ---
 
@@ -15,6 +15,7 @@
 | **Release 4** | **VIGILIA ASCENDANT** | Phases 11–12 | Security Command Center, Multi-Agent Workflows, Validation & Release (`v1.0.0`) | **COMPLETE (Verified)** |
 | **Release 5** | **VIGILIA MATURATION** | Phases 13–20 | Audit Remediation: Provenance, CIs, UDA, Leakage-Proof TGN, Safe RL 2.0, Response 2.0, 3-Pipeline CI (`v2.0.0`) | **COMPLETE (Verified)** |
 | **Release 6** | **VIGILIA EXTERNAL VALIDATION** | Phases 21–24 | Full-Scale Disjoint Datasets, Real `TON_IoT` Zeek Graph + G7–G11, Independent CAGE Range + Recurrent Safe PPO, Fault Injection & Runbooks (`v2.1.0`) | **COMPLETE (Verified)** |
+| **Release 7** | **VIGILIA RESEARCH RELEASE** | Phases 25–30 | Locked CI (`uv.lock`), Prospective UTC Temporal Graph, Unified Response Runtime + OS-Subprocess Tests, Literature Matrix & 1.12M Full-Capture 15-Comparator Benchmark, NASim-Spec Range & E2E Streaming Validation, v3.0.0 Provenance & Replication Guide | **COMPLETE (Verified)** |
 
 ---
 
@@ -248,3 +249,42 @@
 - [x] 4-stage dual-control `ExecutionMaturity` ladder (`SIMULATED`, `ISOLATED_LAB`, `AUTHORIZED_TEST_NETWORK`, `PRODUCTION_APPROVED`)
 - [x] All 8 fault-injection tests passing (`tests/security/test_phase24_operational_validation.py`): concurrent worker race, cross-restart SQLite approval replay, policy drift, adapter failure, receipt crash reconciliation, in-flight Emergency Stop abort, scoped adapter boundary, and sustained `>= 1,000 EPS` Zeek telemetry verification
 - [x] Authored [OPERATIONAL_RUNBOOKS.md](OPERATIONAL_RUNBOOKS.md), fixed `tests/end_to_end` + CycloneDX SBOMs + frontend build in `ci-release-validation.yml`, updated `README.md` with explicit limitations, verified full suite, and tagged **`v2.1.0`**
+
+---
+
+## Release 7 — VIGILIA RESEARCH RELEASE (Phases 25–30 — Lead-Grade Reproducibility & External Validation)
+
+### Phase 25 — Reproducible CI & Release Integrity
+**Status:** `COMPLETE (Verified)`
+- [x] Pinned `fastapi>=0.115.0,<0.137.0`, `starlette>=0.40.0,<1.11.0`, `httpx>=0.27.0,<1.0.0` (resolving the `starlette 1.11.2 / httpx2` CI failure) and committed cross-platform `uv.lock` (`147` packages)
+- [x] Switched all 3 GitHub Actions workflows (`ci-engineering.yml`, `ci-research-benchmarks.yml`, `ci-release-validation.yml`) to `uv sync --locked`
+- [x] Built automated validation & supply-chain scripts: `research/validation/validate_manifest.py`, `research/validation/validate_benchmarks.py`, `scripts/generate_sbom.py` (CycloneDX 1.5 JSON), and `scripts/verify_release.py` (`research/RELEASE_PROVENANCE.json`)
+
+### Phase 26 — Genuine Prospective Temporal Graph Evaluation
+**Status:** `COMPLETE (Verified)`
+- [x] Strict authentic UTC timestamp parser & quality auditor (`research/experiments/phase26_temporal/ingest_timestamps.py`) refusing silent row-index timestamp fabrication on raw CSVs lacking `ts`
+- [x] Strictly prospective `t <= T_cutoff` graph/feature construction with independent `t > T_cutoff` future-horizon labels (`0` future edges leaked across train & test audits)
+- [x] 9-comparator prospective benchmark (`research/reports/phase26/temporal_benchmark.json`, `is_synthetic: true`) transparently reporting that `RandomForest` (`ROC=0.909`) and `Static GAT` (`F1=0.597`) lead under small-sample prospective horizons while `TGN` (`ROC=0.814, F1=0.463`) outperforms `TGN-shuffled` (`F1=0.374`)
+
+### Phase 27 — Unified Autonomous Response Runtime
+**Status:** `COMPLETE (Verified)`
+- [x] Implemented transactional cross-process `DistributedLeaseManager` with monotonic `fencing_token` & `StaleFencingTokenError` (`backend/response/coordination/distributed_lease.py`)
+- [x] Implemented append-only SQLite `ExecutionIntentJournal` (`backend/response/runtime/execution_journal.py`), `BlockingLabExecutionAdapter`, and mandatory `ResponseExecutionService` (`backend/response/runtime/execution_service.py`) wired directly into `AutonomousResponseEngine` with zero bypass paths
+- [x] Verified via real multi-threaded blocking in-flight Emergency Stop compensating rollback AND independent OS `subprocess.run` cross-process lease conflict, stale fencing rejection, restart approval replay blocking, and crash intent reconciliation (`tests/security/test_phase27_unified_runtime_subprocess.py`)
+
+### Phase 28 — Literature Positioning & Full-Capture 15-Comparator Matrix
+**Status:** `COMPLETE (Verified)`
+- [x] Authored structured 6-paper literature matrix (`research/literature/ids_generalization_matrix.csv`, `research/literature/RELATED_WORK.md`) with strict `REPORTED_BY_AUTHORS` / `NOT_REPORTED` evidence tags
+- [x] Audited **1,124,023 real cached flows** in `6.58s` (`206.6 MB` peak RAM) with full 64-character per-capture-file SHA-256 digests (`research/reports/phase28/full_capture_report.json`)
+- [x] Executed 15-comparator × 4-direction matrix across `137,212` disjoint real test flows (`B=1,000`, Holm-Bonferroni, full 64-char partition hashes, `BalAcc`, `MCC`, `ECE`, zero-positive warnings) in `research/reports/phase28/{transfer_matrix,statistical_report}.json`
+
+### Phase 29 — External NASim-Spec Cyber Range & E2E Streaming Validation
+**Status:** `COMPLETE (Verified)`
+- [x] Built independently specified NASim-compatible POMDP cyber range (`backend/simulation/external_range/nasim_spec.py`) across 3 topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`) with `0` hard shield violations across 480 evaluated episodes and paired Holm-Bonferroni tests vs `RuleBased`
+- [x] Executed genuine end-to-end streaming Zeek TSV + Suricata EVE → Kafka/Dedup/DLQ → Elasticsearch → Unified `ResponseExecutionService` → Independent Telemetry Verification → Rollback benchmark (`6,748.5 EPS`, `p99=0.959ms`) in `research/reports/phase29/operational_and_range_report.json`
+
+### Phase 30 — Research Release v3.0.0 & External Replication Package
+**Status:** `COMPLETE (Verified)`
+- [x] Authored [REPLICATION_GUIDE.md](REPLICATION_GUIDE.md), updated [VIGILIA_RESEARCH_TECHNICAL_REPORT.md](../research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md), [MODEL_CARDS.md](MODEL_CARDS.md), [DATA_CARDS.md](DATA_CARDS.md), and [README.md](../README.md)
+- [x] Regenerated canonical `research/REPRODUCIBILITY_MANIFEST.json` (100% full 64-char SHA-256 digests) and `research/RELEASE_PROVENANCE.json`
+- [x] Verified full `ruff`, `pytest`, `validate_manifest`, `validate_benchmarks`, `verify_release`, CycloneDX SBOM, and Next.js production build; tagged and pushed **`v3.0.0`**

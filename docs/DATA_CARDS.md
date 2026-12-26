@@ -1,6 +1,6 @@
-# VIGILIA Data Cards (v2.0.0)
+# VIGILIA Data Cards (v3.0.0)
 
-> Complete dataset provenance, scale tier classification, deduplication audit, license metadata, and documented biases for all 4 real-world cybersecurity benchmarks tracked in `research/datasets/real/real_datasets_manifest.json`.
+> Complete dataset provenance, full-capture 1.12M-flow chunked audit, scale tier classification, deduplication audit, license metadata, and documented biases for all 4 real-world cybersecurity benchmarks tracked in `research/datasets/real/real_datasets_manifest.json` and `research/reports/phase28/full_capture_report.json`.
 
 ---
 
@@ -76,8 +76,26 @@ VIGILIA v2.0 replaces ambiguous cell-count labels with honest row-based scale ti
 
 ---
 
-## 5. Synthetic Research Artifacts (Explicitly Labelled `is_synthetic: true`)
+## 5. Phase 28 Full-Capture Chunked Audit (`1,124,023` Real Flows)
 
-Two research evaluations cannot be run on public flow-only CSVs and therefore use seeded synthetic generators with mandatory `is_synthetic: true` metadata:
+In v3.0.0 (`research/reports/phase28/full_capture_report.json`), VIGILIA audited **100%** of all six local raw capture files (`chunksize=50,000`, `6.58s` runtime, `206.56 MB` peak RAM) with full 64-character SHA-256 checksums:
+
+| Capture Corpus | Files | Raw Flows (`raw_preserve_repeats`) | Exact Unique Flows | Exact Duplicate Rate | Missing / Inf Cells | Per-File SHA-256 (64-char) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **CICIDS2017 Friday Full** | 3 | `703,245` | `577,838` | `17.83%` | `47` / `1,007` | Verified in `full_capture_report.json` |
+| **UNSW-NB15 Training Full** | 1 | `175,341` | `82,508` | `52.94%` | `0` / `0` | `bec7dd5ec88dc2a0...dfe0648fa` |
+| **TON_IoT Network Full** | 1 | `211,043` | `102,272` | `51.54%` | `0` / `0` | `26ddc513552de36d...a64e1974` |
+| **NSL-KDD Test+ Full** | 1 | `34,394` | `14,545` | `57.71%` | `0` / `0` | `c037e0a40883235d...382d99637` |
+| **TOTAL REAL FLOWS** | **6** | **`1,124,023`** | **`777,163`** | — | — | 100% 64-char SHA-256 verified |
+
+> **Timestamp Provenance Disclosure (Phase 26):** None of these four preprocessed CSV exports include a raw wall-clock `Timestamp`/`ts` column. VIGILIA v3.0.0 strictly rejects silent row-index timestamp fabrication (`parse_and_audit_timestamps`) and runs its prospective UTC temporal graph evaluation on an explicitly marked `is_synthetic: true` wall-clock corpus.
+
+---
+
+## 6. Synthetic Research Artifacts (Explicitly Labelled `is_synthetic: true`)
+
+Four research evaluations cannot be executed on flow-only CSVs lacking wall-clock timestamps or interactive infrastructure and therefore carry mandatory `is_synthetic: true` headers:
 1. **Phase 15 Multi-Entity Telemetry Graph (`phase15_graph_benchmark.json`):** Generates cross-domain `User`, `Endpoint`, `Process`, and `Domain` telemetry with zero ground-truth label attributes leaked onto nodes/edges.
-2. **Phases 9 & 17 Cyber Digital Twin Simulators (`phase9_rl_benchmark.json`, `phase17_safe_rl_v2_benchmark.json`):** Level 1 deterministic and Level 2 stochastic (12–16 asset) enterprise topologies with sensor dropouts, delayed detection, and benign bursts.
+2. **Phase 26 Prospective UTC Temporal Graph (`phase26/temporal_benchmark.json`):** Wall-clock UTC multi-stage telemetry with strict `t <= T_cutoff` historical features and independent `t > T_cutoff` future-horizon attack labels.
+3. **Phases 9, 17 & 23 Cyber Digital Twin / CAGE-Inspired Simulators (`phase9_rl_benchmark.json`, `phase17_safe_rl_v2_benchmark.json`, `phase23_independent_range_benchmark.json`):** Multi-topology POMDP simulators with sensor dropouts and benign bursts.
+4. **Phase 29 External NASim-Spec Cyber Range & E2E Streaming Benchmark (`phase29/operational_and_range_report.json`):** Independently specified NASim-compatible subnet/firewall/honeypot topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`) plus synthetic Zeek TSV + Suricata EVE streaming load validation.

@@ -22,11 +22,16 @@ jobs:
       - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Sync dependencies
-        run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
+      - name: Sync locked dependencies
+        run: uv sync --locked --extra platform --extra streaming --extra ml --extra graph --dev
 
       - name: Run Ruff lint checks
         run: uv run ruff check backend tests scripts research
+
+      - name: Validate Reproducibility Manifest & Research Provenance
+        run: |
+          uv run python -m research.validation.validate_manifest
+          uv run python -m research.validation.validate_benchmarks
 
       - name: Secret hygiene scan (prevent hardcoded keys/tokens)
         run: |

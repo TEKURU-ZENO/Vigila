@@ -1,0 +1,126 @@
+{
+  "benchmark_id": "phase28_full_capture_chunked_audit",
+  "is_synthetic": false,
+  "generated_at_utc": "2026-12-26T07:37:24.460573+00:00",
+  "chunksize": 50000,
+  "captures": {
+    "cicids2017_friday_full": {
+      "scale_tier": "FULL_DATASET",
+      "files": [
+        {
+          "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+          "sha256_full_64": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+          "rows": 191033,
+          "size_bytes": 58316725
+        },
+        {
+          "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+          "sha256_full_64": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+          "rows": 225745,
+          "size_bytes": 77123859
+        },
+        {
+          "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+          "sha256_full_64": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+          "rows": 286467,
+          "size_bytes": 76906168
+        }
+      ],
+      "raw_preserve_repeats_rows": 703245,
+      "exact_duplicate_removed_rows": 577838,
+      "exact_duplicates_found": 125407,
+      "duplicate_rate": 0.17833,
+      "missing_cells": 47,
+      "infinite_cells": 1007,
+      "raw_label_distribution": {
+        "BENIGN": 414322,
+        "Bot": 1966,
+        "DDoS": 128027,
+        "PortScan": 158930
+      }
+    },
+    "unsw_nb15_train_full": {
+      "scale_tier": "FULL_DATASET",
+      "files": [
+        {
+          "file": "UNSW_NB15_training-set.csv",
+          "sha256_full_64": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+          "rows": 175341,
+          "size_bytes": 32293018
+        }
+      ],
+      "raw_preserve_repeats_rows": 175341,
+      "exact_duplicate_removed_rows": 82508,
+      "exact_duplicates_found": 92833,
+      "duplicate_rate": 0.52944,
+      "missing_cells": 0,
+      "infinite_cells": 0,
+      "raw_label_distribution": {
+        "Normal": 56000,
+        "Fuzzers": 18184,
+        "Exploits": 33393,
+        "Backdoor": 1746,
+        "Analysis": 2000,
+        "Reconnaissance": 10491,
+        "DoS": 12264,
+        "Shellcode": 1133,
+        "Worms": 130,
+        "Generic": 40000
+      }
+    },
+    "ton_iot_network_full": {
+      "scale_tier": "FULL_DATASET",
+      "files": [
+        {
+          "file": "TON_IoT_train_test_network.csv",
+          "sha256_full_64": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+          "rows": 211043,
+          "size_bytes": 29902775
+        }
+      ],
+      "raw_preserve_repeats_rows": 211043,
+      "exact_duplicate_removed_rows": 102272,
+      "exact_duplicates_found": 108771,
+      "duplicate_rate": 0.5154,
+      "missing_cells": 0,
+      "infinite_cells": 0,
+      "raw_label_distribution": {
+        "backdoor": 20000,
+        "ddos": 20000,
+        "dos": 20000,
+        "injection": 20000,
+        "normal": 50000,
+        "mitm": 1043,
+        "password": 20000,
+        "ransomware": 20000,
+        "scanning": 20000,
+        "xss": 20000
+      }
+    },
+    "nsl_kdd_test_plus_full": {
+      "scale_tier": "FULL_DATASET",
+      "files": [
+        {
+          "file": "NSL_KDD_test.csv",
+          "sha256_full_64": "c037e0a40883235d780af2b428a27de2d820e6b96113cf758447644382d99637",
+          "rows": 34394,
+          "size_bytes": 5136934
+        }
+      ],
+      "raw_preserve_repeats_rows": 34394,
+      "exact_duplicate_removed_rows": 14545,
+      "exact_duplicates_found": 19849,
+      "duplicate_rate": 0.57711,
+      "missing_cells": 0,
+      "infinite_cells": 0,
+      "raw_label_distribution": {
+        "anomaly": 22531,
+        "normal": 11863
+      }
+    }
+  },
+  "total_upstream_flows": 1124023,
+  "total_exact_duplicate_flows": 346860,
+  "runtime_seconds": 6.575,
+  "peak_memory_mb": 206.56
+}

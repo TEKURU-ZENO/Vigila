@@ -1,6 +1,6 @@
-# VIGILIA Model Cards (v2.0.0)
+# VIGILIA Model Cards (v3.0.0)
 
-> Standardized model transparency cards following scientific reproducibility requirements (Audit Phase 20). Every model documents its intended scope, training data, statistical evaluation with 95% bootstrap CIs, calibration status, and explicit **out-of-scope / prohibited uses**.
+> Standardized model transparency cards following scientific reproducibility requirements (Phases 20 & 30). Every model documents its intended scope, training data, statistical evaluation with 95% bootstrap CIs, calibration status, and explicit **out-of-scope / prohibited uses**.
 
 ---
 
@@ -68,3 +68,30 @@
   - `RuleBased` baseline achieved the Pareto-optimal security-availability balance (`mean_reward = +23.52`, `mean_damage = 5.55`, `false_containments = 0.13`, `service_availability = 98.37%`).
   - Among learned agents, `DQN` (`reward = +17.00`, `damage = 20.89`, `availability = 97.82%`) outperformed `ConstrainedSafePPO` (`reward = -24.21`, `damage = 35.77`, `containment = 77.8%`), which in turn substantially outperformed unconstrained `PPO` (`reward = -58.51`, `damage = 67.55`, `containment = 27.2%`).
 - **Prohibited Use:** **NOT certified for autonomous production containment.** Under partial observability and sensor dropouts, fixed rule-based policies still outperform short-horizon RL policies. RL outputs are restricted to simulation research and advisory recommendations guarded by Layer 8 deterministic policies.
+
+---
+
+## 7. Phase 28 Literature-Aligned 15-Comparator Cross-Dataset Matrix (`is_synthetic: false`)
+
+- **Models Evaluated (`research/reports/phase28/transfer_matrix.json`, `B = 1,000`, `137,212` disjoint test flows):**
+  - *Zero-Shot Classical & Deep:* `LogisticRegression`, `DecisionTree`, `RandomForest`, `Calibrated LinearSVM`, `HistGradientBoosting`, `XGBoost`, `NeuralMLP`, `TabularTransformerIDS` (Xin & Xu 2025 comparator), `IsolationForest`, `Domain-Jitter DG`.
+  - *Disjoint Unsupervised Domain Adaptation (zero target labels):* `CORAL`, `SubspaceAlignment`, `MMD-RBF Weighted HGB` (Karanjekar & Pingley 2024 comparator), `DANN (GRL)`.
+  - *Upper Bound Oracle (explicitly separated):* `TARGET_SUPERVISED_UPPER_BOUND` (`ROC-AUC = 0.969–1.000`, `F1 = 0.932–0.994`, `ECE = 0.004–0.033`).
+- **Key Honest Findings:**
+  - Classical UDA produces **statistically significant negative transfer on 2 of 4 shifts** (`CICIDS → UNSW` and `CICIDS → TON_IoT`; e.g., `CORAL -0.130`, `DANN -0.306`, `adj_p = 0.032`) and **statistically significant ranking recovery on 2 of 4 shifts** (`UNSW → CICIDS`: `CORAL +0.189`; `CICIDS → NSL-KDD`: `SubspaceAlignment +0.145`, `adj_p = 0.032`).
+  - **Zero of 14 non-oracle comparators achieve operationally safe `FPR <= 1%` AND usable recall (`>= 50%`) AND calibrated probabilities (`ECE <= 0.10`) across any tested shift.** Frozen source thresholds trigger explicit `[ZERO-POS]` collapse on `CICIDS → UNSW` for `NeuralMLP` and `Domain-Jitter DG`.
+- **Operational Implication:** Cross-network transfer scores MUST be treated strictly as advisory triage features routed to Layer 5 correlation and analyst review, NEVER as standalone triggers for autonomous containment.
+
+---
+
+## 8. Phase 26 Prospective UTC Temporal Graph Models (`is_synthetic: true`)
+
+- **Models (`research/reports/phase26/temporal_benchmark.json`):** 9 comparators trained on strictly historical `t <= T_cutoff` graphs/features to predict NEW future-horizon attacks (`t > T_cutoff`, `0` leaked future edges).
+- **Measured Performance:** `RandomForest` (`ROC=0.909`, `PR=0.721`, `Rec@5%FPR=0.700`) and `Static GAT` (`ROC=0.890`, `F1=0.597`) lead overall on the small-sample prospective horizon; `TGN` (`ROC=0.814`, `F1=0.463`) outperforms `TGN-shuffled` (`ROC=0.781`, `F1=0.374`) and `Graph-Free GRU` (`F1=0.408`), demonstrating modest positive temporal signal without claiming TGN superiority.
+
+---
+
+## 9. Phase 29 External NASim-Spec Cyber Range RL Models (`is_synthetic: true`)
+
+- **Models (`research/reports/phase29/operational_and_range_report.json`):** `RuleBased`, `Shielded DQN`, `Stateless Safe PPO`, and `Recurrent Safe PPO (GRU-GAE)` evaluated across 3 independently specified NASim topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`; `480` total episodes) under `FrozenSafetyShield` (`0` hard DC isolation violations).
+- **Measured Trade-Off:** Paired Holm-Bonferroni bootstrap tests (`B = 1,000`) confirm `RuleBased` significantly outperforms RL on `nasim_tiny_5` (`adj_p = 0.018`) and matches `Stateless Safe PPO`/`Shielded DQN` within overlapping CIs on `nasim_small_honeypot_10` (`adj_p = 1.0`) and `nasim_medium_multi_site_16` (`adj_p = 1.0`), while short-budget `Recurrent Safe PPO` (72 training episodes) underfits on NASim. RL remains strictly advisory.
