@@ -19,11 +19,25 @@ Across **Phases 0–12**, VIGILIA validates its five research tracks (**R1–R5*
 
 ## 2. Empirical Results Across Research Problems (R1–R5)
 
-### R1 — Cross-Dataset & Temporal Generalizable Detection
-Artifact: [release1_2_benchmark.json](release1_2_benchmark.json) (chronological split with 45s embargo, zero cross-split duplicates, raw IP/port identifiers excluded):
-- **In-Distribution Temporal:** `Random Forest` and `LightGBM/HGB` achieved `PR-AUC = 1.000`, `F1 = 0.982`, `FPR = 0.017`, `ECE = 0.044–0.057`; `XGBoost` achieved `PR-AUC = 1.000` at **`2.09 ms` p95 latency (`29,061` events/sec)**.
-- **Cross-Dataset Zero-Shot (`CICIDS2017 -> UNSW-NB15` canonical intersection):** Tree ensembles maintained strong transfer (`PR-AUC = 0.991`, `FPR = 0.016–0.043`), whereas `PyTorch MLP` suffered severe calibration & domain shift (`FPR = 0.864`, `ECE = 0.590`).
-- **LOAO Unseen Threat (`BOTNET` held out):** Unsupervised `VAE + Mahalanobis OOD` achieved `PR-AUC = 0.286` alone, confirming empirically that standalone OOD scores must route to `INVESTIGATION_REQUIRED` + graph/TI correlation rather than autonomous blocking.
+### R1 — Cross-Dataset & Temporal Generalizable Detection (4 Real-World Datasets)
+Artifact: [release1_2_benchmark.json](release1_2_benchmark.json) evaluated on **100% authentic public datasets** (zero synthetic data) spanning both large (`>100k` cells) and compact (`<100k` cells) domains, with chronological embargo splits, feature-level deduplication, and raw IP/port identifiers excluded:
+- **Real Datasets Evaluated:**
+  - *Large (`>100k` cells):* **CICIDS2017** (`11,997 × 80 = 959,760` curated cells; raw `55.56M` cells), **UNSW-NB15** (`11,995 × 45 = 539,775` curated cells; raw `7.89M` cells)
+  - *Compact (`<100k` cells):* **TON_IoT** (`1,595 × 44 = 70,180` curated cells; raw `9.29M` cells), **NSL-KDD** (`1,599 × 42 = 67,158` curated cells; raw `1.44M` cells)
+- **Large Real CICIDS2017 (Chronological Multi-Session Shift):**
+  - `LightGBM/HGB`: `PR-AUC = 0.875`, `ROC-AUC = 0.953`, `FPR = 0.011`, `p95 = 5.19 ms` (`17,823` EPS)
+  - `PyTorch Autoencoder` (unsupervised): `PR-AUC = 0.833`, `ROC-AUC = 0.959`, `F1 = 0.684` — outperforming standalone supervised trees (`XGBoost` `F1 = 0.131`, `Random Forest` `F1 = 0.383`) when afternoon PortScan traffic shifts away from morning Botnet/DDoS training sessions
+  - `Temporal Transformer`: `PR-AUC = 0.827`, `ROC-AUC = 0.968`, `F1 = 0.708`, `FPR = 0.024`
+  - `PyTorch MLP`: `F1 = 0.742`, `ROC-AUC = 0.959`, `p95 = 0.21 ms`
+- **Compact Real NSL-KDD (`67,158` cells, Naturally Interleaved):**
+  - `Random Forest`: `PR-AUC = 0.995`, `ROC-AUC = 0.997`, `F1 = 0.958`, `ECE = 0.024`
+  - `XGBoost`: `PR-AUC = 0.994`, `ROC-AUC = 0.996`, `F1 = 0.952`, `ECE = 0.035`
+  - `PyTorch MLP`: `PR-AUC = 0.991`, `F1 = 0.963`, `FPR = 0.033`, `ECE = 0.027`
+  - `Isolation Forest` (unsupervised): `PR-AUC = 0.963`, `ROC-AUC = 0.980`, `FPR = 0.013`
+- **Cross-Dataset Zero-Shot Transfer (`CICIDS2017 -> UNSW-NB15 / TON_IoT / NSL-KDD`):**
+  - Ranking signal persists (`XGBoost` `PR-AUC = 0.716` on UNSW-NB15, `0.798` on TON_IoT; `Random Forest` `0.821` on TON_IoT, `0.585` on NSL-KDD), **while fixed decision thresholds collapse in recall (`0.000–0.004`) and ECE rises to `0.51–0.86`** — empirically demonstrating why VIGILIA pairs drift detection (`PSI`/`KS`), target-domain recalibration, and relational graph correlation instead of naive cross-network threshold transfer.
+- **LOAO Unseen Threat (Real CICIDS2017 `BOTNET` Held Out):**
+  - Unsupervised `VAE + Mahalanobis OOD` achieved `Precision = 0.527`, `Recall = 0.382`, `F1 = 0.443`, `PR-AUC = 0.365` (`n = 2,451`), validating routing OOD hits to `INVESTIGATION_REQUIRED` rather than automated blocking.
 
 ### R2 — Temporal Graph-Based Multi-Stage Attack Understanding
 Implemented in `backend/graph_intelligence/` using NetworkX, Neo4j Cypher, and PyTorch Geometric (`SAGEConv`, `GATConv`, `HeterogeneousGNN`, and `TemporalGraphNetwork` with continuous-time sinusoidal encoding + GRU memory):
@@ -59,6 +73,6 @@ Automated security tests (`tests/security/`) verify:
 
 ## 4. Documented Limitations & Future Work
 
-1. **Public Dataset Scale Validation:** Current CI benchmarks use seeded synthetic generators matching exact CICIDS2017/UNSW-NB15/CSE-CIC-IDS2018 schemas; full multi-million-row runs on raw public CSVs (plus TON_IoT & CTU-13) should be executed on a research workstation with DVC storage configured.
+1. **Full Multi-Million-Row Training Scale:** Curated real-world benchmarks (`1.64M` combined curated real cells across CICIDS2017, UNSW-NB15, TON_IoT, and NSL-KDD) run in CI and local workstations; full multi-million-row sweeps across all `74.18M` downloaded raw cells (plus CSE-CIC-IDS2018 & CTU-13) can be executed via `python -m scripts.dataset.fetch_real_datasets` on a GPU workstation with DVC remote storage.
 2. **Sim-to-Real Digital Twin Gap:** The Phase 9 Cyber Digital Twin models discrete-time topology propagation; bridging to packet-level Mininet/Containerlab cyber ranges is the recommended next step for real-network RL policy validation.
 3. **LLM Integration:** The 8-agent LangGraph orchestrator currently invokes deterministic reasoning modules by default so tests remain 100% reproducible, fast, and immune to prompt injection; optional LLM narrative summarization can plug into `ATHENA`/`SOPHIA` behind the existing `INV-08` sanitizer and `PolicyEngine` boundary.

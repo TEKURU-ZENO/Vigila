@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-26T05:15:55.321972+00:00",
+  "raw_files": {
+    "unsw_nb15": {
+      "file": "UNSW_NB15_training-set.csv",
+      "source_url": "https://huggingface.co/datasets/Mouwiya/UNSW-NB15/resolve/main/UNSW_NB15_training-set.csv",
+      "rows": 175341,
+      "columns": 45,
+      "cells": 7890345,
+      "sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa"
+    },
+    "cicids2017": [
+      {
+        "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "source_url": "https://huggingface.co/datasets/c01dsnap/CIC-IDS2017/resolve/main/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "scenario": "friday_morning_botnet",
+        "rows": 191033,
+        "columns": 79,
+        "cells": 15091607,
+        "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000"
+      },
+      {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "source_url": "https://huggingface.co/datasets/c01dsnap/CIC-IDS2017/resolve/main/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "scenario": "friday_afternoon_ddos",
+        "rows": 225745,
+        "columns": 79,
+        "cells": 17833855,
+        "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee"
+      },
+      {
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "source_url": "https://huggingface.co/datasets/c01dsnap/CIC-IDS2017/resolve/main/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "scenario": "friday_afternoon_portscan",
+        "rows": 286467,
+        "columns": 79,
+        "cells": 22630893,
+        "sha256": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b"
+      }
+    ],
+    "ton_iot": {
+      "file": "TON_IoT_train_test_network.csv",
+      "source_url": "https://huggingface.co/datasets/codymlewis/TON_IoT_network/resolve/main/train_test_network.csv",
+      "rows": 211043,
+      "columns": 44,
+      "cells": 9285892,
+      "sha256": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974"
+    },
+    "nsl_kdd": {
+      "file": "NSL_KDD_test.csv",
+      "source_url": "https://huggingface.co/datasets/Mireu-Lab/NSL-KDD/resolve/main/test.csv",
+      "rows": 34394,
+      "columns": 42,
+      "cells": 1444548,
+      "sha256": "c037e0a40883235d780af2b428a27de2d820e6b96113cf758447644382d99637"
+    }
+  },
+  "curated_real_benchmarks": {
+    "unsw_nb15": {
+      "file": "unsw_nb15_real.csv.gz",
+      "rows": 11995,
+      "columns": 45,
+      "cells": 539775,
+      "size_bytes": 594224,
+      "sha256": "ff1e5ff3a819fc71e885e3d7f60217ed393d7f289400f89735f84a1b704d1bc3",
+      "attack_categories": {
+        "Normal": 2710,
+        "Generic": 2101,
+        "Exploits": 1849,
+        "Fuzzers": 1269,
+        "DoS": 1044,
+        "Reconnaissance": 976,
+        "Analysis": 653,
+        "Backdoor": 643,
+        "Shellcode": 620,
+        "Worms": 130
+      }
+    },
+    "cicids2017": {
+      "file": "cicids2017_real.csv.gz",
+      "scale_tier": "large_gt_100k_cells",
+      "rows": 11997,
+      "columns": 80,
+      "cells": 959760,
+      "size_bytes": 980254,
+      "sha256": "ec9187cac86d4e2174bbf47386692c049c6056664078dbe87b8e4edceacaa57e",
+      "labels": {
+        "BENIGN": 6742,
+        "DDoS": 2135,
+        "PortScan": 2110,
+        "Bot": 1010
+      }
+    },
+    "ton_iot": {
+      "file": "ton_iot_real_compact.csv.gz",
+      "scale_tier": "compact_lt_100k_cells",
+      "rows": 1595,
+      "columns": 44,
+      "cells": 70180,
+      "size_bytes": 22608,
+      "sha256": "eaa7ebe6ccc96ec6f57dcd54b629f88a7b2c5c3335ee482c252ca787bfc1495b",
+      "labels": {
+        "normal": 173,
+        "backdoor": 159,
+        "ddos": 159,
+        "dos": 159,
+        "injection": 159,
+        "password": 159,
+        "scanning": 159,
+        "ransomware": 159,
+        "xss": 159,
+        "mitm": 150
+      }
+    },
+    "nsl_kdd": {
+      "file": "nsl_kdd_real_compact.csv.gz",
+      "scale_tier": "compact_lt_100k_cells",
+      "rows": 1599,
+      "columns": 42,
+      "cells": 67158,
+      "size_bytes": 25111,
+      "sha256": "fab4462219d60a8c77e4e633d4ee169eaa279b7b22d8384570e64b2a2065fb82",
+      "labels": {
+        "anomaly": 927,
+        "normal": 672
+      }
+    }
+  }
+}

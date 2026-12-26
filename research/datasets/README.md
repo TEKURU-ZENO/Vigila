@@ -1,19 +1,22 @@
-# VIGILIA — Research Datasets & DVC Lineage
+# VIGILIA — Real-World Multi-Scale Research Datasets & Provenance
 
-Raw and processed datasets are excluded from Git (`.gitignore`) and tracked via **DVC** and **FeatureStore SHA-256 manifests** (`manifest.json`).
+VIGILIA uses **100% authentic public cybersecurity datasets** (zero synthetic generators) spanning both **large (>100k cells)** and **compact (<100k cells)** multi-domain benchmarks.
 
-## Supported Public Datasets
+## Curated Real-World Datasets (Tracked in `research/datasets/real/`)
 
-| Dataset | Loader Key | Documented Limitations |
-| :--- | :--- | :--- |
-| **CICIDS2017** | `cicids2017` | CICFlowMeter truncated/duplicate flow bugs, NaN/Inf rates, short 5-day lab capture, severe rare-class imbalance |
-| **UNSW-NB15** | `unsw_nb15` | Synthetic IXIA traffic generator; Bro/Argus feature semantics differ from CICFlowMeter; blank `attack_cat` on benign rows |
-| **CSE-CIC-IDS2018** | `cse_cic_ids2018` | AWS lab distribution shift vs. 2017, `Infilteration` label typo, NaN/Inf artifacts, severe class imbalance |
+Every curated file preserves exact real-world rows in original chronological order with SHA-256 lineage in [real_datasets_manifest.json](real/real_datasets_manifest.json):
 
-> **Binding Rule (ADR-005):** Never blindly merge raw rows across datasets and never randomly split flows across train/val/test. Always load through `DatasetLoader` and split through `DataSplitManager` (`temporal_split`, `scenario_holdout_split`, `cross_dataset_split`, `leave_one_attack_out_split`).
+| Dataset | Scale Tier | File | Real Rows × Cols | Real Cells | Upstream Source (Full Raw Scale) |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **CICIDS2017** | Large (`>100k` cells) | `cicids2017_real.csv.gz` | 11,997 × 80 | **959,760** | `c01dsnap/CIC-IDS2017` (703,245 × 79 = **55.56M cells**) |
+| **UNSW-NB15** | Large (`>100k` cells) | `unsw_nb15_real.csv.gz` | 11,995 × 45 | **539,775** | `Mouwiya/UNSW-NB15` (175,341 × 45 = **7.89M cells**) |
+| **TON_IoT** | Compact (`<100k` cells) | `ton_iot_real_compact.csv.gz` | 1,595 × 44 | **70,180** | `codymlewis/TON_IoT_network` (211,043 × 44 = **9.29M cells**) |
+| **NSL-KDD** | Compact (`<100k` cells) | `nsl_kdd_real_compact.csv.gz` | 1,599 × 42 | **67,158** | `Mireu-Lab/NSL-KDD` (34,394 × 42 = **1.44M cells**) |
 
-## Quick Local Validation (Synthetic Schema Datasets)
+## Downloading Full Multi-Million-Cell Raw Captures (~74.18M Real Cells)
 
 ```bash
-python scripts/dataset/generate_synthetic_datasets.py --output-dir research/datasets/raw
+python -m scripts.dataset.fetch_real_datasets
 ```
+
+Full raw CSVs are stored in `research/datasets/raw/` (gitignored; tracked via SHA-256 manifest & DVC).

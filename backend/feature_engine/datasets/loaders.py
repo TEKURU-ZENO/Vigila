@@ -14,6 +14,7 @@ from backend.feature_engine.datasets.taxonomy import LabelManager
 from backend.feature_engine.extraction.extractor import (
     CANONICAL_NUMERIC_FEATURES,
     FeatureExtractor,
+    shannon_entropy,
 )
 from backend.feature_engine.validation.validator import DataQualityReport, DataValidator
 
@@ -95,6 +96,45 @@ DATASET_SPECS: dict[str, DatasetSpec] = {
             "AWS enterprise testbed distribution differs from CICIDS2017; strong class imbalance.",
             "Contains known label typo 'Infilteration' (mapped cleanly to INFILTRATION).",
             "Contains Infinity/NaN flow rate artifacts requiring cleaning before train-only imputation.",
+        ),
+    ),
+    "ton_iot": DatasetSpec(
+        name="ton_iot",
+        column_map={
+            "duration": "duration_sec",
+            "src_bytes": "bytes_sent",
+            "dst_bytes": "bytes_received",
+            "src_pkts": "packets_sent",
+            "dst_pkts": "packets_received",
+            "dst_port": "dst_port",
+            "proto": "protocol",
+            "dns_query": "dns_query",
+        },
+        label_column="type",
+        timestamp_column=None,
+        duration_unit_scale=1.0,
+        limitations=(
+            "Real Zeek IoT/IIoT testbed traffic spanning backdoor, injection, ransomware, and MITM.",
+            "Block-ordered by attack family in CSV exports; pair temporal splits with cross-dataset validation.",
+        ),
+    ),
+    "nsl_kdd": DatasetSpec(
+        name="nsl_kdd",
+        column_map={
+            "duration": "duration_sec",
+            "src_bytes": "bytes_sent",
+            "dst_bytes": "bytes_received",
+            "count": "packets_sent",
+            "srv_count": "packets_received",
+            "protocol_type": "protocol",
+            "num_failed_logins": "num_failed_logins",
+        },
+        label_column="class",
+        timestamp_column=None,
+        duration_unit_scale=1.0,
+        limitations=(
+            "Classic DARPA/KDD-derived intrusion benchmark with naturally interleaved normal/anomaly records.",
+            "Lacks destination ports and bidirectional packet counts; count/srv_count serve as flow-rate proxies.",
         ),
     ),
 }
@@ -184,17 +224,32 @@ class DatasetLoader:
         df["dataset_source"] = key
 
         if "scenario" not in df.columns:
-            df["scenario"] = df["timestamp"].dt.strftime("%Y-%m-%d").fillna("day_0")
+            # Assign 4 ordered chronological capture blocks when raw scenario tags are absent
+            n_rows = max(len(df), 1)
+            block_size = max(n_rows // 4, 1)
+            df["scenario"] = [f"block_{min(i // block_size, 3)}" for i in range(n_rows)]
+
+        # Populate optional real DNS & Auth features when present (TON_IoT, NSL-KDD)
+        if "dns_query" in df.columns:
+            q_series = df["dns_query"].fillna("").astype(str).replace("-", "")
+            df["dns_query_length"] = q_series.map(lambda s: float(len(s)))
+            df["dns_query_entropy"] = q_series.map(shannon_entropy)
+            df = df.drop(columns=["dns_query"])
+        if "num_failed_logins" in df.columns:
+            df["is_auth_failure"] = (pd.to_numeric(df["num_failed_logins"], errors="coerce").fillna(0.0) > 0).astype(float)
+            df = df.drop(columns=["num_failed_logins"])
 
         # Compute derived canonical flow-invariant features
         df = FeatureExtractor.enrich_canonical_dataframe(df)
 
-        # Clean +/-Inf, duplicates, and compute data quality report
+        # Clean +/-Inf, deduplicate on canonical model feature columns (prevents cross-split leakage
+        # on real-world captures containing repeated identical probe/timeout flows)
         cleaned, report = DataValidator.clean_dataframe(
             df,
             numeric_columns=list(CANONICAL_NUMERIC_FEATURES),
             label_column="label",
             deduplicate=deduplicate,
+            dedup_subset=[*CANONICAL_NUMERIC_FEATURES, "protocol_norm"],
         )
 
         # Drop raw dst_port after bucketing (dst_port_bucket retained) so raw port doesn't leak

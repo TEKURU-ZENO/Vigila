@@ -1,12 +1,12 @@
 "use client";
 
 const BENCHMARK_ROWS = [
-  { model: "Random Forest", regime: "In-Dist Temporal", prAuc: "1.000", fpr: "0.017", ece: "0.057" },
-  { model: "XGBoost", regime: "In-Dist Temporal", prAuc: "1.000", fpr: "0.050", ece: "0.055" },
-  { model: "LightGBM / HGB", regime: "Cross-Dataset (UNSW)", prAuc: "0.991", fpr: "0.016", ece: "0.130" },
-  { model: "Temporal Transformer", regime: "In-Dist Sequence", prAuc: "0.985", fpr: "0.089", ece: "0.066" },
-  { model: "Temporal GNN (TGN)", regime: "Phase 6 Multi-Stage", prAuc: "Graph-Guided", fpr: "Ablated", ece: "Calibrated" },
-  { model: "DQN + Policy Shield", regime: "Digital Twin (Seen)", prAuc: "Reward +18.78", fpr: "0.0 FP", ece: "0 Violations" },
+  { model: "LightGBM / HGB", regime: "CICIDS2017 Real (959k cells)", prAuc: "PR-AUC 0.875", fpr: "0.011", ece: "5.19 ms p95" },
+  { model: "Temporal Transformer", regime: "CICIDS2017 Session Shift", prAuc: "ROC-AUC 0.968", fpr: "0.024", ece: "F1 0.708" },
+  { model: "PyTorch Autoencoder", regime: "CICIDS2017 Unsupervised", prAuc: "ROC-AUC 0.959", fpr: "0.062", ece: "PR-AUC 0.833" },
+  { model: "Random Forest", regime: "NSL-KDD Compact (67k cells)", prAuc: "PR-AUC 0.995", fpr: "0.046", ece: "ECE 0.024" },
+  { model: "XGBoost -> TON_IoT", regime: "Zero-Shot Cross-Dataset (70k)", prAuc: "PR-AUC 0.798", fpr: "Shift Detected", ece: "Needs Recal." },
+  { model: "DQN + Policy Shield", regime: "Digital Twin (Seen / Unseen)", prAuc: "+30.5 / +31.1", fpr: "0.0 FP", ece: "0 Violations" },
 ];
 
 export function ModelCenter() {
