@@ -1,0 +1,56 @@
+name: Pipeline C — Release Validation, SBOM & Artifact Verification
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-security-and-sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync all dependencies
+        run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
+
+      - name: Run Security, Red-Team & E2E Validation Suite
+        run: uv run pytest tests/security tests/e2e -v
+
+      - name: Verify Reproducibility Manifest SHA-256 Checksums
+        run: |
+          python -c "
+          import hashlib, json, pathlib
+          manifest = json.loads(pathlib.Path('research/REPRODUCIBILITY_MANIFEST.json').read_text())
+          for rel_path, expected_sha in manifest['artifact_sha256'].items():
+              p = pathlib.Path(rel_path)
+              assert p.exists(), f'Missing release artifact: {rel_path}'
+              actual = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert actual == expected_sha, f'Checksum mismatch for {rel_path}: {actual} != {expected_sha}'
+          print(f'Verified {len(manifest[\"artifact_sha256\"])} release artifacts.')
+          "
+
+      - name: Generate Python & Node SBOM (Dependency Inventory JSON)
+        run: |
+          uv pip list --format=json > sbom-python.json
+          node -e "const pkg=require('./frontend/package.json'); console.log(JSON.stringify({name:pkg.name,version:pkg.version,dependencies:pkg.dependencies,devDependencies:pkg.devDependencies},null,2));" > sbom-frontend.json
+
+      - name: Upload SBOM Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vigilia-release-sbom
+          path: |
+            sbom-python.json
+            sbom-frontend.json
+            research/REPRODUCIBILITY_MANIFEST.json

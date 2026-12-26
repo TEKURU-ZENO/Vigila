@@ -100,7 +100,23 @@ def run_rl_comparison_benchmark(
 
     seen_results = [evaluate_policy(p, topology_name="enterprise_standard", seeds=eval_seeds) for p in policies]
     unseen_results = [evaluate_policy(p, topology_name="enterprise_unseen", seeds=eval_seeds) for p in policies]
+    eval_seeds_used = eval_seeds or [42, 137, 256]
     return {
+        "benchmark_id": "phase9_rl",
+        "is_synthetic": True,
+        "environment_type": "deterministic_discrete_event_simulator_level1",
+        "environment_version": "1.0.0",
+        "topologies": ["enterprise_standard", "enterprise_unseen"],
+        "scenarios": [sc.value for sc in AttackScenario],
+        "episode_count_per_policy_per_topology": len(eval_seeds_used) * len(list(AttackScenario)),
+        "training_seeds": [42],
+        "evaluation_seeds": eval_seeds_used,
+        "policy_versions": {p.name: "1.0.0" for p in policies},
+        "limitations": [
+            "SYNTHETIC LEVEL-1 SIMULATOR: 7-asset seen and 9-asset unseen handcrafted graphs.",
+            "Demonstrates control-loop and Policy Shield mechanics only; NOT enterprise cyber-range validation.",
+            "Superseded for statistical multi-seed evaluation by phase17_safe_rl_v2_benchmark.json.",
+        ],
         "seen_topology": seen_results,
         "unseen_topology": unseen_results,
     }

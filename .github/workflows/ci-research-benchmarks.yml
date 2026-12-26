@@ -1,0 +1,52 @@
+name: Pipeline B — Research Benchmark & Provenance CI
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-provenance-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync research dependencies
+        run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
+
+      - name: Validate benchmark artifact schemas & mandatory synthetic provenance
+        run: |
+          python -c "
+          import json, pathlib
+          p14 = json.loads(pathlib.Path('research/reports/phase14_cross_domain_benchmark.json').read_text())
+          assert p14['is_synthetic'] is False
+          assert p14['n_bootstrap_resamples'] >= 1000
+          assert len(p14['paired_significance_tests']) >= 6
+
+          p15 = json.loads(pathlib.Path('research/reports/phase15_graph_benchmark.json').read_text())
+          assert p15['is_synthetic'] is True
+          assert p15['deterministic_shuffled_replay_verified'] is True
+          assert p15['leakage_audit']['passed'] is True
+
+          p9 = json.loads(pathlib.Path('research/reports/phase9_rl_benchmark.json').read_text())
+          assert p9['is_synthetic'] is True
+
+          p17 = json.loads(pathlib.Path('research/reports/phase17_safe_rl_v2_benchmark.json').read_text())
+          assert p17['is_synthetic'] is True
+          assert len(p17['training_seeds']) >= 3
+          assert all(r['total_policy_violations'] == 0 for r in p17['unseen_topologies'])
+          print('All research benchmark provenance and safety schemas validated.')
+          "
+
+      - name: Run research integrity, leakage & RL safety tests
+        run: uv run pytest tests/model tests/simulation -v

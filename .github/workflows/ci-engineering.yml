@@ -1,0 +1,90 @@
+name: Pipeline A — Engineering CI (PR Gate)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-lint-test-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --extra platform --extra streaming --extra ml --extra graph --dev
+
+      - name: Run Ruff lint checks
+        run: uv run ruff check backend tests scripts research
+
+      - name: Secret hygiene scan (prevent hardcoded keys/tokens)
+        run: |
+          python -c "
+          import pathlib, re, sys
+          patterns = [re.compile(r'AKIA[0-9A-Z]{16}'), re.compile(r'-----BEGIN (RSA |EC )?PRIVATE KEY-----')]
+          bad = []
+          for root in ('backend', 'frontend', 'scripts', 'research', 'infrastructure'):
+              for p in pathlib.Path(root).rglob('*'):
+                  if p.is_file() and p.suffix in {'.py', '.ts', '.tsx', '.yml', '.yaml', '.json'}:
+                      txt = p.read_text(encoding='utf-8', errors='ignore')
+                      for pat in patterns:
+                          if pat.search(txt):
+                              bad.append(str(p))
+          if bad:
+              print('Potential secret material found:', bad)
+              sys.exit(1)
+          print('Secret hygiene check passed.')
+          "
+
+      - name: Verify real dataset manifest integrity (SHA-256)
+        run: |
+          python -c "
+          import hashlib, json, pathlib, sys
+          m = json.loads(pathlib.Path('research/datasets/real/real_datasets_manifest.json').read_text())
+          for name, info in m['curated_real_benchmarks'].items():
+              f = pathlib.Path('research/datasets/real') / info['file']
+              assert f.exists(), f'Missing dataset file {f}'
+              h = hashlib.sha256(f.read_bytes()).hexdigest()
+              assert h == info['sha256'], f'SHA-256 mismatch for {name}: {h} != {info[\"sha256\"]}'
+              assert info['scale_tier'] in {'SMALL_SUBSET', 'MEDIUM_SUBSET', 'FULL_DATASET'}, f'Invalid tier {info[\"scale_tier\"]}'
+          print('Dataset provenance manifest SHA-256 check passed.')
+          "
+
+      - name: Run full Pytest suite
+        run: uv run pytest -v
+
+  frontend-typecheck-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked dependencies (npm ci)
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Next.js production build
+        run: npm run build

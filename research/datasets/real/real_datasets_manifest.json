@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T05:15:55.321972+00:00",
+  "generated_at": "2026-12-26T05:40:35.446427+00:00",
   "raw_files": {
     "unsw_nb15": {
       "file": "UNSW_NB15_training-set.csv",
@@ -58,11 +58,18 @@
   "curated_real_benchmarks": {
     "unsw_nb15": {
       "file": "unsw_nb15_real.csv.gz",
+      "scale_tier": "MEDIUM_SUBSET",
+      "fraction_of_source": 0.06841,
+      "source_denominator_rows": 175341,
+      "landing_url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "license": "Academic / Research Use (UNSW Canberra)",
+      "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+      "preprocessing_version": "2.0.0",
       "rows": 11995,
       "columns": 45,
       "cells": 539775,
       "size_bytes": 594224,
-      "sha256": "ff1e5ff3a819fc71e885e3d7f60217ed393d7f289400f89735f84a1b704d1bc3",
+      "sha256": "49ee146a4d4c93ff3d0f4fc36028b198d17aa2aac7d87b008ce1cead89326bea",
       "attack_categories": {
         "Normal": 2710,
         "Generic": 2101,
@@ -78,12 +85,18 @@
     },
     "cicids2017": {
       "file": "cicids2017_real.csv.gz",
-      "scale_tier": "large_gt_100k_cells",
+      "scale_tier": "MEDIUM_SUBSET",
+      "fraction_of_source": 0.01706,
+      "source_denominator_rows": 703245,
+      "landing_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+      "license": "Academic / Research Use (Canadian Institute for Cybersecurity)",
+      "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+      "preprocessing_version": "2.0.0",
       "rows": 11997,
       "columns": 80,
       "cells": 959760,
       "size_bytes": 980254,
-      "sha256": "ec9187cac86d4e2174bbf47386692c049c6056664078dbe87b8e4edceacaa57e",
+      "sha256": "6d5e55922063ca73876620994bd8c3e222f72ea2a2f3df38402dc41a60011894",
       "labels": {
         "BENIGN": 6742,
         "DDoS": 2135,
@@ -93,12 +106,18 @@
     },
     "ton_iot": {
       "file": "ton_iot_real_compact.csv.gz",
-      "scale_tier": "compact_lt_100k_cells",
+      "scale_tier": "SMALL_SUBSET",
+      "fraction_of_source": 0.00756,
+      "source_denominator_rows": 211043,
+      "landing_url": "https://research.unsw.edu.au/projects/toniot-datasets",
+      "license": "Academic / Research Use (UNSW Canberra)",
+      "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+      "preprocessing_version": "2.0.0",
       "rows": 1595,
       "columns": 44,
       "cells": 70180,
       "size_bytes": 22608,
-      "sha256": "eaa7ebe6ccc96ec6f57dcd54b629f88a7b2c5c3335ee482c252ca787bfc1495b",
+      "sha256": "a8c7d1731bb3038c2a53ed7d8ca89b08a89b9cf51c80879ec815846e52097ca7",
       "labels": {
         "normal": 173,
         "backdoor": 159,
@@ -114,12 +133,18 @@
     },
     "nsl_kdd": {
       "file": "nsl_kdd_real_compact.csv.gz",
-      "scale_tier": "compact_lt_100k_cells",
+      "scale_tier": "SMALL_SUBSET",
+      "fraction_of_source": 0.04649,
+      "source_denominator_rows": 34394,
+      "landing_url": "https://www.unb.ca/cic/datasets/nsl.html",
+      "license": "Public Research Benchmark (UNB CIC)",
+      "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+      "preprocessing_version": "2.0.0",
       "rows": 1599,
       "columns": 42,
       "cells": 67158,
       "size_bytes": 25111,
-      "sha256": "fab4462219d60a8c77e4e633d4ee169eaa279b7b22d8384570e64b2a2065fb82",
+      "sha256": "b4ef947f61603c2688d5ef036da32be14bf64259623e7bb504b42e14b9c06708",
       "labels": {
         "anomaly": 927,
         "normal": 672

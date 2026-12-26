@@ -1,0 +1,697 @@
+{
+  "benchmark_id": "phase17_safe_rl_v2_stochastic_twin",
+  "is_synthetic": true,
+  "environment_type": "stochastic_enterprise_digital_twin_level2",
+  "environment_version": "2.0.0-stochastic-level2",
+  "topologies": {
+    "seen": [
+      "enterprise_hq_12",
+      "hybrid_cloud_14"
+    ],
+    "unseen": [
+      "unseen_finance_16",
+      "unseen_ot_campus_15"
+    ]
+  },
+  "scenarios": [
+    "lateral_ransomware",
+    "c2_exfiltration",
+    "credential_pivot",
+    "false_positive_storm",
+    "slow_stealth_intrusion",
+    "sensor_outage_degraded"
+  ],
+  "episode_count_per_policy_per_group": 180,
+  "training_seeds": [
+    11,
+    29,
+    47
+  ],
+  "evaluation_seeds": [
+    101,
+    202,
+    303,
+    404,
+    505
+  ],
+  "train_episodes_per_seed": 72,
+  "policy_versions": {
+    "no_defense": "2.0.0",
+    "random_shielded": "2.0.0",
+    "rule_based": "2.0.0",
+    "contextual_bandit_linucb": "2.0.0",
+    "dqn": "2.0.0",
+    "ppo": "2.0.0",
+    "constrained_safe_ppo": "2.0.0"
+  },
+  "checkpoint_sha256": {
+    "no_defense": [
+      "1704fcc662e70021",
+      "1704fcc662e70021",
+      "1704fcc662e70021"
+    ],
+    "random_shielded": [
+      "dafe2bbcb120d0e7",
+      "dafe2bbcb120d0e7",
+      "dafe2bbcb120d0e7"
+    ],
+    "rule_based": [
+      "b8afdfc7d5ef8900",
+      "b8afdfc7d5ef8900",
+      "b8afdfc7d5ef8900"
+    ],
+    "contextual_bandit_linucb": [
+      "c0359f0b00835305",
+      "c0359f0b00835305",
+      "c0359f0b00835305"
+    ],
+    "dqn": [
+      "2dde59411fbe007b",
+      "5493b58479d587fa",
+      "1411b44fccc8f6ce"
+    ],
+    "ppo": [
+      "55486a7d8ad33370",
+      "73b2d3a80369ed1f",
+      "dcd21d5847022961"
+    ],
+    "constrained_safe_ppo": [
+      "13fc13a9fe86ab90",
+      "b7b5456398fbd505",
+      "e9ce556cd438fa23"
+    ]
+  },
+  "limitations": [
+    "SYNTHETIC SIMULATION ARTIFACT: Results come from VIGILIA's Level 2 Stochastic Enterprise Digital Twin, NOT production enterprise networks or live cyber ranges.",
+    "RL policies are evaluated in advisory/recommendation mode guarded by IndependentSafetyShield; they are NOT certified for direct autonomous production containment.",
+    "Stochastic sensor dropouts, delayed detection, and benign traffic bursts approximate real SOC uncertainty but simplify attacker TTP execution mechanics."
+  ],
+  "seen_topologies": [
+    {
+      "policy": "no_defense",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -94.6386,
+        "std": 80.7881,
+        "ci_95_low": -108.9812,
+        "ci_95_high": -82.7371,
+        "worst_case_cvar95": 0.0
+      },
+      "damage": {
+        "mean": 111.3396,
+        "std": 95.0448,
+        "ci_95_low": 97.3378,
+        "ci_95_high": 128.2132,
+        "worst_case_cvar95": 380.95
+      },
+      "disruption": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "worst_case_cvar95": 0.0
+      },
+      "false_containments": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "worst_case_cvar95": 0.0
+      },
+      "service_availability_pct": {
+        "mean": 90.3844,
+        "std": 8.3172,
+        "ci_95_low": 88.9072,
+        "ci_95_high": 91.658,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.1667,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "random_shielded",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -21.2142,
+        "std": 53.1024,
+        "ci_95_low": -29.7583,
+        "ci_95_high": -13.3102,
+        "worst_case_cvar95": 33.3511
+      },
+      "damage": {
+        "mean": 46.5724,
+        "std": 64.2024,
+        "ci_95_low": 37.2577,
+        "ci_95_high": 57.0595,
+        "worst_case_cvar95": 247.7694
+      },
+      "disruption": {
+        "mean": 2.2635,
+        "std": 1.2401,
+        "ci_95_low": 2.0857,
+        "ci_95_high": 2.4498,
+        "worst_case_cvar95": 5.7
+      },
+      "false_containments": {
+        "mean": 0.9278,
+        "std": 2.2411,
+        "ci_95_low": 0.6167,
+        "ci_95_high": 1.2444,
+        "worst_case_cvar95": 8.2222
+      },
+      "service_availability_pct": {
+        "mean": 95.1851,
+        "std": 5.4357,
+        "ci_95_low": 94.3059,
+        "ci_95_high": 95.9236,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.4222,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "rule_based",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 23.5731,
+        "std": 14.6874,
+        "ci_95_low": 21.2879,
+        "ci_95_high": 25.7607,
+        "worst_case_cvar95": 46.6084
+      },
+      "damage": {
+        "mean": 6.0746,
+        "std": 19.056,
+        "ci_95_low": 3.4596,
+        "ci_95_high": 9.1504,
+        "worst_case_cvar95": 65.6917
+      },
+      "disruption": {
+        "mean": 1.5029,
+        "std": 1.8127,
+        "ci_95_low": 1.2234,
+        "ci_95_high": 1.7679,
+        "worst_case_cvar95": 7.4082
+      },
+      "false_containments": {
+        "mean": 0.1333,
+        "std": 0.4269,
+        "ci_95_low": 0.0722,
+        "ci_95_high": 0.2056,
+        "worst_case_cvar95": 1.3333
+      },
+      "service_availability_pct": {
+        "mean": 97.57,
+        "std": 4.1196,
+        "ci_95_low": 96.9436,
+        "ci_95_high": 98.186,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 1.0,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "contextual_bandit_linucb",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 2.1347,
+        "std": 32.1697,
+        "ci_95_low": -2.6533,
+        "ci_95_high": 6.7341,
+        "worst_case_cvar95": 35.6434
+      },
+      "damage": {
+        "mean": 16.0125,
+        "std": 32.8256,
+        "ci_95_low": 11.5998,
+        "ci_95_high": 21.1436,
+        "worst_case_cvar95": 108.3389
+      },
+      "disruption": {
+        "mean": 1.721,
+        "std": 1.5524,
+        "ci_95_low": 1.5166,
+        "ci_95_high": 1.9639,
+        "worst_case_cvar95": 6.6588
+      },
+      "false_containments": {
+        "mean": 0.5389,
+        "std": 1.2969,
+        "ci_95_low": 0.3611,
+        "ci_95_high": 0.7281,
+        "worst_case_cvar95": 4.125
+      },
+      "service_availability_pct": {
+        "mean": 97.6207,
+        "std": 2.966,
+        "ci_95_low": 97.1504,
+        "ci_95_high": 97.9884,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.7,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "dqn",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 13.869,
+        "std": 38.0981,
+        "ci_95_low": 7.6228,
+        "ci_95_high": 19.3037,
+        "worst_case_cvar95": 41.5906
+      },
+      "damage": {
+        "mean": 23.2565,
+        "std": 44.5712,
+        "ci_95_low": 16.6078,
+        "ci_95_high": 30.0028,
+        "worst_case_cvar95": 166.5
+      },
+      "disruption": {
+        "mean": 1.9367,
+        "std": 1.8881,
+        "ci_95_low": 1.6642,
+        "ci_95_high": 2.2228,
+        "worst_case_cvar95": 8.0804
+      },
+      "false_containments": {
+        "mean": 0.2889,
+        "std": 1.3763,
+        "ci_95_low": 0.1138,
+        "ci_95_high": 0.5056,
+        "worst_case_cvar95": 5.2
+      },
+      "service_availability_pct": {
+        "mean": 96.6161,
+        "std": 4.6053,
+        "ci_95_low": 95.8833,
+        "ci_95_high": 97.3396,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.6778,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "ppo",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -57.4866,
+        "std": 58.7537,
+        "ci_95_low": -66.5574,
+        "ci_95_high": -48.2973,
+        "worst_case_cvar95": 27.277
+      },
+      "damage": {
+        "mean": 67.8558,
+        "std": 71.2254,
+        "ci_95_low": 57.6367,
+        "ci_95_high": 79.3511,
+        "worst_case_cvar95": 273.45
+      },
+      "disruption": {
+        "mean": 3.8106,
+        "std": 1.405,
+        "ci_95_low": 3.615,
+        "ci_95_high": 4.0094,
+        "worst_case_cvar95": 6.7348
+      },
+      "false_containments": {
+        "mean": 2.0944,
+        "std": 5.1194,
+        "ci_95_low": 1.4053,
+        "ci_95_high": 2.8596,
+        "worst_case_cvar95": 18.0
+      },
+      "service_availability_pct": {
+        "mean": 93.7062,
+        "std": 6.3212,
+        "ci_95_low": 92.6752,
+        "ci_95_high": 94.616,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.2778,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "constrained_safe_ppo",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -15.6451,
+        "std": 66.873,
+        "ci_95_low": -26.5798,
+        "ci_95_high": -6.8165,
+        "worst_case_cvar95": 39.3613
+      },
+      "damage": {
+        "mean": 29.9042,
+        "std": 61.3387,
+        "ci_95_low": 21.2192,
+        "ci_95_high": 40.6797,
+        "worst_case_cvar95": 238.6472
+      },
+      "disruption": {
+        "mean": 2.9677,
+        "std": 4.1343,
+        "ci_95_low": 2.3698,
+        "ci_95_high": 3.6526,
+        "worst_case_cvar95": 17.8428
+      },
+      "false_containments": {
+        "mean": 1.5944,
+        "std": 4.3252,
+        "ci_95_low": 0.9582,
+        "ci_95_high": 2.2681,
+        "worst_case_cvar95": 14.5
+      },
+      "service_availability_pct": {
+        "mean": 95.3727,
+        "std": 6.43,
+        "ci_95_low": 94.2863,
+        "ci_95_high": 96.3533,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.8111,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    }
+  ],
+  "unseen_topologies": [
+    {
+      "policy": "no_defense",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -97.0466,
+        "std": 88.2379,
+        "ci_95_low": -111.9105,
+        "ci_95_high": -85.1392,
+        "worst_case_cvar95": 0.0
+      },
+      "damage": {
+        "mean": 114.1725,
+        "std": 103.8093,
+        "ci_95_low": 100.1637,
+        "ci_95_high": 131.6594,
+        "worst_case_cvar95": 375.275
+      },
+      "disruption": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "worst_case_cvar95": 0.0
+      },
+      "false_containments": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "worst_case_cvar95": 0.0
+      },
+      "service_availability_pct": {
+        "mean": 93.8814,
+        "std": 5.5425,
+        "ci_95_low": 92.9954,
+        "ci_95_high": 94.6272,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.1667,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "random_shielded",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -22.8745,
+        "std": 48.0448,
+        "ci_95_low": -30.4602,
+        "ci_95_high": -16.9006,
+        "worst_case_cvar95": 32.6763
+      },
+      "damage": {
+        "mean": 47.2701,
+        "std": 60.3212,
+        "ci_95_low": 39.3996,
+        "ci_95_high": 57.3239,
+        "worst_case_cvar95": 217.8944
+      },
+      "disruption": {
+        "mean": 2.4008,
+        "std": 1.3225,
+        "ci_95_low": 2.2209,
+        "ci_95_high": 2.5904,
+        "worst_case_cvar95": 5.9543
+      },
+      "false_containments": {
+        "mean": 0.9944,
+        "std": 2.3653,
+        "ci_95_low": 0.6749,
+        "ci_95_high": 1.3585,
+        "worst_case_cvar95": 8.4
+      },
+      "service_availability_pct": {
+        "mean": 96.8232,
+        "std": 3.4315,
+        "ci_95_low": 96.2741,
+        "ci_95_high": 97.2704,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.4444,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "rule_based",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 23.5164,
+        "std": 12.0123,
+        "ci_95_low": 21.7999,
+        "ci_95_high": 25.4302,
+        "worst_case_cvar95": 44.8413
+      },
+      "damage": {
+        "mean": 5.5546,
+        "std": 13.0315,
+        "ci_95_low": 3.9162,
+        "ci_95_high": 7.7111,
+        "worst_case_cvar95": 45.25
+      },
+      "disruption": {
+        "mean": 1.5241,
+        "std": 1.5616,
+        "ci_95_low": 1.3192,
+        "ci_95_high": 1.789,
+        "worst_case_cvar95": 6.7634
+      },
+      "false_containments": {
+        "mean": 0.1333,
+        "std": 0.4269,
+        "ci_95_low": 0.0722,
+        "ci_95_high": 0.2056,
+        "worst_case_cvar95": 1.3333
+      },
+      "service_availability_pct": {
+        "mean": 98.3694,
+        "std": 2.2521,
+        "ci_95_low": 98.0086,
+        "ci_95_high": 98.6398,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.9833,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "contextual_bandit_linucb",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 0.1688,
+        "std": 32.0476,
+        "ci_95_low": -4.3878,
+        "ci_95_high": 4.7481,
+        "worst_case_cvar95": 32.37
+      },
+      "damage": {
+        "mean": 19.114,
+        "std": 36.2402,
+        "ci_95_low": 14.2676,
+        "ci_95_high": 24.4997,
+        "worst_case_cvar95": 146.1111
+      },
+      "disruption": {
+        "mean": 1.8515,
+        "std": 1.5464,
+        "ci_95_low": 1.6499,
+        "ci_95_high": 2.0893,
+        "worst_case_cvar95": 6.6091
+      },
+      "false_containments": {
+        "mean": 0.5611,
+        "std": 1.3257,
+        "ci_95_low": 0.3638,
+        "ci_95_high": 0.7556,
+        "worst_case_cvar95": 4.1875
+      },
+      "service_availability_pct": {
+        "mean": 98.2941,
+        "std": 1.867,
+        "ci_95_low": 97.9959,
+        "ci_95_high": 98.5348,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.6889,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "dqn",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": 16.9986,
+        "std": 23.629,
+        "ci_95_low": 13.6302,
+        "ci_95_high": 20.1944,
+        "worst_case_cvar95": 40.1055
+      },
+      "damage": {
+        "mean": 20.8935,
+        "std": 31.7861,
+        "ci_95_low": 16.5423,
+        "ci_95_high": 25.1745,
+        "worst_case_cvar95": 128.4833
+      },
+      "disruption": {
+        "mean": 1.871,
+        "std": 1.4138,
+        "ci_95_low": 1.6754,
+        "ci_95_high": 2.0753,
+        "worst_case_cvar95": 6.2287
+      },
+      "false_containments": {
+        "mean": 0.2444,
+        "std": 1.1186,
+        "ci_95_low": 0.0971,
+        "ci_95_high": 0.4029,
+        "worst_case_cvar95": 4.4
+      },
+      "service_availability_pct": {
+        "mean": 97.8172,
+        "std": 2.2693,
+        "ci_95_low": 97.4928,
+        "ci_95_high": 98.112,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.6833,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "ppo",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -58.5071,
+        "std": 56.2914,
+        "ci_95_low": -66.7366,
+        "ci_95_high": -50.9257,
+        "worst_case_cvar95": 25.9428
+      },
+      "damage": {
+        "mean": 67.5524,
+        "std": 69.7834,
+        "ci_95_low": 57.2837,
+        "ci_95_high": 78.2958,
+        "worst_case_cvar95": 246.9975
+      },
+      "disruption": {
+        "mean": 3.7181,
+        "std": 1.3842,
+        "ci_95_low": 3.5298,
+        "ci_95_high": 3.9075,
+        "worst_case_cvar95": 6.5495
+      },
+      "false_containments": {
+        "mean": 2.0889,
+        "std": 5.1037,
+        "ci_95_low": 1.4024,
+        "ci_95_high": 2.8517,
+        "worst_case_cvar95": 18.0
+      },
+      "service_availability_pct": {
+        "mean": 96.0749,
+        "std": 3.9118,
+        "ci_95_low": 95.479,
+        "ci_95_high": 96.6492,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.2722,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    },
+    {
+      "policy": "constrained_safe_ppo",
+      "episodes_evaluated": 180,
+      "reward": {
+        "mean": -24.2118,
+        "std": 72.9723,
+        "ci_95_low": -35.4947,
+        "ci_95_high": -12.5914,
+        "worst_case_cvar95": 33.0266
+      },
+      "damage": {
+        "mean": 35.7714,
+        "std": 71.2799,
+        "ci_95_low": 25.6686,
+        "ci_95_high": 46.608,
+        "worst_case_cvar95": 287.1472
+      },
+      "disruption": {
+        "mean": 2.675,
+        "std": 3.683,
+        "ci_95_low": 2.145,
+        "ci_95_high": 3.2315,
+        "worst_case_cvar95": 15.9718
+      },
+      "false_containments": {
+        "mean": 1.5889,
+        "std": 4.3125,
+        "ci_95_low": 0.9582,
+        "ci_95_high": 2.2596,
+        "worst_case_cvar95": 14.5
+      },
+      "service_availability_pct": {
+        "mean": 97.0139,
+        "std": 4.0106,
+        "ci_95_low": 96.3673,
+        "ci_95_high": 97.5401,
+        "worst_case_cvar95": 100.0
+      },
+      "containment_rate": 0.7778,
+      "total_policy_violations": 0,
+      "mean_shield_interventions": 0.0
+    }
+  ],
+  "pareto_frontier_unseen": [
+    {
+      "policy": "no_defense",
+      "mean_damage": 114.1725,
+      "mean_disruption": 0.0,
+      "mean_false_containments": 0.0,
+      "mean_service_availability_pct": 93.8814
+    },
+    {
+      "policy": "rule_based",
+      "mean_damage": 5.5546,
+      "mean_disruption": 1.5241,
+      "mean_false_containments": 0.1333,
+      "mean_service_availability_pct": 98.3694
+    }
+  ]
+}

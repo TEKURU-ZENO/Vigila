@@ -174,8 +174,13 @@ class DatasetLoader:
         csv_path: Path,
         *,
         deduplicate: bool = True,
+        dedup_mode: str | None = None,
     ) -> LoadedDataset:
         """Load, standardize, clean, and document a single benchmark dataset CSV."""
+        if dedup_mode is not None:
+            if dedup_mode not in {"exact_feature_dedup", "raw_preserve_repeats"}:
+                raise ValueError("dedup_mode must be 'exact_feature_dedup' or 'raw_preserve_repeats'")
+            deduplicate = dedup_mode == "exact_feature_dedup"
         key = dataset_name.strip().lower()
         if key not in DATASET_SPECS:
             raise ValueError(f"Unknown dataset '{dataset_name}'. Supported: {cls.supported_datasets()}")

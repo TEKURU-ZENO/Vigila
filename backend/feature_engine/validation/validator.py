@@ -46,6 +46,10 @@ class DataQualityReport:
     duplicate_rows_removed: int
     rows_after_cleaning: int
     class_distribution: dict[str, int] = field(default_factory=dict)
+    class_distribution_before: dict[str, int] = field(default_factory=dict)
+    dedup_mode: str = "exact_feature_dedup"
+    dedup_key_columns: list[str] = field(default_factory=list)
+    label_shift_detected: bool = False
     imbalance_ratio: float | None = None
     warnings: list[str] = field(default_factory=list)
 
@@ -90,20 +94,43 @@ class DataValidator:
             inf_count += int(is_inf.sum())
             cleaned[col] = series.replace([np.inf, -np.inf], np.nan)
 
+        class_dist_before: dict[str, int] = {}
+        if label_column and label_column in cleaned.columns and len(cleaned) > 0:
+            before_counts = cleaned[label_column].value_counts()
+            class_dist_before = {str(k): int(v) for k, v in before_counts.items()}
+
         dup_removed = 0
+        dedup_mode = "exact_feature_dedup" if deduplicate else "raw_preserve_repeats"
+        dedup_key_used: list[str] = []
         if deduplicate and len(cleaned) > 0:
             subset = dedup_subset or [c for c in cleaned.columns if c not in {"event_id", "flow_id"}]
+            dedup_key_used = [c for c in subset if c in cleaned.columns]
             before_dedup = len(cleaned)
-            cleaned = cleaned.drop_duplicates(subset=subset, keep="first").reset_index(drop=True)
+            cleaned = cleaned.drop_duplicates(subset=dedup_key_used, keep="first").reset_index(drop=True)
             dup_removed = before_dedup - len(cleaned)
 
         class_dist: dict[str, int] = {}
         imbalance_ratio: float | None = None
         warnings: list[str] = []
+        label_shift_detected = False
 
         if label_column and label_column in cleaned.columns and len(cleaned) > 0:
             counts = cleaned[label_column].value_counts()
             class_dist = {str(k): int(v) for k, v in counts.items()}
+            if class_dist_before:
+                if set(class_dist_before.keys()) != set(class_dist.keys()):
+                    label_shift_detected = True
+                else:
+                    n_bef = max(sum(class_dist_before.values()), 1)
+                    n_aft = max(sum(class_dist.values()), 1)
+                    max_delta = max(abs((class_dist.get(k, 0) / n_aft) - (v / n_bef)) for k, v in class_dist_before.items())
+                    if max_delta > 0.15:
+                        label_shift_detected = True
+            if label_shift_detected:
+                warnings.append(
+                    "Deduplication substantially altered class prevalence (>15pp or dropped a class); "
+                    "compare against dedup_mode='raw_preserve_repeats' before drawing prevalence conclusions."
+                )
             if len(counts) > 1 and counts.min() > 0:
                 imbalance_ratio = round(float(counts.max()) / float(counts.min()), 2)
                 if imbalance_ratio >= 20.0:
@@ -115,7 +142,7 @@ class DataValidator:
         if inf_count > 0:
             warnings.append(f"Converted {inf_count} +/-Inf values to NaN for train-only imputation.")
         if dup_removed > 0:
-            warnings.append(f"Removed {dup_removed} exact duplicate records prior to splitting.")
+            warnings.append(f"Removed {dup_removed} exact duplicate records prior to splitting (key={dedup_key_used}).")
 
         report = DataQualityReport(
             total_rows=total_before,
@@ -125,6 +152,10 @@ class DataValidator:
             duplicate_rows_removed=dup_removed,
             rows_after_cleaning=len(cleaned),
             class_distribution=class_dist,
+            class_distribution_before=class_dist_before,
+            dedup_mode=dedup_mode,
+            dedup_key_columns=dedup_key_used,
+            label_shift_detected=label_shift_detected,
             imbalance_ratio=imbalance_ratio,
             warnings=warnings,
         )
@@ -231,7 +262,11 @@ class DataValidator:
             "infinite_values_before": report.infinite_values_before,
             "duplicate_rows_removed": report.duplicate_rows_removed,
             "rows_after_cleaning": report.rows_after_cleaning,
+            "class_distribution_before": report.class_distribution_before,
             "class_distribution": report.class_distribution,
+            "dedup_mode": report.dedup_mode,
+            "dedup_key_columns": report.dedup_key_columns,
+            "label_shift_detected": report.label_shift_detected,
             "imbalance_ratio": report.imbalance_ratio,
             "warnings": report.warnings,
         }

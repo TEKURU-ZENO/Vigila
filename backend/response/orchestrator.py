@@ -19,7 +19,12 @@ from backend.response.policy_engine.engine import (
     ResponseActionType,
 )
 from backend.response.rollback.manager import RollbackManager
-from backend.response.verification.verifier import VerificationEngine, VerificationOutcome
+from backend.response.safety.leases import ExecutionLeaseManager
+from backend.response.verification.verifier import (
+    IndependentVerificationEvidence,
+    VerificationEngine,
+    VerificationOutcome,
+)
 
 
 @dataclass(slots=True)
@@ -49,11 +54,13 @@ class AutonomousResponseEngine:
         policy_engine: PolicyEngine,
         adapter: LabExecutionAdapter | None = None,
         approval_manager: ApprovalManager | None = None,
+        lease_manager: ExecutionLeaseManager | None = None,
         kafka_broker: KafkaBrokerProtocol | None = None,
     ) -> None:
         self.policy_engine = policy_engine
         self.adapter = adapter or LabExecutionAdapter()
         self.approval_manager = approval_manager or ApprovalManager()
+        self.lease_manager = lease_manager or ExecutionLeaseManager()
         self.rollback_manager = RollbackManager(self.adapter)
         self.kafka_broker = kafka_broker
 
@@ -78,6 +85,7 @@ class AutonomousResponseEngine:
         ttl_seconds: int = 900,
         rationale: str = "",
         idempotency_key: str | None = None,
+        target_segment: str = "default",
     ) -> ResponseSubmissionResult:
         """Execute Planning -> Risk Evaluation -> Policy Validation -> Approval Gate or Execution."""
         plan = ResponsePlanner.build_plan(
@@ -90,6 +98,7 @@ class AutonomousResponseEngine:
             ttl_seconds=ttl_seconds,
             rationale=rationale,
             idempotency_key=idempotency_key,
+            target_segment=target_segment,
         )
         verdict = self.policy_engine.evaluate(
             action_type=plan.action_type,
@@ -98,6 +107,7 @@ class AutonomousResponseEngine:
             corroborating_signals=plan.corroborating_signals,
             ttl_seconds=plan.ttl_seconds,
             human_approved=False,
+            target_segment=plan.target_segment,
         )
 
         if verdict.decision == PolicyDecision.DENY:
@@ -108,19 +118,33 @@ class AutonomousResponseEngine:
             ticket = self.approval_manager.submit_for_approval(
                 plan,
                 requires_high_tier_approver=verdict.requires_high_tier_approver,
+                policy_version=verdict.policy_version,
             )
             self._emit_response_event("response.approval_requested", ticket.to_dict())
             return ResponseSubmissionResult(plan=plan, policy_evaluation=verdict, approval_ticket=ticket)
 
-        # PolicyDecision.ALLOW -> execute under bounded autonomy
-        receipt = self.adapter.execute(
-            plan,
-            autonomy_mode=self.policy_engine.autonomy_mode,
-            policy_decision=verdict.decision,
-            policy_rule_id=verdict.rule_id,
-        )
+        # PolicyDecision.ALLOW -> acquire atomic execution lease and execute under bounded autonomy
+        is_replay = plan.idempotency_key in self.adapter.receipts_by_idempotency
+        lease_acquired = False
+        if not is_replay:
+            self.lease_manager.acquire(
+                target_entity=plan.target_entity,
+                action_id=plan.action_id,
+                lease_seconds=min(max(plan.ttl_seconds, 60), 300),
+            )
+            lease_acquired = True
+        try:
+            receipt = self.adapter.execute(
+                plan,
+                autonomy_mode=self.policy_engine.autonomy_mode,
+                policy_decision=verdict.decision,
+                policy_rule_id=verdict.rule_id,
+            )
+        finally:
+            if lease_acquired:
+                self.lease_manager.release(plan.target_entity, action_id=plan.action_id)
         if not receipt.idempotent_replay:
-            self.policy_engine.record_automated_execution()
+            self.policy_engine.record_automated_execution(segment=plan.target_segment)
         self._emit_response_event("response.executed", receipt.to_dict())
         return ResponseSubmissionResult(plan=plan, policy_evaluation=verdict, execution_receipt=receipt)
 
@@ -132,7 +156,7 @@ class AutonomousResponseEngine:
         approve: bool,
         justification: str,
     ) -> ResponseSubmissionResult:
-        """Record human decision; if approved, re-check Emergency Stop and execute."""
+        """Record human decision; verify digest, expiry, policy-version & single-use before executing."""
         ticket = self.approval_manager.decide(
             action_id,
             principal=principal,
@@ -146,18 +170,37 @@ class AutonomousResponseEngine:
             corroborating_signals=ticket.plan.corroborating_signals,
             ttl_seconds=ticket.plan.ttl_seconds,
             human_approved=approve,
+            target_segment=ticket.plan.target_segment,
+            expected_policy_version=ticket.policy_version,
         )
         if not approve or verdict.decision != PolicyDecision.ALLOW:
             self._emit_response_event("response.rejected_or_denied", ticket.to_dict())
             return ResponseSubmissionResult(plan=ticket.plan, policy_evaluation=verdict, approval_ticket=ticket)
 
-        receipt = self.adapter.execute(
-            ticket.plan,
-            autonomy_mode=self.policy_engine.autonomy_mode,
-            policy_decision=verdict.decision,
-            policy_rule_id=verdict.rule_id,
-            approved_by=principal.username,
+        # Separate verification & single-use consumption boundary (Audit Section 6.1)
+        self.approval_manager.verify_and_consume(
+            action_id,
+            expected_plan_digest=ticket.plan.compute_digest(),
+            current_policy_version=self.policy_engine.policy_version,
         )
+
+        self.lease_manager.acquire(
+            target_entity=ticket.plan.target_entity,
+            action_id=ticket.plan.action_id,
+            lease_seconds=min(max(ticket.plan.ttl_seconds, 60), 300),
+        )
+        try:
+            receipt = self.adapter.execute(
+                ticket.plan,
+                autonomy_mode=self.policy_engine.autonomy_mode,
+                policy_decision=verdict.decision,
+                policy_rule_id=verdict.rule_id,
+                approved_by=principal.username,
+            )
+        finally:
+            self.lease_manager.release(ticket.plan.target_entity, action_id=ticket.plan.action_id)
+        if not receipt.idempotent_replay:
+            self.policy_engine.record_manual_execution(segment=ticket.plan.target_segment)
         self._emit_response_event("response.executed_after_approval", receipt.to_dict())
         return ResponseSubmissionResult(
             plan=ticket.plan,
@@ -170,8 +213,9 @@ class AutonomousResponseEngine:
         self,
         action_id: str,
         *,
-        post_action_malicious_events: int,
+        post_action_malicious_events: int = 0,
         confirmed_false_positive: bool = False,
+        evidence: IndependentVerificationEvidence | None = None,
     ) -> tuple[VerificationOutcome, ExecutionReceipt]:
         """Verify real post-action impact and automatically roll back on confirmed false positive."""
         receipt = self.adapter.receipts_by_id[action_id]
@@ -179,6 +223,7 @@ class AutonomousResponseEngine:
             receipt,
             post_action_malicious_events=post_action_malicious_events,
             confirmed_false_positive=confirmed_false_positive,
+            evidence=evidence,
         )
         if outcome.should_rollback:
             self.rollback_manager.rollback_action(action_id, reason=outcome.summary)

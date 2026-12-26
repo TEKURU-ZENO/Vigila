@@ -1,0 +1,23 @@
+{
+  "release_version": "2.0.0",
+  "generated_at_utc": "2026-12-26T06:00:39.096813+00:00",
+  "python_verification": "python -m ruff check backend tests scripts research && python -m pytest -v",
+  "frontend_verification": "npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run build",
+  "artifact_sha256": {
+    "research/datasets/real/real_datasets_manifest.json": "14a701889b80d6618450fb6f6fb3118700efac68b74e43968165d82e9337d363",
+    "research/datasets/real/cicids2017_real.csv.gz": "6d5e55922063ca73876620994bd8c3e222f72ea2a2f3df38402dc41a60011894",
+    "research/datasets/real/unsw_nb15_real.csv.gz": "49ee146a4d4c93ff3d0f4fc36028b198d17aa2aac7d87b008ce1cead89326bea",
+    "research/datasets/real/ton_iot_real_compact.csv.gz": "a8c7d1731bb3038c2a53ed7d8ca89b08a89b9cf51c80879ec815846e52097ca7",
+    "research/datasets/real/nsl_kdd_real_compact.csv.gz": "b4ef947f61603c2688d5ef036da32be14bf64259623e7bb504b42e14b9c06708",
+    "research/reports/release1_2_benchmark.json": "364c2755274d95c8d3626d0572a7c70437e2ae5ed8eed02de93dc318f9a8b12c",
+    "research/reports/phase14_cross_domain_benchmark.json": "614de63d7d483119cc312350f47cb2c68bc9c03461d89f47480663294264d338",
+    "research/reports/phase15_graph_benchmark.json": "ff2f1dcc62c334e0e9cf099406d1ae1184617a824880d21901bbc50dfb1f6676",
+    "research/reports/phase9_rl_benchmark.json": "86f15c60da842488f0f0bc95f4e23071eeeaab20d15d5578fac57cfd7b6b2369",
+    "research/reports/phase17_safe_rl_v2_benchmark.json": "aeec3550aca073dff0572945f562bb80245f23de7aa1883bfad29a21fad82bfe",
+    "research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md": "05ebc519a84691f9322e75a379ef4c29ea7e9e861fe50edce8cc64fe7b6b62d2",
+    "docs/MODEL_CARDS.md": "24d78f72b40e9a393ca52b4b58129bed84f52416d7dbb91fd622f556c250cd1c",
+    "docs/DATA_CARDS.md": "161fa0a60ab9ddb557bf2390ada2a60016a9569a70e08831efcc7466621501cb",
+    "docs/RESEARCH_PROPOSAL.md": "107d42a55f73807ab8891833de6c35542c7cc6743a51a5ddbd2b5b83fefe3a52",
+    "docs/PHASE_TRACKER.md": "82f32f604440c1f3fcde8f6baa55aa5fb9bd893796bcecb92b1efd1060fe2ad4"
+  }
+}

@@ -163,6 +163,13 @@ def fetch_and_curate(
     unsw_slice.to_csv(unsw_out, index=False, compression="gzip")
     manifest["curated_real_benchmarks"]["unsw_nb15"] = {
         "file": unsw_out.name,
+        "scale_tier": "MEDIUM_SUBSET",
+        "fraction_of_source": round(len(unsw_slice) / max(len(unsw_df), 1), 5),
+        "source_denominator_rows": int(len(unsw_df)),
+        "landing_url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+        "license": "Academic / Research Use (UNSW Canberra)",
+        "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+        "preprocessing_version": "2.0.0",
         "rows": int(len(unsw_slice)),
         "columns": int(len(unsw_slice.columns)),
         "cells": int(len(unsw_slice) * len(unsw_slice.columns)),
@@ -196,9 +203,16 @@ def fetch_and_curate(
     cic_combined = pd.concat(cic_parts, ignore_index=True)
     cic_out = real_dir / "cicids2017_real.csv.gz"
     cic_combined.to_csv(cic_out, index=False, compression="gzip")
+    cic_total_raw = sum(item["rows"] for item in manifest["raw_files"]["cicids2017"])
     manifest["curated_real_benchmarks"]["cicids2017"] = {
         "file": cic_out.name,
-        "scale_tier": "large_gt_100k_cells",
+        "scale_tier": "MEDIUM_SUBSET",
+        "fraction_of_source": round(len(cic_combined) / max(cic_total_raw, 1), 5),
+        "source_denominator_rows": int(cic_total_raw),
+        "landing_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+        "license": "Academic / Research Use (Canadian Institute for Cybersecurity)",
+        "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+        "preprocessing_version": "2.0.0",
         "rows": int(len(cic_combined)),
         "columns": int(len(cic_combined.columns)),
         "cells": int(len(cic_combined) * len(cic_combined.columns)),
@@ -207,7 +221,7 @@ def fetch_and_curate(
         "labels": {str(k): int(v) for k, v in cic_combined["Label"].value_counts().items()},
     }
 
-    # 3. TON_IoT Network (compact <100k cells real IoT/IIoT Zeek benchmark)
+    # 3. TON_IoT Network (SMALL_SUBSET real IoT/IIoT Zeek benchmark)
     ton_src = REAL_DATASET_SOURCES["ton_iot"][0]
     ton_raw_path = download_file(ton_src["url"], raw_dir / ton_src["filename"], force=force)
     ton_df = pd.read_csv(ton_raw_path, low_memory=False)
@@ -227,7 +241,13 @@ def fetch_and_curate(
     ton_slice.to_csv(ton_out, index=False, compression="gzip")
     manifest["curated_real_benchmarks"]["ton_iot"] = {
         "file": ton_out.name,
-        "scale_tier": "compact_lt_100k_cells",
+        "scale_tier": "SMALL_SUBSET",
+        "fraction_of_source": round(len(ton_slice) / max(len(ton_df), 1), 5),
+        "source_denominator_rows": int(len(ton_df)),
+        "landing_url": "https://research.unsw.edu.au/projects/toniot-datasets",
+        "license": "Academic / Research Use (UNSW Canberra)",
+        "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+        "preprocessing_version": "2.0.0",
         "rows": int(len(ton_slice)),
         "columns": int(len(ton_slice.columns)),
         "cells": int(len(ton_slice) * len(ton_slice.columns)),
@@ -236,7 +256,7 @@ def fetch_and_curate(
         "labels": {str(k): int(v) for k, v in ton_slice[ton_label_col].value_counts().items()},
     }
 
-    # 4. NSL-KDD (compact <100k cells real classic DARPA/KDD multi-class benchmark)
+    # 4. NSL-KDD (SMALL_SUBSET real classic DARPA/KDD multi-class benchmark)
     nsl_src = REAL_DATASET_SOURCES["nsl_kdd"][0]
     nsl_raw_path = download_file(nsl_src["url"], raw_dir / nsl_src["filename"], force=force)
     nsl_df = pd.read_csv(nsl_raw_path, low_memory=False)
@@ -256,7 +276,13 @@ def fetch_and_curate(
     nsl_slice.to_csv(nsl_out, index=False, compression="gzip")
     manifest["curated_real_benchmarks"]["nsl_kdd"] = {
         "file": nsl_out.name,
-        "scale_tier": "compact_lt_100k_cells",
+        "scale_tier": "SMALL_SUBSET",
+        "fraction_of_source": round(len(nsl_slice) / max(len(nsl_df), 1), 5),
+        "source_denominator_rows": int(len(nsl_df)),
+        "landing_url": "https://www.unb.ca/cic/datasets/nsl.html",
+        "license": "Public Research Benchmark (UNB CIC)",
+        "sampling_method": "stratified_evenly_spaced_chronological_order_preserved",
+        "preprocessing_version": "2.0.0",
         "rows": int(len(nsl_slice)),
         "columns": int(len(nsl_slice.columns)),
         "cells": int(len(nsl_slice) * len(nsl_slice.columns)),

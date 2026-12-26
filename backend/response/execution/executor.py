@@ -10,6 +10,7 @@ from typing import Any
 from backend.core.config import AutonomyMode
 from backend.response.planner.planner import ResponseActionPlan
 from backend.response.policy_engine.engine import PolicyDecision, ResponseActionType
+from backend.response.safety.leases import ExecutionMaturity
 
 
 class ExecutionStatus(StrEnum):
@@ -23,6 +24,7 @@ class ExecutionStatus(StrEnum):
 class VerificationStatus(StrEnum):
     PENDING = "PENDING"
     VERIFIED_EFFECTIVE = "VERIFIED_EFFECTIVE"
+    VERIFICATION_INCONCLUSIVE = "VERIFICATION_INCONCLUSIVE"
     INEFFECTIVE_ESCALATED = "INEFFECTIVE_ESCALATED"
     FALSE_POSITIVE_ROLLED_BACK = "FALSE_POSITIVE_ROLLED_BACK"
 
@@ -50,6 +52,7 @@ class ExecutionReceipt:
     approved_by: str | None = None
     error_detail: str | None = None
     idempotent_replay: bool = False
+    maturity_level: ExecutionMaturity = ExecutionMaturity.ISOLATED_LAB
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -67,6 +70,7 @@ class ExecutionReceipt:
             "executed_at": self.executed_at.isoformat(),
             "expires_at": self.expires_at.isoformat(),
             "adapter_name": self.adapter_name,
+            "maturity_level": self.maturity_level.value,
             "rollback_command": self.rollback_command,
             "execution_status": self.execution_status.value,
             "verification_result": self.verification_result.value,
@@ -77,7 +81,9 @@ class ExecutionReceipt:
 
 
 class LabExecutionAdapter:
-    """Isolated lab execution state simulating firewall, rate-limit, endpoint isolation, and monitoring."""
+    """Isolated lab execution state (ExecutionMaturity.ISOLATED_LAB — NOT production enforcement)."""
+
+    maturity_level: ExecutionMaturity = ExecutionMaturity.ISOLATED_LAB
 
     def __init__(self) -> None:
         self.blocked_iocs: dict[str, datetime] = {}

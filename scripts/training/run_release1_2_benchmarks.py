@@ -1,7 +1,9 @@
-"""Reproducible Release 1–2 multi-scale benchmark runner on 4 REAL-WORLD IDS datasets.
+"""Reproducible Release 1–2 multi-scale benchmark runner on 4 REAL-WORLD IDS dataset subsets.
 
-Large (>100k cells):  CICIDS2017 (959,760 cells), UNSW-NB15 (539,775 cells)
-Compact (<100k cells): TON_IoT (70,180 cells), NSL-KDD (67,158 cells)
+MEDIUM_SUBSET: CICIDS2017 (11,997 rows / 1.71% of 703,245 Friday capture rows),
+               UNSW-NB15 (11,995 rows / 6.84% of 175,341 training rows)
+SMALL_SUBSET:  TON_IoT (1,595 rows / 0.76% of 211,043 rows),
+               NSL-KDD (1,599 rows / 4.65% of 34,394 rows)
 """
 
 from __future__ import annotations
@@ -30,11 +32,14 @@ from backend.detection.unknown_threats.discovery import OODUnknownThreatDiscover
 from backend.feature_engine.datasets.loaders import DatasetLoader
 from backend.feature_engine.datasets.splitter import DataSplitManager
 from backend.feature_engine.transformation.pipeline import PreprocessingPipeline
+from research.evaluation.bootstrap.resampling import stratified_bootstrap_metrics
+from research.evaluation.operating_points.thresholds import diagnose_score_orientation
 
 REAL_CICIDS = Path("research/datasets/real/cicids2017_real.csv.gz")
 REAL_UNSW = Path("research/datasets/real/unsw_nb15_real.csv.gz")
 REAL_TON_IOT = Path("research/datasets/real/ton_iot_real_compact.csv.gz")
 REAL_NSL_KDD = Path("research/datasets/real/nsl_kdd_real_compact.csv.gz")
+REAL_MANIFEST = Path("research/datasets/real/real_datasets_manifest.json")
 
 
 def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
@@ -53,48 +58,45 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
     assert cic_split.leakage_audit.passed, cic_split.leakage_audit.violations
     assert nsl_split.leakage_audit.passed, nsl_split.leakage_audit.violations
 
+    manifest_curated = (
+        json.loads(REAL_MANIFEST.read_text(encoding="utf-8")).get("curated_real_benchmarks", {})
+        if REAL_MANIFEST.exists()
+        else {}
+    )
+
+    def _dataset_meta(name: str, default_tier: str, path: Path, loaded: Any) -> dict[str, Any]:
+        m = manifest_curated.get(name, {})
+        qr = loaded.quality_report
+        return {
+            "scale_tier": m.get("scale_tier", default_tier),
+            "fraction_of_source": m.get("fraction_of_source"),
+            "source_denominator_rows": m.get("source_denominator_rows"),
+            "license": m.get("license"),
+            "path": str(path),
+            "source_sha256": loaded.source_sha256,
+            "raw_rows": qr.total_rows,
+            "cleaned_rows": qr.rows_after_cleaning,
+            "duplicates_removed": qr.duplicate_rows_removed,
+            "dedup_mode": qr.dedup_mode,
+            "dedup_key_columns": qr.dedup_key_columns,
+            "label_shift_detected": qr.label_shift_detected,
+            "class_distribution_before": qr.class_distribution_before,
+            "class_distribution": qr.class_distribution,
+        }
+
     results: dict[str, Any] = {
+        "benchmark_id": "release1_2_multi_scale_real_ids",
+        "is_synthetic": False,
         "seed": seed,
+        "bootstrap_resamples": 1000,
         "datasets": {
-            "cicids2017": {
-                "scale_tier": "large_gt_100k_cells",
-                "path": str(REAL_CICIDS),
-                "source_sha256": cic.source_sha256,
-                "raw_rows": cic.quality_report.total_rows,
-                "cleaned_rows": cic.quality_report.rows_after_cleaning,
-                "duplicates_removed": cic.quality_report.duplicate_rows_removed,
-                "class_distribution": cic.quality_report.class_distribution,
-            },
-            "unsw_nb15": {
-                "scale_tier": "large_gt_100k_cells",
-                "path": str(REAL_UNSW),
-                "source_sha256": unsw.source_sha256,
-                "raw_rows": unsw.quality_report.total_rows,
-                "cleaned_rows": unsw.quality_report.rows_after_cleaning,
-                "duplicates_removed": unsw.quality_report.duplicate_rows_removed,
-                "class_distribution": unsw.quality_report.class_distribution,
-            },
-            "ton_iot": {
-                "scale_tier": "compact_lt_100k_cells",
-                "path": str(REAL_TON_IOT),
-                "source_sha256": ton.source_sha256,
-                "raw_rows": ton.quality_report.total_rows,
-                "cleaned_rows": ton.quality_report.rows_after_cleaning,
-                "duplicates_removed": ton.quality_report.duplicate_rows_removed,
-                "class_distribution": ton.quality_report.class_distribution,
-            },
-            "nsl_kdd": {
-                "scale_tier": "compact_lt_100k_cells",
-                "path": str(REAL_NSL_KDD),
-                "source_sha256": nsl.source_sha256,
-                "raw_rows": nsl.quality_report.total_rows,
-                "cleaned_rows": nsl.quality_report.rows_after_cleaning,
-                "duplicates_removed": nsl.quality_report.duplicate_rows_removed,
-                "class_distribution": nsl.quality_report.class_distribution,
-            },
+            "cicids2017": _dataset_meta("cicids2017", "MEDIUM_SUBSET", REAL_CICIDS, cic),
+            "unsw_nb15": _dataset_meta("unsw_nb15", "MEDIUM_SUBSET", REAL_UNSW, unsw),
+            "ton_iot": _dataset_meta("ton_iot", "SMALL_SUBSET", REAL_TON_IOT, ton),
+            "nsl_kdd": _dataset_meta("nsl_kdd", "SMALL_SUBSET", REAL_NSL_KDD, nsl),
         },
-        "in_distribution_cicids2017_large": [],
-        "in_distribution_nsl_kdd_compact": [],
+        "in_distribution_cicids2017_medium_subset": [],
+        "in_distribution_nsl_kdd_small_subset": [],
         "cross_dataset_transfers": [],
     }
 
@@ -119,7 +121,7 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
         eng = AnomalyScoringEngine(det)
         cal = eng.fit_and_calibrate(x_train_benign=fit_ben, x_val_benign=cx_va_ben, target_fpr=0.05)
         scores = eng.score_normalized(cx_te)
-        results["in_distribution_cicids2017_large"].append(
+        results["in_distribution_cicids2017_medium_subset"].append(
             DetectionEvaluator.evaluate_binary(
                 model_name=det.name,
                 y_true_binary=cy_te_bin,
@@ -131,17 +133,17 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
     # Transform external target datasets using strictly CICIDS2017's frozen train-only pipeline
     target_sets = [
         (
-            "unsw_nb15_large",
+            "unsw_nb15_medium_subset",
             cic_pipe.transform(unsw.dataframe).to_numpy(dtype=np.float64),
             unsw.dataframe["is_malicious"].to_numpy(dtype=int),
         ),
         (
-            "ton_iot_compact",
+            "ton_iot_small_subset",
             cic_pipe.transform(ton.dataframe).to_numpy(dtype=np.float64),
             ton.dataframe["is_malicious"].to_numpy(dtype=int),
         ),
         (
-            "nsl_kdd_compact",
+            "nsl_kdd_small_subset",
             cic_pipe.transform(nsl.dataframe).to_numpy(dtype=np.float64),
             nsl.dataframe["is_malicious"].to_numpy(dtype=int),
         ),
@@ -159,18 +161,24 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
         )
         p50, p95, eps = DetectionEvaluator.benchmark_latency(clf.predict_proba, cx_te[:512], runs=2)
         rep.latency_p50_ms, rep.latency_p95_ms, rep.throughput_eps = p50, p95, eps
-        results["in_distribution_cicids2017_large"].append(rep.to_dict())
+        results["in_distribution_cicids2017_medium_subset"].append(rep.to_dict())
 
         if backend in ("xgboost", "random_forest"):
             for target_name, tx, ty_bin in target_sets:
                 tpred = clf.predict(tx)
-                results["cross_dataset_transfers"].append(
-                    DetectionEvaluator.evaluate_binary(
-                        model_name=f"{backend}_cicids2017_to_{target_name}",
-                        y_true_binary=ty_bin,
-                        malicious_scores=tpred.malicious_probabilities,
-                    ).to_dict()
+                rec = DetectionEvaluator.evaluate_binary(
+                    model_name=f"{backend}_cicids2017_to_{target_name}",
+                    y_true_binary=ty_bin,
+                    malicious_scores=tpred.malicious_probabilities,
+                ).to_dict()
+                boot = stratified_bootstrap_metrics(
+                    ty_bin, tpred.malicious_probabilities, threshold=0.5, n_resamples=1000, seed=seed
                 )
+                rec["bootstrap_95_ci"] = {k: v.to_dict() for k, v in boot.items()}
+                rec["score_orientation_diagnostic"] = diagnose_score_orientation(
+                    ty_bin, tpred.malicious_probabilities
+                ).to_dict()
+                results["cross_dataset_transfers"].append(rec)
 
     # Temporal Sequence models (GRU & Temporal Transformer) on real CICIDS2017
     seq_tr_x, seq_tr_y = build_sliding_sequences(cx_tr, cic_split.train["is_malicious"].to_numpy(), seq_len=8, stride=2)
@@ -178,7 +186,7 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
     for arch in ("gru", "transformer"):
         tmodel = TemporalSequenceDetector(architecture=arch, epochs=10, seed=seed).fit(seq_tr_x, seq_tr_y)
         tprobs = tmodel.predict_proba(seq_te_x)
-        results["in_distribution_cicids2017_large"].append(
+        results["in_distribution_cicids2017_medium_subset"].append(
             DetectionEvaluator.evaluate_binary(
                 model_name=f"temporal_{arch}",
                 y_true_binary=seq_te_y,
@@ -186,7 +194,7 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
             ).to_dict()
         )
 
-    # --- 2. Compact Real Benchmark: NSL-KDD (<100k cells, naturally interleaved benign/attack) ---
+    # --- 2. Compact Real Benchmark: NSL-KDD (SMALL_SUBSET, naturally interleaved benign/attack) ---
     nsl_pipe = PreprocessingPipeline()
     nx_tr = nsl_pipe.fit_transform(nsl_split.train).to_numpy(dtype=np.float64)
     nx_va = nsl_pipe.transform(nsl_split.val).to_numpy(dtype=np.float64)
@@ -200,7 +208,7 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
     nx_va_ben = nx_va[nsl_split.val["is_malicious"].to_numpy() == 0]
     if_eng = AnomalyScoringEngine(IsolationForestDetector(random_state=seed))
     if_cal = if_eng.fit_and_calibrate(x_train_benign=nx_tr_ben, x_val_benign=nx_va_ben, target_fpr=0.05)
-    results["in_distribution_nsl_kdd_compact"].append(
+    results["in_distribution_nsl_kdd_small_subset"].append(
         DetectionEvaluator.evaluate_binary(
             model_name="nsl_kdd_isolation_forest",
             y_true_binary=ny_te_bin,
@@ -211,7 +219,7 @@ def run_benchmark(*, seed: int = 42) -> dict[str, Any]:
     for backend in ("random_forest", "xgboost", "lightgbm", "neural_mlp"):
         n_clf = AttackClassifier(backend=backend, random_state=seed).fit(nx_tr, ny_tr, x_val=nx_va, y_val=ny_va, epochs=15)
         n_pred = n_clf.predict(nx_te)
-        results["in_distribution_nsl_kdd_compact"].append(
+        results["in_distribution_nsl_kdd_small_subset"].append(
             DetectionEvaluator.evaluate_multiclass(
                 model_name=f"nsl_kdd_{backend}",
                 y_true_labels=ny_te,

@@ -28,7 +28,9 @@ export function ResponseCenter({
             · Emergency Stop:{" "}
             <span className="font-mono font-semibold text-rose-300">
               {overview.emergency_stop_active ? "ENGAGED (HALTED)" : "DISENGAGED"}
-            </span>
+            </span>{" "}
+            · Adapter Maturity:{" "}
+            <span className="font-mono font-semibold text-amber-300">ISOLATED_LAB</span>
           </p>
         </div>
         <button

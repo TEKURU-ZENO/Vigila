@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from backend.governance.safety.guard import AssetTier
@@ -44,6 +45,18 @@ class ResponseActionPlan:
     ttl_seconds: int
     risk_assessment: OperationalRiskAssessment
     rationale: str
+    target_segment: str = "default"
+    plan_digest: str = ""
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    expires_at: datetime = field(default_factory=lambda: datetime.now(UTC) + timedelta(minutes=15))
+
+    def compute_digest(self) -> str:
+        """Deterministic SHA-256 digest binding action plan parameters to approval tickets."""
+        canonical = (
+            f"{self.incident_id}|{self.action_type.value}|{self.target_entity.lower()}|"
+            f"{self.target_asset_tier.value}|{self.target_segment}|{self.ttl_seconds}"
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -53,11 +66,15 @@ class ResponseActionPlan:
             "action_type": self.action_type.value,
             "target_entity": self.target_entity,
             "target_asset_tier": self.target_asset_tier.value,
+            "target_segment": self.target_segment,
             "confidence": round(self.confidence, 4),
             "corroborating_signals": self.corroborating_signals,
             "ttl_seconds": self.ttl_seconds,
             "risk_assessment": self.risk_assessment.to_dict(),
             "rationale": self.rationale,
+            "plan_digest": self.plan_digest or self.compute_digest(),
+            "created_at": self.created_at.isoformat(),
+            "expires_at": self.expires_at.isoformat(),
         }
 
 
@@ -111,20 +128,28 @@ class ResponsePlanner:
         ttl_seconds: int = 900,
         rationale: str = "",
         idempotency_key: str | None = None,
+        target_segment: str = "default",
+        plan_expiry_seconds: int = 900,
     ) -> ResponseActionPlan:
         raw_idem = f"{incident_id}:{action_type.value}:{target_entity.lower()}"
         idem_key = idempotency_key or hashlib.sha256(raw_idem.encode("utf-8")).hexdigest()[:32]
         risk = RiskEvaluator.evaluate(action_type, target_asset_tier)
-        return ResponseActionPlan(
+        now = datetime.now(UTC)
+        plan = ResponseActionPlan(
             action_id=f"act_{uuid.uuid4().hex[:16]}",
             idempotency_key=idem_key,
             incident_id=incident_id,
             action_type=action_type,
             target_entity=target_entity,
             target_asset_tier=target_asset_tier,
+            target_segment=target_segment,
             confidence=confidence,
             corroborating_signals=corroborating_signals,
             ttl_seconds=ttl_seconds,
             risk_assessment=risk,
             rationale=rationale or f"Proposed {action_type.value} for incident {incident_id}.",
+            created_at=now,
+            expires_at=now + timedelta(seconds=max(plan_expiry_seconds, 1)),
         )
+        plan.plan_digest = plan.compute_digest()
+        return plan

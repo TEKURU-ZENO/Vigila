@@ -1,0 +1,1101 @@
+{
+  "benchmark_id": "phase15_temporal_graph_validation",
+  "is_synthetic": true,
+  "environment_type": "synthetic_multi_entity_enterprise_graph",
+  "graph_version": "2.0.0",
+  "seed": 42,
+  "n_bootstrap_resamples": 1000,
+  "limitations": [
+    "Public flow CSVs (CICIDS2017/UNSW-NB15) lack multi-entity user/process/DNS provenance; G1-G6 use a controlled synthetic multi-entity enterprise telemetry generator.",
+    "Node features contain zero ground-truth labels and zero pre-baked risk scores."
+  ],
+  "snapshot_a": {
+    "snapshot_id": "netA_v2",
+    "event_time_cutoff": "2026-06-01T11:00:00+00:00",
+    "num_nodes": 170,
+    "num_edges": 386,
+    "graph_version": "2.0.0",
+    "provenance": {
+      "admitted_events": 432,
+      "dropped_future_events": 3,
+      "include_timestamps": true,
+      "excluded_edge_types": [],
+      "built_at_utc": "2026-12-26T05:47:23.496759+00:00"
+    },
+    "content_sha256": "dc188a0aea77b81ce4a3c6aa53d49c1203572d3ba69e00089a38547ea6b99ecb"
+  },
+  "snapshot_b": {
+    "snapshot_id": "netB_v2",
+    "event_time_cutoff": "2026-06-02T11:00:00+00:00",
+    "num_nodes": 141,
+    "num_edges": 327,
+    "graph_version": "2.0.0",
+    "provenance": {
+      "admitted_events": 359,
+      "dropped_future_events": 0,
+      "include_timestamps": true,
+      "excluded_edge_types": [],
+      "built_at_utc": "2026-12-26T05:47:23.525406+00:00"
+    },
+    "content_sha256": "049209f2b1465998cc52ff64c695e68317960042e17868581d4f7aee99276796"
+  },
+  "deterministic_shuffled_replay_verified": true,
+  "leakage_audit": {
+    "passed": true,
+    "future_events_dropped": 3,
+    "future_edges_present": 0,
+    "train_test_entity_overlap": 0,
+    "forbidden_label_attributes_found": [],
+    "violations": []
+  },
+  "experiments_g1_to_g5": [
+    {
+      "experiment": "G1",
+      "model": "G1_tabular_xgboost",
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.875,
+          "ci_95": [
+            0.76625,
+            0.96502
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.85962,
+          "ci_95": [
+            0.74668,
+            0.95583
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 0.88235,
+          "ci_95": [
+            0.73333,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 0.75,
+          "ci_95": [
+            0.55,
+            0.95
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.81081,
+          "ci_95": [
+            0.66667,
+            0.92317
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.05,
+          "ci_95": [
+            0.0,
+            0.125
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.0656,
+          "ci_95": [
+            0.04929,
+            0.15427
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.10363,
+          "ci_95": [
+            0.05435,
+            0.15855
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G1",
+      "model": "G1_tabular_mlp",
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.84125,
+          "ci_95": [
+            0.72619,
+            0.94625
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.82017,
+          "ci_95": [
+            0.70832,
+            0.93431
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 0.5,
+          "ci_95": [
+            0.3,
+            0.70125
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.66667,
+          "ci_95": [
+            0.46154,
+            0.82437
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.07526,
+          "ci_95": [
+            0.04478,
+            0.16092
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.13032,
+          "ci_95": [
+            0.09052,
+            0.16478
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G1_G2_G3",
+      "model": "static_graphsage",
+      "architecture": "graphsage",
+      "include_timestamps": false,
+      "excluded_edge_types": [],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.01245,
+          "ci_95": [
+            0.00782,
+            0.01778
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.00063,
+          "ci_95": [
+            0.00028,
+            0.00112
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G2_G3",
+      "model": "static_gat",
+      "architecture": "gat",
+      "include_timestamps": false,
+      "excluded_edge_types": [],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.00092,
+          "ci_95": [
+            0.00072,
+            0.00113
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G3_G4_G5",
+      "model": "tgn_full_temporal",
+      "architecture": "tgn",
+      "include_timestamps": true,
+      "excluded_edge_types": [],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.00013,
+          "ci_95": [
+            1e-05,
+            0.00031
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G4",
+      "model": "tgn_no_timestamps",
+      "architecture": "tgn",
+      "include_timestamps": false,
+      "excluded_edge_types": [],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.00332,
+          "ci_95": [
+            0.0018,
+            0.00495
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 7e-05,
+          "ci_95": [
+            3e-05,
+            0.00011
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G5",
+      "model": "tgn_no_dns_edges",
+      "architecture": "tgn",
+      "include_timestamps": true,
+      "excluded_edge_types": [
+        "RESOLVED_TO"
+      ],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 0.9,
+          "ci_95": [
+            0.75,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.94737,
+          "ci_95": [
+            0.85714,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.0259,
+          "ci_95": [
+            0.00027,
+            0.05628
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.01455,
+          "ci_95": [
+            0.0,
+            0.03355
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G5",
+      "model": "tgn_no_auth_edges",
+      "architecture": "tgn",
+      "include_timestamps": true,
+      "excluded_edge_types": [
+        "AUTHENTICATED_TO"
+      ],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 0.94375,
+          "ci_95": [
+            0.87622,
+            0.99125
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 0.9247,
+          "ci_95": [
+            0.84522,
+            0.98575
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 0.84211,
+          "ci_95": [
+            0.69565,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 0.8,
+          "ci_95": [
+            0.65,
+            0.95
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 0.82051,
+          "ci_95": [
+            0.6875,
+            0.94737
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.075,
+          "ci_95": [
+            0.0,
+            0.175
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.08113,
+          "ci_95": [
+            0.04831,
+            0.15543
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.07782,
+          "ci_95": [
+            0.04614,
+            0.11062
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    },
+    {
+      "experiment": "G5",
+      "model": "tgn_no_endpoint_edges",
+      "architecture": "tgn",
+      "include_timestamps": true,
+      "excluded_edge_types": [
+        "EXECUTED_ON"
+      ],
+      "n_eval_entities": 60,
+      "bootstrap_95_ci": {
+        "roc_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "pr_auc": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "precision": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "recall": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "f1": {
+          "point": 1.0,
+          "ci_95": [
+            1.0,
+            1.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "fpr": {
+          "point": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "ece": {
+          "point": 0.00642,
+          "ci_95": [
+            9e-05,
+            0.01867
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        },
+        "brier": {
+          "point": 0.00216,
+          "ci_95": [
+            0.0,
+            0.00647
+          ],
+          "n_resamples": 1000,
+          "seed": 42,
+          "method": "stratified"
+        }
+      }
+    }
+  ],
+  "experiment_g6_cross_network_transfer": {
+    "source_network": "netA",
+    "target_network": "netB_entity_disjoint",
+    "n_target_entities": 141,
+    "tgn_full_temporal_zero_shot": {
+      "roc_auc": {
+        "point": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "pr_auc": {
+        "point": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "precision": {
+        "point": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "recall": {
+        "point": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "f1": {
+        "point": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "fpr": {
+        "point": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "ece": {
+        "point": 0.00028,
+        "ci_95": [
+          5e-05,
+          0.00063
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "brier": {
+        "point": 0.0,
+        "ci_95": [
+          0.0,
+          1e-05
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      }
+    },
+    "tabular_xgboost_zero_shot": {
+      "roc_auc": {
+        "point": 0.7958,
+        "ci_95": [
+          0.70135,
+          0.87912
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "pr_auc": {
+        "point": 0.73225,
+        "ci_95": [
+          0.61011,
+          0.83717
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "precision": {
+        "point": 0.7027,
+        "ci_95": [
+          0.58328,
+          0.84005
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "recall": {
+        "point": 0.60465,
+        "ci_95": [
+          0.46512,
+          0.74419
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "f1": {
+        "point": 0.65,
+        "ci_95": [
+          0.53164,
+          0.77118
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "fpr": {
+        "point": 0.11224,
+        "ci_95": [
+          0.05102,
+          0.17347
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "ece": {
+        "point": 0.09232,
+        "ci_95": [
+          0.07341,
+          0.16481
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      },
+      "brier": {
+        "point": 0.14698,
+        "ci_95": [
+          0.10709,
+          0.18808
+        ],
+        "n_resamples": 1000,
+        "seed": 42,
+        "method": "stratified"
+      }
+    }
+  },
+  "paired_significance_tests": [
+    {
+      "metric": "pr_auc",
+      "model_a": "tgn_full_temporal",
+      "model_b": "tabular_xgboost",
+      "diff_a_minus_b": 0.14038,
+      "ci_95": [
+        0.04417,
+        0.25332
+      ],
+      "p_value_two_sided": 0.002,
+      "adjusted_p_value": 0.008,
+      "significant_alpha_005": true,
+      "n_resamples": 1000
+    },
+    {
+      "metric": "pr_auc",
+      "model_a": "tgn_full_temporal",
+      "model_b": "static_graphsage",
+      "diff_a_minus_b": 0.0,
+      "ci_95": [
+        -0.0,
+        0.0
+      ],
+      "p_value_two_sided": 1.0,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 1000
+    },
+    {
+      "metric": "pr_auc",
+      "model_a": "tgn_full_temporal",
+      "model_b": "tgn_no_timestamps",
+      "diff_a_minus_b": -0.0,
+      "ci_95": [
+        -0.0,
+        0.0
+      ],
+      "p_value_two_sided": 1.0,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 1000
+    },
+    {
+      "metric": "pr_auc",
+      "model_a": "tgn_full_temporal",
+      "model_b": "tgn_no_dns_edges",
+      "diff_a_minus_b": 0.0,
+      "ci_95": [
+        -0.0,
+        0.0
+      ],
+      "p_value_two_sided": 1.0,
+      "adjusted_p_value": 1.0,
+      "significant_alpha_005": false,
+      "n_resamples": 1000
+    }
+  ],
+  "attack_reconstruction_evaluation": {
+    "reconstructed_nodes": 34,
+    "reconstructed_edges": 41,
+    "entity_precision": 0.14706,
+    "entity_recall": 1.0,
+    "edge_precision": 0.12195,
+    "edge_recall": 1.0,
+    "temporal_ordering_accuracy": 1.0,
+    "evidence_coverage_ratio": 1.0,
+    "unsupported_edge_rate": 0.0
+  }
+}

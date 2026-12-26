@@ -1,7 +1,7 @@
-# VIGILIA — Phase 0 to Phase 12 Development Tracker
+# VIGILIA — Phase 0 to Phase 20 Development & Maturation Tracker
 
-**Methodology:** Vertical integration first, intelligence expansion second, autonomy last.  
-**Current Active Phase:** **ALL PHASES (0–12) COMPLETE — Release v1.0.0 (`VIGILIA ASCENDANT`) Delivered & Verified.**
+**Methodology:** Vertical integration first, intelligence expansion second, autonomy last, scientific rigor throughout.  
+**Current Active Phase:** **ALL PHASES (0–20) COMPLETE — Release v2.0.0 (`VIGILIA MATURATION`) Delivered & Verified.**
 
 ---
 
@@ -13,6 +13,7 @@
 | **Release 2** | **VIGILIA INTELLIGENCE** | Phases 5–7 | Advanced/Temporal/OOD Detection, Temporal GNNs, TI & Investigation | **COMPLETE (Verified)** |
 | **Release 3** | **VIGILIA AUTONOMY** | Phases 8–10 | Predictive Forecasting, Cyber Digital Twin & Safe RL, Controlled Response | **COMPLETE (Verified)** |
 | **Release 4** | **VIGILIA ASCENDANT** | Phases 11–12 | Security Command Center, Multi-Agent Workflows, Validation & Release | **COMPLETE (Verified)** |
+| **Release 5** | **VIGILIA MATURATION** | Phases 13–20 | Audit Remediation: Provenance, CIs, UDA, Leakage-Proof TGN, Safe RL 2.0, Response 2.0, 3-Pipeline CI & v2.0.0 Freeze | **COMPLETE (Verified)** |
 
 ---
 
@@ -168,5 +169,52 @@
 - [x] End-to-end 8-agent ecosystem, WebSocket, ingestion throughput SLO (>= 1,000 EPS), and crash/fail-closed recovery tests
 - [x] Security & red-team test suite: RBAC negative controls, Policy Shield, indirect prompt-injection defense (`SOPHIA` + `INV-08`), adversarial evasion perturbation check, `MNEMOS` poisoning resistance, and SHA-256 audit tamper detection
 - [x] Reproducible benchmark artifacts (`research/reports/release1_2_benchmark.json`, `research/reports/phase9_rl_benchmark.json`) and [VIGILIA_RESEARCH_TECHNICAL_REPORT.md](../research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md)
-- [x] Restricted-Pod-Security Kubernetes manifests (`infrastructure/k8s/vigilia-api.yaml`), GitHub Actions CI (`.github/workflows/ci.yml`), [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md), and versioned v1.0.0 release
+- [x] Restricted-Pod-Security Kubernetes manifests (`infrastructure/k8s/vigilia-api.yaml`), GitHub Actions CI, [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md), and versioned v1.0.0 release
 - **Exit Condition:** All five evaluation axes (Detection, Graph, Investigation, Autonomous Defense, Engineering) pass documented targets with reproducible artifacts and transparent limitations.
+
+---
+
+## Release 5 — VIGILIA MATURATION (Phases 13–20 — Senior Engineering & Cybersecurity Audit Remediation)
+
+### Phase 13 — Scientific Integrity & Benchmark Remediation
+**Status:** `COMPLETE (Verified)`
+- [x] Honest row-based dataset scale tiers (`MEDIUM_SUBSET`, `SMALL_SUBSET`), upstream source fractions, landing URLs, licenses, and SHA-256 checksums in `research/datasets/real/real_datasets_manifest.json`
+- [x] Deduplication audit (`dedup_mode`: `exact_feature_dedup` vs `raw_preserve_repeats`, exact `dedup_key_columns`, `class_distribution_before` vs after, `label_shift_detected`) in `DatasetLoader` & `DataValidator`
+- [x] Shared statistical evaluation engine (`research/evaluation/`): stratified & grouped/block bootstrap 95% CIs, paired bootstrap comparisons, Holm-Bonferroni multiple-testing correction, validation-only frozen operating points, and diagnostic-only score-orientation audit (`ROC-AUC < 0.5`)
+- [x] Unified `DetectionModelContract` and separated `PredictionRecord` (`backend/detection/contract.py`)
+- [x] Mandatory `"is_synthetic": true` provenance headers added to all RL benchmark artifacts
+
+### Phase 14 — Cross-Network Generalization Research
+**Status:** `COMPLETE (Verified)`
+- [x] Canonical feature compatibility ontology (`DIRECTLY_COMPATIBLE`, `TRANSFORMABLE`, `DATASET_SPECIFIC`, `UNAVAILABLE`) in `backend/detection/domain_adaptation/ontology.py`
+- [x] Strict regime separation (`ZERO_SHOT_DOMAIN_GENERALIZATION` vs `UNSUPERVISED_DOMAIN_ADAPTATION` with zero target labels): `CORALAligner` and PyTorch `DANNDetector` (GRL)
+- [x] Reproducible 2,000-resample Phase 14 benchmark (`research/reports/phase14_cross_domain_benchmark.json`) preserving both statistically significant UDA gains and remaining operational FPR/calibration failures
+
+### Phase 15 — Temporal Graph Research Validation
+**Status:** `COMPLETE (Verified)`
+- [x] Formal versioned `GraphSnapshot` contract (`backend/graph_intelligence/temporal_graph/snapshot.py`) enforcing `event_time_cutoff` future-edge rejection, deterministic order-invariant replay, zero label-in-attribute checks, and entity-disjoint holdouts
+- [x] Experiments G1–G6 (`research/reports/phase15_graph_benchmark.json`): Tabular (`XGBoost`, `MLP`) vs `GraphSAGE` vs `GAT` vs `TGN`, timestamp & edge-type ablations, cross-network zero-shot graph transfer, paired Holm-Bonferroni significance (`+0.1404 PR-AUC`, `adj_p=0.008`), and attack reconstruction fidelity (`0%` unsupported-edge rate)
+
+### Phases 16–17 — Cyber Digital Twin 2.0 & Safe RL 2.0
+**Status:** `COMPLETE (Verified)`
+- [x] Level 2 Stochastic Enterprise Digital Twin (`backend/simulation/stochastic_twin/env_v2.py`): 4 diverse 12–16 asset topologies (2 seen, 2 unseen), 6 stochastic scenarios (including sensor outages & slow stealth), observation noise, delayed detection, and benign traffic bursts
+- [x] 4-component architecture (`EnvironmentStateEstimator -> DefensePolicy -> IndependentSafetyShield -> DeterministicExecutionController`) enforcing `0` hard-policy violations across 1,260 unseen episodes
+- [x] Multi-seed Safe RL 2.0 benchmark (`research/reports/phase17_safe_rl_v2_benchmark.json`, 3 train seeds × 5 eval seeds, 7 policies, CVaR-95, Pareto front, checkpoint SHA-256s, `"is_synthetic": true`) transparently reporting that `RuleBased` beats short-horizon RL under partial observability
+
+### Phase 18 — Autonomous Response 2.0 Hardening
+**Status:** `COMPLETE (Verified)`
+- [x] Immutable `PolicySnapshot` with `policy_version` drift rejection, dedicated manual & per-segment hourly quotas
+- [x] Cryptographic `plan_digest` binding, ticket expiry (`ApprovalStatus.EXPIRED`), and single-use replay rejection (`ApprovalStatus.CONSUMED`)
+- [x] Thread-safe atomic `ExecutionLeaseManager` (`backend/response/safety/leases.py`) + explicit `ExecutionMaturity.ISOLATED_LAB` receipt labeling
+- [x] `IndependentVerificationEvidence` enforcing `VerificationStatus.VERIFICATION_INCONCLUSIVE` whenever telemetry coverage `< 50%` and rollback on collateral service disruption
+
+### Phase 19 — Frontend Production Build & 3-Pipeline CI/CD
+**Status:** `COMPLETE (Verified)`
+- [x] Command Center v2.0 UI: unmistakable `DEMO MODE` vs `LIVE API` badge, epistemic uncertainty/limitations banner, `ISOLATED_LAB` maturity label, locked `frontend/package-lock.json`, verified `npm run typecheck` and `npm run build`
+- [x] Three-pipeline GitHub Actions release architecture: `ci-engineering.yml` (PR gate + `npm ci` + Next build + secret & dataset SHA checks), `ci-research-benchmarks.yml` (provenance & `is_synthetic` schema validation), `ci-release-validation.yml` (security/E2E suite, reproducibility manifest SHA-256 verification, SBOM upload)
+
+### Phase 20 — Independent Research Validation & Release v2.0.0
+**Status:** `COMPLETE (Verified)`
+- [x] Authored [MODEL_CARDS.md](MODEL_CARDS.md), [DATA_CARDS.md](DATA_CARDS.md), updated [RESEARCH_PROPOSAL.md](RESEARCH_PROPOSAL.md) (epistemic status matrix), and revised [VIGILIA_RESEARCH_TECHNICAL_REPORT.md](../research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md) with strict `[DEMONSTRATED]` / `[IMPLEMENTED]` / `[PROPOSED]` claim separation
+- [x] Generated `research/REPRODUCIBILITY_MANIFEST.json` with SHA-256 hashes of all datasets, benchmarks, and reports
+- [x] Full verification suite (`ruff`, `pytest`, Next.js production build, YAML schema checks) passed and tagged `v2.0.0`

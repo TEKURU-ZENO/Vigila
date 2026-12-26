@@ -84,9 +84,20 @@ export default function VigiliaCommandCenterPage() {
       <header className="border-b border-slate-800 bg-slatepanel/90 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-lg font-bold tracking-widest text-cybercyan">VIGILIA</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-lg font-bold tracking-widest text-cybercyan">VIGILIA</h1>
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                  liveConnected
+                    ? "border border-emerald-500/50 bg-emerald-950/60 text-emerald-300"
+                    : "border border-amber-500/50 bg-amber-950/60 text-amber-300"
+                }`}
+              >
+                {liveConnected ? "LIVE API" : "DEMO MODE (OFFLINE FIXTURES)"}
+              </span>
+            </div>
             <p className="text-xs text-slate-400">
-              Autonomous Cyber Defense Intelligence · Command Center v1.0
+              Autonomous Cyber Defense Intelligence · Command Center v2.0 · Execution Maturity: ISOLATED_LAB
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -132,6 +143,17 @@ export default function VigiliaCommandCenterPage() {
       </nav>
 
       <main className="mx-auto max-w-7xl px-6 py-6">
+        <div
+          role="status"
+          className="mb-5 rounded-lg border border-slate-700/80 bg-slatepanel/70 px-4 py-2.5 text-[11px] text-slate-300"
+        >
+          <span className="font-semibold text-amber-300">Epistemic &amp; Safety Notice:</span>{" "}
+          {liveConnected
+            ? "Connected to authenticated FastAPI backend. "
+            : "Displaying local DEMO fixtures — metrics do not reflect live network state. "}
+          AI detections and RL recommendations carry measured cross-domain uncertainty and require
+          independent telemetry verification before learning or Tier 0/1 containment.
+        </div>
         {activeTab === "overview" && <SecurityOverview overview={overview} />}
         {activeTab === "graph" && <ThreatGraphExplorer />}
         {activeTab === "investigations" && <InvestigationCenter overview={overview} />}

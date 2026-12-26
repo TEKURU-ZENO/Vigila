@@ -55,14 +55,27 @@ class CustomPolicyRule:
 
 
 @dataclass(frozen=True, slots=True)
+class PolicySnapshot:
+    """Immutable policy configuration snapshot bound to evaluations and approvals (Audit Section 6.1)."""
+
+    policy_version: str
+    autonomy_mode: AutonomyMode
+    max_auto_actions_per_hour: int
+    max_manual_actions_per_hour: int
+    max_segment_actions_per_hour: int
+    confidence_floor: float
+
+
+@dataclass(frozen=True, slots=True)
 class PolicyEvaluationResult:
-    """Deterministic policy verdict with auditable rule provenance."""
+    """Deterministic policy verdict with auditable rule & policy-version provenance."""
 
     decision: PolicyDecision
     rule_id: str
     reason: str
     autonomy_mode: AutonomyMode
     requires_high_tier_approver: bool = False
+    policy_version: str = "2.0.0"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -71,6 +84,7 @@ class PolicyEvaluationResult:
             "reason": self.reason,
             "autonomy_mode": self.autonomy_mode.value,
             "requires_high_tier_approver": self.requires_high_tier_approver,
+            "policy_version": self.policy_version,
         }
 
 
@@ -80,20 +94,48 @@ class PolicyEngine:
 
     safety_guard: SafetyGuard
     autonomy_mode: AutonomyMode = AutonomyMode.MINIMUM
+    policy_version: str = "2.0.0"
     max_auto_actions_per_hour: int = 10
+    max_manual_actions_per_hour: int = 30
+    max_segment_actions_per_hour: int = 8
     confidence_floor: float = 0.78
     custom_rules: list[CustomPolicyRule] = field(default_factory=list)
     _action_timestamps: deque[datetime] = field(default_factory=deque)
+    _manual_action_timestamps: deque[datetime] = field(default_factory=deque)
+    _segment_timestamps: dict[str, deque[datetime]] = field(default_factory=dict)
+
+    def snapshot(self) -> PolicySnapshot:
+        """Return an immutable snapshot of the active policy configuration."""
+        return PolicySnapshot(
+            policy_version=self.policy_version,
+            autonomy_mode=self.autonomy_mode,
+            max_auto_actions_per_hour=self.max_auto_actions_per_hour,
+            max_manual_actions_per_hour=self.max_manual_actions_per_hour,
+            max_segment_actions_per_hour=self.max_segment_actions_per_hour,
+            confidence_floor=self.confidence_floor,
+        )
 
     def _prune_rate_window(self, now: datetime) -> None:
         cutoff = now - timedelta(hours=1)
         while self._action_timestamps and self._action_timestamps[0] < cutoff:
             self._action_timestamps.popleft()
+        while self._manual_action_timestamps and self._manual_action_timestamps[0] < cutoff:
+            self._manual_action_timestamps.popleft()
+        for q in self._segment_timestamps.values():
+            while q and q[0] < cutoff:
+                q.popleft()
 
-    def record_automated_execution(self, now: datetime | None = None) -> None:
+    def record_automated_execution(self, now: datetime | None = None, *, segment: str = "default") -> None:
         ts = now or datetime.now(UTC)
         self._prune_rate_window(ts)
         self._action_timestamps.append(ts)
+        self._segment_timestamps.setdefault(segment, deque()).append(ts)
+
+    def record_manual_execution(self, now: datetime | None = None, *, segment: str = "default") -> None:
+        ts = now or datetime.now(UTC)
+        self._prune_rate_window(ts)
+        self._manual_action_timestamps.append(ts)
+        self._segment_timestamps.setdefault(segment, deque()).append(ts)
 
     def evaluate(
         self,
@@ -104,10 +146,25 @@ class PolicyEngine:
         corroborating_signals: int,
         ttl_seconds: int,
         human_approved: bool = False,
+        target_segment: str = "default",
+        expected_policy_version: str | None = None,
     ) -> PolicyEvaluationResult:
-        """Deterministically decide ALLOW, REQUIRE_APPROVAL, or DENY for a proposed response action."""
+        """Deterministically decide ALLOW, REQUIRE_APPROVAL, or DENY over an immutable PolicySnapshot."""
+        snap = self.snapshot()
         now = datetime.now(UTC)
         self._prune_rate_window(now)
+
+        if expected_policy_version is not None and expected_policy_version != snap.policy_version:
+            return PolicyEvaluationResult(
+                decision=PolicyDecision.DENY,
+                rule_id="POLICY-VERSION-MISMATCH",
+                reason=(
+                    f"Approval bound to policy_version '{expected_policy_version}', "
+                    f"but active policy_version is '{snap.policy_version}'; re-approval required."
+                ),
+                autonomy_mode=snap.autonomy_mode,
+                policy_version=snap.policy_version,
+            )
 
         # INV-04: Global Emergency Stop (fail-closed)
         if self.safety_guard.is_emergency_stop_active():
@@ -115,7 +172,8 @@ class PolicyEngine:
                 decision=PolicyDecision.DENY,
                 rule_id="INV-04-EMERGENCY-STOP",
                 reason="Global Emergency Stop is active (or safety state unreachable).",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
+                policy_version=snap.policy_version,
             )
 
         # INV-05: Containment actions MUST have a finite bounded TTL
@@ -124,10 +182,25 @@ class PolicyEngine:
                 decision=PolicyDecision.DENY,
                 rule_id="INV-05-FINITE-TTL",
                 reason="Containment actions require a finite TTL between 1s and 86400s.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
+                policy_version=snap.policy_version,
             )
 
         is_high_tier = target_tier in {AssetTier.TIER_0, AssetTier.TIER_1}
+
+        # Per-segment blast-radius cap applies to containment actions
+        seg_count = len(self._segment_timestamps.get(target_segment, ()))
+        if action_type in CONTAINMENT_ACTIONS and seg_count >= snap.max_segment_actions_per_hour:
+            return PolicyEvaluationResult(
+                decision=PolicyDecision.DENY if human_approved else PolicyDecision.REQUIRE_APPROVAL,
+                rule_id="SEGMENT-RATE-LIMIT-EXCEEDED",
+                reason=(
+                    f"Segment '{target_segment}' hourly containment cap ({snap.max_segment_actions_per_hour}/hr) reached."
+                ),
+                autonomy_mode=snap.autonomy_mode,
+                requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
+            )
 
         # INV-02: Tier 0 and Tier 1 NEVER auto-contained without explicit human approval
         if action_type in CONTAINMENT_ACTIONS and is_high_tier and not human_approved:
@@ -135,60 +208,75 @@ class PolicyEngine:
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="INV-02-TIER01-GATE",
                 reason=f"Containment on {target_tier.value} assets mandates explicit human approval.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=True,
+                policy_version=snap.policy_version,
             )
 
-        # If already explicitly human-approved, permit execution (still audited & TTL-bounded)
+        # Explicitly human-approved branch still enforces dedicated manual quota (Audit Section 6.1)
         if human_approved:
+            if len(self._manual_action_timestamps) >= snap.max_manual_actions_per_hour:
+                return PolicyEvaluationResult(
+                    decision=PolicyDecision.DENY,
+                    rule_id="MANUAL-RATE-LIMIT-EXCEEDED",
+                    reason=(f"Hourly manually-approved action quota ({snap.max_manual_actions_per_hour}/hr) reached."),
+                    autonomy_mode=snap.autonomy_mode,
+                    requires_high_tier_approver=is_high_tier,
+                    policy_version=snap.policy_version,
+                )
             return PolicyEvaluationResult(
                 decision=PolicyDecision.ALLOW,
                 rule_id="HUMAN-APPROVED",
                 reason="Explicitly authorized by RBAC-verified human approver.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # Rate-limit check for automated actions
-        if len(self._action_timestamps) >= self.max_auto_actions_per_hour:
+        if len(self._action_timestamps) >= snap.max_auto_actions_per_hour:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="RATE-LIMIT-EXCEEDED",
-                reason=f"Hourly automated action limit ({self.max_auto_actions_per_hour}/hr) reached; escalating.",
-                autonomy_mode=self.autonomy_mode,
+                reason=f"Hourly automated action limit ({snap.max_auto_actions_per_hour}/hr) reached; escalating.",
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # Mode 1: MINIMUM (Advisory) — human executes/approves everything
-        if self.autonomy_mode == AutonomyMode.MINIMUM:
+        if snap.autonomy_mode == AutonomyMode.MINIMUM:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="MODE-MINIMUM-ADVISORY",
                 reason="MINIMUM (Advisory) mode requires human approval for all response actions.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # Low-risk actions auto-allowed under BALANCED / HIGH
-        if action_type in LOW_RISK_ACTIONS and self.autonomy_mode in {
+        if action_type in LOW_RISK_ACTIONS and snap.autonomy_mode in {
             AutonomyMode.BALANCED,
             AutonomyMode.HIGH,
         }:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.ALLOW,
-                rule_id=f"MODE-{self.autonomy_mode.value}-LOW-RISK",
+                rule_id=f"MODE-{snap.autonomy_mode.value}-LOW-RISK",
                 reason="Low-risk telemetry/escalation action authorized automatically.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
+                policy_version=snap.policy_version,
             )
 
         # Mode 2: BALANCED — containment always requires human approval
-        if self.autonomy_mode == AutonomyMode.BALANCED:
+        if snap.autonomy_mode == AutonomyMode.BALANCED:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="MODE-BALANCED-CONTAINMENT-GATE",
                 reason="BALANCED mode requires human approval before containment.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # INV-03: No single-signal automated containment
@@ -197,13 +285,14 @@ class PolicyEngine:
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="INV-03-MULTI-SIGNAL",
                 reason="Automated containment requires >= 2 corroborating signals; escalating.",
-                autonomy_mode=self.autonomy_mode,
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # Mode 3: HIGH — policy-bounded Tier 2/3 containment above confidence floor
-        if self.autonomy_mode == AutonomyMode.HIGH:
-            if confidence >= self.confidence_floor and target_tier in {AssetTier.TIER_2, AssetTier.TIER_3}:
+        if snap.autonomy_mode == AutonomyMode.HIGH:
+            if confidence >= snap.confidence_floor and target_tier in {AssetTier.TIER_2, AssetTier.TIER_3}:
                 return PolicyEvaluationResult(
                     decision=PolicyDecision.ALLOW,
                     rule_id="MODE-HIGH-BOUNDED-CONTAINMENT",
@@ -211,14 +300,16 @@ class PolicyEngine:
                         f"Authorized bounded containment on {target_tier.value} "
                         f"(conf={confidence:.2f}, signals={corroborating_signals})."
                     ),
-                    autonomy_mode=self.autonomy_mode,
+                    autonomy_mode=snap.autonomy_mode,
+                    policy_version=snap.policy_version,
                 )
             return PolicyEvaluationResult(
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="MODE-HIGH-CONFIDENCE-ESCALATION",
-                reason=f"Confidence ({confidence:.2f}) below floor ({self.confidence_floor:.2f}); escalating.",
-                autonomy_mode=self.autonomy_mode,
+                reason=f"Confidence ({confidence:.2f}) below floor ({snap.confidence_floor:.2f}); escalating.",
+                autonomy_mode=snap.autonomy_mode,
                 requires_high_tier_approver=is_high_tier,
+                policy_version=snap.policy_version,
             )
 
         # Mode 4: CUSTOM — match explicit user-defined policy rules
@@ -234,20 +325,23 @@ class PolicyEngine:
                         decision=PolicyDecision.ALLOW,
                         rule_id=rule.rule_id,
                         reason=f"Matched custom policy rule '{rule.rule_id}'.",
-                        autonomy_mode=self.autonomy_mode,
+                        autonomy_mode=snap.autonomy_mode,
+                        policy_version=snap.policy_version,
                     )
                 return PolicyEvaluationResult(
                     decision=PolicyDecision.REQUIRE_APPROVAL,
                     rule_id=rule.rule_id,
                     reason=f"Custom rule '{rule.rule_id}' requires approval or threshold not met.",
-                    autonomy_mode=self.autonomy_mode,
+                    autonomy_mode=snap.autonomy_mode,
                     requires_high_tier_approver=is_high_tier,
+                    policy_version=snap.policy_version,
                 )
 
         return PolicyEvaluationResult(
             decision=PolicyDecision.REQUIRE_APPROVAL,
             rule_id="MODE-CUSTOM-DEFAULT-ESCALATE",
             reason="No matching auto-allow custom rule; defaulting safely to human approval.",
-            autonomy_mode=self.autonomy_mode,
+            autonomy_mode=snap.autonomy_mode,
             requires_high_tier_approver=is_high_tier,
+            policy_version=snap.policy_version,
         )
