@@ -9,7 +9,7 @@ from backend.reinforcement_learning.training.evaluator import run_rl_comparison_
 
 
 def main() -> None:
-    report = run_rl_comparison_benchmark(train_episodes=50, eval_seeds=[42, 137, 256])
+    report = run_rl_comparison_benchmark(train_episodes=160, eval_seeds=[42, 137, 256, 512, 1024])
     out = Path("research/reports/phase9_rl_benchmark.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")

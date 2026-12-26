@@ -1,0 +1,127 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vigilia
+  labels:
+    app.kubernetes.io/part-of: vigilia
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vigilia-api
+  namespace: vigilia
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vigilia-api
+  template:
+    metadata:
+      labels:
+        app: vigilia-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: ghcr.io/tekuru-zeno/vigilia-api:1.0.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: VIGILIA_ENV
+              value: "production"
+            - name: VIGILIA_AUTONOMY_MODE
+              value: "MINIMUM"
+            - name: POSTGRES_HOST
+              value: "vigilia-postgres"
+            - name: REDIS_HOST
+              value: "vigilia-redis"
+            - name: ELASTICSEARCH_URL
+              value: "http://vigilia-elasticsearch:9200"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "vigilia-kafka:9092"
+          envFrom:
+            - secretRef:
+                name: vigilia-secrets
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vigilia-api
+  namespace: vigilia
+spec:
+  selector:
+    app: vigilia-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vigilia-api-least-privilege
+  namespace: vigilia
+spec:
+  podSelector:
+    matchLabels:
+      app: vigilia-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: vigilia-frontend
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vigilia
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 6379
+        - protocol: TCP
+          port: 9092
+        - protocol: TCP
+          port: 9200
+        - protocol: TCP
+          port: 7687

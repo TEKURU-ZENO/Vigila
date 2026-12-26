@@ -168,17 +168,32 @@ class PPODefenseAgent:
             nn.utils.clip_grad_norm_(self.ac.parameters(), max_norm=0.5)
             self.opt.step()
 
-    def train(self, env: CyberDefenseEnv, *, episodes: int = 50, seed: int = 42) -> PPODefenseAgent:
+    def train(
+        self,
+        env: CyberDefenseEnv,
+        *,
+        episodes: int = 80,
+        batch_episodes: int = 8,
+        seed: int = 42,
+    ) -> PPODefenseAgent:
+        """Train PPO using multi-episode balanced rollouts spanning all scenarios per update."""
         scenarios = list(AttackScenario)
         gamma = 0.95
+        batch_states: list[np.ndarray] = []
+        batch_masks: list[np.ndarray] = []
+        batch_actions: list[int] = []
+        batch_logprobs: list[float] = []
+        batch_returns: list[float] = []
+        batch_advantages: list[float] = []
+
         for ep in range(episodes):
             obs, _ = env.reset(seed=seed + ep, scenario=scenarios[ep % len(scenarios)])
-            states: list[np.ndarray] = []
-            masks: list[np.ndarray] = []
-            actions: list[int] = []
-            logprobs: list[float] = []
-            rewards: list[float] = []
-            values: list[float] = []
+            ep_states: list[np.ndarray] = []
+            ep_masks: list[np.ndarray] = []
+            ep_actions: list[int] = []
+            ep_logprobs: list[float] = []
+            ep_rewards: list[float] = []
+            ep_values: list[float] = []
             done = False
             while not done:
                 mask = env.action_mask()
@@ -191,23 +206,44 @@ class PPODefenseAgent:
                     lp = float(dist.log_prob(act_t).item())
                 act = int(act_t.item())
                 next_obs, rew, term, trunc, _ = env.step(act)
-                states.append(obs)
-                masks.append(mask)
-                actions.append(act)
-                logprobs.append(lp)
-                rewards.append(rew)
-                values.append(float(val.item()))
+                ep_states.append(obs)
+                ep_masks.append(mask)
+                ep_actions.append(act)
+                ep_logprobs.append(lp)
+                ep_rewards.append(rew)
+                ep_values.append(float(val.item()))
                 obs = next_obs
                 done = term or trunc
 
-            # Compute discounted returns & advantages
-            returns_arr = np.zeros(len(rewards), dtype=np.float32)
+            returns_arr = np.zeros(len(ep_rewards), dtype=np.float32)
             running = 0.0
-            for i in reversed(range(len(rewards))):
-                running = rewards[i] + gamma * running
+            for i in reversed(range(len(ep_rewards))):
+                running = ep_rewards[i] + gamma * running
                 returns_arr[i] = running
-            adv_arr = returns_arr - np.array(values, dtype=np.float32)
-            self._update_ppo(states, masks, actions, logprobs, returns_arr, adv_arr)
+            adv_arr = returns_arr - np.array(ep_values, dtype=np.float32)
+
+            batch_states.extend(ep_states)
+            batch_masks.extend(ep_masks)
+            batch_actions.extend(ep_actions)
+            batch_logprobs.extend(ep_logprobs)
+            batch_returns.extend(returns_arr.tolist())
+            batch_advantages.extend(adv_arr.tolist())
+
+            if (ep + 1) % batch_episodes == 0 or ep == episodes - 1:
+                self._update_ppo(
+                    batch_states,
+                    batch_masks,
+                    batch_actions,
+                    batch_logprobs,
+                    np.asarray(batch_returns, dtype=np.float32),
+                    np.asarray(batch_advantages, dtype=np.float32),
+                )
+                batch_states.clear()
+                batch_masks.clear()
+                batch_actions.clear()
+                batch_logprobs.clear()
+                batch_returns.clear()
+                batch_advantages.clear()
         return self
 
 
@@ -220,29 +256,46 @@ class ConstrainedSafePPOAgent(PPODefenseAgent):
         self,
         *,
         obs_dim: int = CyberDefenseEnv.OBSERVATION_DIM,
-        disruption_budget: float = 2.0,
-        fp_budget: float = 0.25,
-        dual_lr: float = 0.15,
+        disruption_budget: float = 1.5,
+        fp_budget: float = 0.15,
+        dual_lr: float = 0.10,
         seed: int = 42,
     ) -> None:
         super().__init__(obs_dim=obs_dim, seed=seed)
         self.disruption_budget = disruption_budget
         self.fp_budget = fp_budget
         self.dual_lr = dual_lr
-        self.lambda_disrupt = 0.5
-        self.lambda_fp = 1.0
+        self.lambda_disrupt = 0.35
+        self.lambda_fp = 1.2
 
-    def train(self, env: CyberDefenseEnv, *, episodes: int = 60, seed: int = 42) -> ConstrainedSafePPOAgent:
+    def train(
+        self,
+        env: CyberDefenseEnv,
+        *,
+        episodes: int = 80,
+        batch_episodes: int = 8,
+        seed: int = 42,
+    ) -> ConstrainedSafePPOAgent:
+        """Train Constrained Safe PPO using multi-episode balanced rollouts and dual ascent."""
         scenarios = list(AttackScenario)
         gamma = 0.95
+        batch_states: list[np.ndarray] = []
+        batch_masks: list[np.ndarray] = []
+        batch_actions: list[int] = []
+        batch_logprobs: list[float] = []
+        batch_returns: list[float] = []
+        batch_advantages: list[float] = []
+        batch_disrupt_costs: list[float] = []
+        batch_fp_costs: list[float] = []
+
         for ep in range(episodes):
             obs, _ = env.reset(seed=seed + ep, scenario=scenarios[ep % len(scenarios)])
-            states: list[np.ndarray] = []
-            masks: list[np.ndarray] = []
-            actions: list[int] = []
-            logprobs: list[float] = []
-            penalized_rewards: list[float] = []
-            values: list[float] = []
+            ep_states: list[np.ndarray] = []
+            ep_masks: list[np.ndarray] = []
+            ep_actions: list[int] = []
+            ep_logprobs: list[float] = []
+            ep_penalized_rewards: list[float] = []
+            ep_values: list[float] = []
             ep_disrupt = 0.0
             ep_fp = 0.0
             done = False
@@ -263,28 +316,53 @@ class ConstrainedSafePPOAgent(PPODefenseAgent):
                 ep_disrupt += c_dis
                 ep_fp += c_fp
 
-                # Lagrangian safety-penalized reward
                 safe_rew = rew - self.lambda_disrupt * c_dis - self.lambda_fp * c_fp
-                states.append(obs)
-                masks.append(mask)
-                actions.append(act)
-                logprobs.append(lp)
-                penalized_rewards.append(safe_rew)
-                values.append(float(val.item()))
+                ep_states.append(obs)
+                ep_masks.append(mask)
+                ep_actions.append(act)
+                ep_logprobs.append(lp)
+                ep_penalized_rewards.append(safe_rew)
+                ep_values.append(float(val.item()))
                 obs = next_obs
                 done = term or trunc
 
-            returns_arr = np.zeros(len(penalized_rewards), dtype=np.float32)
+            returns_arr = np.zeros(len(ep_penalized_rewards), dtype=np.float32)
             running = 0.0
-            for i in reversed(range(len(penalized_rewards))):
-                running = penalized_rewards[i] + gamma * running
+            for i in reversed(range(len(ep_penalized_rewards))):
+                running = ep_penalized_rewards[i] + gamma * running
                 returns_arr[i] = running
-            adv_arr = returns_arr - np.array(values, dtype=np.float32)
-            self._update_ppo(states, masks, actions, logprobs, returns_arr, adv_arr)
+            adv_arr = returns_arr - np.array(ep_values, dtype=np.float32)
 
-            # Projected dual ascent on Lagrange multipliers
-            self.lambda_disrupt = max(
-                0.0, min(10.0, self.lambda_disrupt + self.dual_lr * (ep_disrupt - self.disruption_budget))
-            )
-            self.lambda_fp = max(0.0, min(10.0, self.lambda_fp + self.dual_lr * (ep_fp - self.fp_budget)))
+            batch_states.extend(ep_states)
+            batch_masks.extend(ep_masks)
+            batch_actions.extend(ep_actions)
+            batch_logprobs.extend(ep_logprobs)
+            batch_returns.extend(returns_arr.tolist())
+            batch_advantages.extend(adv_arr.tolist())
+            batch_disrupt_costs.append(ep_disrupt)
+            batch_fp_costs.append(ep_fp)
+
+            if (ep + 1) % batch_episodes == 0 or ep == episodes - 1:
+                self._update_ppo(
+                    batch_states,
+                    batch_masks,
+                    batch_actions,
+                    batch_logprobs,
+                    np.asarray(batch_returns, dtype=np.float32),
+                    np.asarray(batch_advantages, dtype=np.float32),
+                )
+                mean_dis = float(np.mean(batch_disrupt_costs))
+                mean_fp = float(np.mean(batch_fp_costs))
+                self.lambda_disrupt = max(
+                    0.0, min(6.0, self.lambda_disrupt + self.dual_lr * (mean_dis - self.disruption_budget))
+                )
+                self.lambda_fp = max(0.0, min(6.0, self.lambda_fp + self.dual_lr * (mean_fp - self.fp_budget)))
+                batch_states.clear()
+                batch_masks.clear()
+                batch_actions.clear()
+                batch_logprobs.clear()
+                batch_returns.clear()
+                batch_advantages.clear()
+                batch_disrupt_costs.clear()
+                batch_fp_costs.clear()
         return self

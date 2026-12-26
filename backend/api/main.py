@@ -6,14 +6,18 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
+from backend.agents.orchestrator.workflow import VigiliaAgentOrchestrator
+from backend.agents.workers import MultiAgentWorkers
 from backend.api.middleware.request_context import RequestContextMiddleware
 from backend.api.routes import (
     assets,
     audit,
     auth,
     autonomy,
+    command_center,
     config,
     events,
     health,
@@ -31,6 +35,7 @@ from backend.ingestion.kafka.deduplicator import EventDeduplicator
 from backend.ingestion.kafka.pipeline import InMemoryKafkaBroker, StreamingIngestionEngine
 from backend.ingestion.normalizer.normalizer import EventNormalizer
 from backend.investigation.incidents.manager import IncidentManager
+from backend.memory.store import SecurityMemoryStore
 from backend.prediction.risk.prioritizer import PredictiveRiskEngine
 from backend.response.orchestrator import AutonomousResponseEngine
 from backend.response.policy_engine.engine import PolicyEngine
@@ -114,6 +119,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         policy_engine=policy_engine,
         kafka_broker=kafka_broker,
     )
+    memory_store = SecurityMemoryStore()
+    agent_workers = MultiAgentWorkers(
+        detection_orchestrator=detection_orchestrator,
+        cyber_graph=cyber_graph,
+        threat_intel=threat_intel,
+        incident_manager=incident_manager,
+        predictive_engine=predictive_engine,
+        response_engine=response_engine,
+        memory_store=memory_store,
+    )
+    agent_orchestrator = VigiliaAgentOrchestrator(agent_workers)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -130,10 +146,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="VIGILIA — Autonomous Cyber Defense Intelligence API",
-        version="0.3.0",
+        version="1.0.0",
         description=(
             "Core Platform, Ingestion, Detection, Temporal Graph, Investigation, "
-            "Prediction & Autonomous Response API"
+            "Prediction, Autonomous Response & Multi-Agent Command API"
         ),
         lifespan=lifespan,
     )
@@ -153,7 +169,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.predictive_engine = predictive_engine
     app.state.policy_engine = policy_engine
     app.state.response_engine = response_engine
+    app.state.memory_store = memory_store
+    app.state.agent_orchestrator = agent_orchestrator
 
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
 
@@ -171,6 +196,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(notifications.router, prefix=prefix)
     app.include_router(intelligence.router, prefix=prefix)
     app.include_router(autonomy.router, prefix=prefix)
+    app.include_router(command_center.router, prefix=prefix)
 
     return app
 
