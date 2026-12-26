@@ -44,6 +44,7 @@ research/datasets/processed/
 *.onnx
 *.pkl
 *.joblib
+*.npz
 mlruns/
 mlartifacts/
 .dvc/tmp/

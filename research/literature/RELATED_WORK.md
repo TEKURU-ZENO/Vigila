@@ -1,25 +1,21 @@
-# VIGILIA Related Work & Cross-Dataset IDS Generalization Positioning
+# VIGILIA Related Work & Cross-Dataset IDS Generalization Positioning (Phase 31 Revalidated)
 
-> **Epistemic Tagging Discipline (Audit Phase 28):** Every detail in [ids_generalization_matrix.csv](ids_generalization_matrix.csv) is tagged `VERIFIED_FROM_PAPER`, `REPORTED_BY_AUTHORS`, or `NOT_REPORTED`. Unreported protocol fields are never filled by inference.
-
----
-
-## 1. Position Within Existing Literature
-
-Cross-dataset performance collapse in Network Intrusion Detection Systems (NIDS) is **not** a new phenomenon claimed solely by VIGILIA:
-
-1. **Zero-Shot Transfer Collapse:** Cantone, Marrocco & Bria (2024) demonstrated across four classifiers and four IDS datasets that cross-dataset transfer frequently degrades toward chance despite near-perfect in-domain performance. Subsequent 2026 studies further confirmed severe directional asymmetry—such as near-zero `CICIDS2017 -> target` transfer under regularized learners (MDPI Mathematics, 2026) and divergent behavior between tree ensembles (`RF`/`DT`) and margin-based `SVM` classifiers across `CICIDS2017 <-> UNSW-NB15` (ScienceDirect, 2026).
-2. **Domain Adaptation & Transformer Comparators:** Karanjekar & Pingley (2024) explored harmonized feature spaces with DNNs, Maximum Mean Discrepancy (MMD) alignment, and SHAP across `NSL-KDD`, `UNSW-NB15`, and `CICIDS2017`; Xin & Xu (2025) introduced calibrated, AUC-optimized `Transformer-IDS` architectures for cross-dataset generalization.
-3. **Evaluation Protocol Inflation:** Recent meta-methodology work (*Computers & Security*, 2026) demonstrated that random flow splits, cross-split duplicates, full-dataset preprocessing, and test-tuned thresholds routinely inflate reported NIDS accuracy.
+> **Epistemic Tagging Discipline (Phase 31):** Every entry in [ids_generalization_matrix.csv](ids_generalization_matrix.csv) and [research/phase31/literature_registry/references.json](../phase31/literature_registry/references.json) is tagged `VERIFIED_FROM_PAPER`, `REPORTED_BY_AUTHORS`, `NOT_REPORTED`, or `EXCLUDED_UNVERIFIED_DOI`. Unresolved Crossref DOIs are explicitly excluded from computational method attribution.
 
 ---
 
-## 2. VIGILIA's Scoped Research Contribution
+## 1. Verified Prior-Work Baseline & Phase 31 Metadata Corrections
 
-Rather than claiming to have "discovered" cross-dataset collapse or "solved" cross-network IDS, VIGILIA contributes a **reproducible, operationally grounded, direction-sensitive empirical study and governed defense architecture** distinguished by five concrete controls:
+1. **P01 Correction — Cantone, Marrocco & Bria (2024):** Initially released as `arXiv:2402.10974` and published in *IEEE Access*, P01 evaluates cross-dataset zero-shot generalization across **four CIC/LycoS captures** (`CIC-IDS-2017`, `CSE-CIC-IDS2018`, `LycoS-IDS2017`, `LycoS-Unicas-IDS2018`) — **not** `UNSW-NB15` as v3.0.0 erroneously noted. Phase 31 corrects P01's dataset associations without automatically importing its three additional captures.
+2. **P02 Exclusion (`10.52710/anuval.2952`):** Independent verification confirms `10.52710/anuval.2952` does **not** resolve in Crossref or indexed scholarly DOI registries. Per Phase 31 scientific discipline, P02 is marked `EXCLUDED_UNVERIFIED_DOI` and **no method in Phase 31 is attributed to P02**.
+3. **XeNIDS — Apruzzese, Pajola & Conti (2022, IEEE TNSM, DOI `10.1109/TNSM.2022.3157344`):** Established the canonical 4-stage cross-evaluation protocol (**Standardize → Isolate → Contextualize → Cross-Evaluate**) across 6 public NetFlow/IP flow datasets. Phase 31 implements a **`SCHEMA_ADAPTED_REPLICATION`** of this 4-stage protocol across all `1,124,023` flows in VIGILIA's 4 datasets.
+4. **DI-NIDS — Layeghy, Baktashmotlagh & Portmann (2023, *Knowledge-Based Systems* / `arXiv:2210.08252`):** Proposed a 2-stage unsupervised domain-invariant framework combining a **DANN (GRL) feature extractor** with a **benign-only One-Class SVM (OSVM)** evaluated on `NFv2-CIC-2018` and `NFv2-UNSW-NB15`. Phase 31 implements a **`SCHEMA_ADAPTED_REPLICATION`** of this 2-stage `DANN -> Benign-Only RBF OSVM` method over all `1,124,023` flows with zero target labels.
+5. **Five Canonical UDA Baselines (`CORAL`, `SA`, `TCA`, `JDA`, `DANN`):** Evaluated in Phase 31 in two explicitly separated experiments: (a) a canonical standardized-space 5-UDA protocol (`outputs/replication/`) and (b) a controlled comparison inside VIGILIA's unified 18-comparator full-row protocol (`outputs/extension/`).
 
-1. **Strict Non-Transductive Disjoint Partitions:** Target adaptation features are strictly disjoint from target test blocks (`adapt_test_overlap_rows = 0`), with full 64-character SHA-256 hashes of every capture file and split index.
-2. **Full-Capture vs Subset Comparison:** Evaluates all `1,124,023` raw flows across cached upstream captures (`703,245` CICIDS2017 Friday + `175,341` UNSW-NB15 + `211,043` TON_IoT + `34,394` NSL-KDD) under explicitly declared `raw_preserve_repeats` vs `exact_duplicate_removed` policies.
-3. **Comprehensive Literature-Aligned Comparator Matrix (Phase 28):** Compares `LogisticRegression`, `DecisionTree`, `RandomForest`, `LinearSVM`, `HistGradientBoosting`, `XGBoost`, `MLP`, `TabularTransformerIDS`, `IsolationForest`, `CORAL`, `SubspaceAlignment`, `MMD`, `DANN`, `Domain-Jitter DG`, `Multi-Source LODO`, and a clearly marked `TARGET_SUPERVISED_UPPER_BOUND` oracle under identical splits.
-4. **Operational & Statistical Discipline:** Reports paired 1,000-resample stratified & block-bootstrap 95% CIs, finite-sample Phipson-Smyth p-values (`p > 0`), Holm-Bonferroni correction, `Balanced Accuracy`, `MCC`, `ECE`, `Brier`, **zero-positive-prediction flags**, **score-orientation diagnostics**, and **operational alerts per million flows**.
-5. **Architectural Consequence:** Connects empirical cross-domain fragility directly to VIGILIA's **Unified Governed Response Control Plane (Phase 27)**—proving why single-model IDS scores must never bypass multi-signal corroboration, human approval, distributed fencing leases, and independent post-action telemetry verification.
+---
+
+## 2. Scope Boundary (Phase 31 Discipline)
+
+Phase 31 improves the underlying computational evidence rather than claiming paper-level novelty or publication readiness:
+- **Zero row sampling (`1,124,023` / `1,124,023` flows used):** Every raw flow in all 6 cached files is accounted for from raw parse through feature alignment, deduplication audit, training/validation/adaptation, and full disjoint target testing (`562,013` held-out target test predictions per comparator).
+- **Prediction-level statistical & operational recomputation:** Every bootstrap CI (both row-stratified and session-block for resampling sensitivity), paired Holm-Bonferroni test, standardized effect size, calibration score (`ECE`, `Brier`), `Recall@fixed-FPR`, and `Alerts / False Alerts per 1M flows` is recomputed strictly from saved `.npz` prediction artifacts.

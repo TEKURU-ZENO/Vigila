@@ -1,0 +1,55 @@
+{
+  "schema": "vigilia.phase31.sha256_manifest.v1",
+  "generated_at_utc": "2026-12-26T08:29:51.792449+00:00",
+  "total_artifacts": 12,
+  "artifacts": {
+    "research/phase31/literature_registry/references.json": {
+      "sha256_full_64": "0dbd351687fbb161db6f85ac8a42b792ea4f0a09b50ae0f24a3af787b0600677",
+      "size_bytes": 10354
+    },
+    "research/phase31/literature_registry/dataset_registry.json": {
+      "sha256_full_64": "bc644be1b8c9eeb23ecebc7ef32e446ea603fc38d0a67eba1320b8d81cea6218",
+      "size_bytes": 2049
+    },
+    "research/literature/ids_generalization_matrix.csv": {
+      "sha256_full_64": "843f6122efad1cc137ebd30b7a4d7d3df8118c3d578072a6b1c18956b99983db",
+      "size_bytes": 6116
+    },
+    "research/literature/RELATED_WORK.md": {
+      "sha256_full_64": "3eff1f53ba495aa00f2bfa1cbc3414b42a7c0303b74e34b86b5bcdc0d6646725",
+      "size_bytes": 3391
+    },
+    "research/phase31/outputs/manifests/v3_0_0_baseline_freeze.json": {
+      "sha256_full_64": "31cb9790055a1c33a7e6e03fbc7602bd27e84878b03345076a6e33f3efe490fd",
+      "size_bytes": 17927
+    },
+    "research/phase31/outputs/data_accounting/canonical_data_inventory.json": {
+      "sha256_full_64": "988a1245f2d4dd63c93bcf13e5a5795d5e78b3435d130c70c896776e180e77a6",
+      "size_bytes": 17987
+    },
+    "research/phase31/outputs/data_accounting/dataset_provenance_manifest.json": {
+      "sha256_full_64": "bfb9048c925c82075097ba4aa9dc207b8f8af97cbe8d7be188be08a6f8db3a8a",
+      "size_bytes": 4442
+    },
+    "research/phase31/outputs/replication/xenids_replication_manifest.json": {
+      "sha256_full_64": "d422794bbf9265081e8d7ce4ab69ff4a73bda35533fd153df10288605e20b719",
+      "size_bytes": 18296
+    },
+    "research/phase31/outputs/replication/five_uda_canonical_manifest.json": {
+      "sha256_full_64": "e73ad7f3f6ae4ae24e0ea37ff152a793aadfe8148d912be043d11802163b015a",
+      "size_bytes": 52937
+    },
+    "research/phase31/outputs/extension/unified_experiments_index.json": {
+      "sha256_full_64": "7d72525591b2353c2d19476af33bdaa87c073bb8904ad328c4917ec8d41d9b09",
+      "size_bytes": 256889
+    },
+    "research/phase31/outputs/statistics/phase31_validated_statistics.json": {
+      "sha256_full_64": "fe9f5589a69b893822317561dfeeba563c3179351cee2270d189f93e6ab3d00d",
+      "size_bytes": 389049
+    },
+    "research/phase31/outputs/statistics/phase31_operational_benchmark.json": {
+      "sha256_full_64": "f0c0646e0302610dc322ca986fb5fc7a19fcb0151518bddbfd0a31c6ed7fb22c",
+      "size_bytes": 46450
+    }
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "schema": "vigilia.phase31.canonical_data_inventory.v1",
+  "is_synthetic": false,
+  "generated_at_utc": "2026-12-26T08:13:12.886688+00:00",
+  "runtime_seconds": 10.322,
+  "dedup_policy_for_evaluation": "raw_preserve_repeats (100% of raw flows retained; exact dedup audited separately)",
+  "programmatic_totals": {
+    "total_raw_upstream_rows": 1124023,
+    "total_parsed_rows": 1124023,
+    "total_loaded_rows": 1124023,
+    "total_rows_dropped_at_load": 0,
+    "total_exact_duplicate_rows": 346918,
+    "total_post_dedup_unique_rows": 777105,
+    "total_disjoint_target_test_rows_across_4_directions": 562023,
+    "v3_0_0_phase28_loaded_rows_comparison": 274392,
+    "row_expansion_factor_vs_v3_0_0": 4.096
+  },
+  "datasets": {
+    "cicids2017": {
+      "dataset": "cicids2017",
+      "scale_tier": "FULL_DATASET_100PCT",
+      "files": [
+        {
+          "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+          "path": "research/datasets/raw/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+          "sha256_full_64": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+          "size_bytes": 58316725,
+          "raw_rows": 191033,
+          "parsed_rows": 191033
+        },
+        {
+          "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+          "path": "research/datasets/raw/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+          "sha256_full_64": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+          "size_bytes": 77123859,
+          "raw_rows": 225745,
+          "parsed_rows": 225745
+        },
+        {
+          "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+          "path": "research/datasets/raw/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+          "sha256_full_64": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+          "size_bytes": 76906168,
+          "raw_rows": 286467,
+          "parsed_rows": 286467
+        }
+      ],
+      "raw_upstream_rows": 703245,
+      "parsed_rows": 703245,
+      "loaded_rows": 703245,
+      "rows_dropped_at_load": 0,
+      "load_coverage_pct": 100.0,
+      "inf_cells_sanitized_to_nan": 0,
+      "nan_cells_after_inf_sanitize": 0,
+      "binary_class_counts": {
+        "benign": 414322,
+        "malicious": 288923
+      },
+      "malicious_prevalence": 0.410843,
+      "raw_label_distribution": {
+        "BENIGN": 414322,
+        "PortScan": 158930,
+        "DDoS": 128027,
+        "Bot": 1966
+      },
+      "n_session_blocks": 20,
+      "deduplication_audit": {
+        "dedup_key_columns": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "dst_port",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket",
+          "dns_query_length",
+          "dns_query_entropy",
+          "is_auth_failure",
+          "protocol_norm"
+        ],
+        "rows_before_dedup": 703245,
+        "exact_duplicate_rows": 125420,
+        "rows_after_dedup": 577825,
+        "duplicate_rate": 0.178345,
+        "malicious_prevalence_raw": 0.410843,
+        "malicious_prevalence_dedup": 0.380487,
+        "prevalence_shift_abs": 0.030355,
+        "label_shift_detected": true
+      },
+      "within_dataset_cross_file_feature_overlap_unique": 12392,
+      "splits": {
+        "source_train_rows": 527430,
+        "source_val_rows": 175815,
+        "source_train_pos": 213775,
+        "source_val_pos": 75148,
+        "source_train_row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4",
+        "source_val_row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033",
+        "target_adapt_unlabeled_rows": 351620,
+        "target_test_disjoint_rows": 351625,
+        "target_adapt_pos_oracle_only": 153421,
+        "target_test_pos": 135502,
+        "target_test_neg": 216123,
+        "target_adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "target_test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be",
+        "adapt_test_row_overlap": 0
+      }
+    },
+    "unsw_nb15": {
+      "dataset": "unsw_nb15",
+      "scale_tier": "FULL_DATASET_100PCT",
+      "files": [
+        {
+          "file": "UNSW_NB15_training-set.csv",
+          "path": "research/datasets/raw/UNSW_NB15_training-set.csv",
+          "sha256_full_64": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+          "size_bytes": 32293018,
+          "raw_rows": 175341,
+          "parsed_rows": 175341
+        }
+      ],
+      "raw_upstream_rows": 175341,
+      "parsed_rows": 175341,
+      "loaded_rows": 175341,
+      "rows_dropped_at_load": 0,
+      "load_coverage_pct": 100.0,
+      "inf_cells_sanitized_to_nan": 0,
+      "nan_cells_after_inf_sanitize": 0,
+      "binary_class_counts": {
+        "benign": 56000,
+        "malicious": 119341
+      },
+      "malicious_prevalence": 0.680622,
+      "raw_label_distribution": {
+        "Normal": 56000,
+        "Generic": 40000,
+        "Exploits": 33393,
+        "Fuzzers": 18184,
+        "DoS": 12264,
+        "Reconnaissance": 10491,
+        "Analysis": 2000,
+        "Backdoor": 1746,
+        "Shellcode": 1133,
+        "Worms": 130
+      },
+      "n_session_blocks": 20,
+      "deduplication_audit": {
+        "dedup_key_columns": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "protocol",
+          "dst_port",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket",
+          "dns_query_length",
+          "dns_query_entropy",
+          "is_auth_failure",
+          "protocol_norm"
+        ],
+        "rows_before_dedup": 175341,
+        "exact_duplicate_rows": 92833,
+        "rows_after_dedup": 82508,
+        "duplicate_rate": 0.529443,
+        "malicious_prevalence_raw": 0.680622,
+        "malicious_prevalence_dedup": 0.498897,
+        "prevalence_shift_abs": 0.181725,
+        "label_shift_detected": true
+      },
+      "within_dataset_cross_file_feature_overlap_unique": 0,
+      "splits": {
+        "source_train_rows": 131505,
+        "source_val_rows": 43836,
+        "source_train_pos": 86210,
+        "source_val_pos": 33131,
+        "source_train_row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd",
+        "source_val_row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d",
+        "target_adapt_unlabeled_rows": 87670,
+        "target_test_disjoint_rows": 87671,
+        "target_adapt_pos_oracle_only": 57016,
+        "target_test_pos": 62325,
+        "target_test_neg": 25346,
+        "target_adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "target_test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f",
+        "adapt_test_row_overlap": 0
+      }
+    },
+    "ton_iot": {
+      "dataset": "ton_iot",
+      "scale_tier": "FULL_DATASET_100PCT",
+      "files": [
+        {
+          "file": "TON_IoT_train_test_network.csv",
+          "path": "research/datasets/raw/TON_IoT_train_test_network.csv",
+          "sha256_full_64": "26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974",
+          "size_bytes": 29902775,
+          "raw_rows": 211043,
+          "parsed_rows": 211043
+        }
+      ],
+      "raw_upstream_rows": 211043,
+      "parsed_rows": 211043,
+      "loaded_rows": 211043,
+      "rows_dropped_at_load": 0,
+      "load_coverage_pct": 100.0,
+      "inf_cells_sanitized_to_nan": 0,
+      "nan_cells_after_inf_sanitize": 0,
+      "binary_class_counts": {
+        "benign": 50000,
+        "malicious": 161043
+      },
+      "malicious_prevalence": 0.763081,
+      "raw_label_distribution": {
+        "normal": 50000,
+        "backdoor": 20000,
+        "ddos": 20000,
+        "dos": 20000,
+        "injection": 20000,
+        "password": 20000,
+        "scanning": 20000,
+        "ransomware": 20000,
+        "xss": 20000,
+        "mitm": 1043
+      },
+      "n_session_blocks": 20,
+      "deduplication_audit": {
+        "dedup_key_columns": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "dst_port",
+          "protocol",
+          "dns_query_length",
+          "dns_query_entropy",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket",
+          "is_auth_failure",
+          "protocol_norm"
+        ],
+        "rows_before_dedup": 211043,
+        "exact_duplicate_rows": 108816,
+        "rows_after_dedup": 102227,
+        "duplicate_rate": 0.515611,
+        "malicious_prevalence_raw": 0.763081,
+        "malicious_prevalence_dedup": 0.769806,
+        "prevalence_shift_abs": 0.006725,
+        "label_shift_detected": false
+      },
+      "within_dataset_cross_file_feature_overlap_unique": 0,
+      "splits": {
+        "source_train_rows": 158280,
+        "source_val_rows": 52763,
+        "source_train_pos": 122205,
+        "source_val_pos": 38838,
+        "source_train_row_id_sha256_64": "ec25ccd7770a78383ff9527868f0c5fbb5fda551174ee58ed62ef80cd3673aa9",
+        "source_val_row_id_sha256_64": "806a85cbf43bc9b1c835c564004ac384d73e641dd196c276e775305a90fa5628",
+        "target_adapt_unlabeled_rows": 105520,
+        "target_test_disjoint_rows": 105523,
+        "target_adapt_pos_oracle_only": 79997,
+        "target_test_pos": 81046,
+        "target_test_neg": 24477,
+        "target_adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "target_test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97",
+        "adapt_test_row_overlap": 0
+      }
+    },
+    "nsl_kdd": {
+      "dataset": "nsl_kdd",
+      "scale_tier": "FULL_DATASET_100PCT",
+      "files": [
+        {
+          "file": "NSL_KDD_test.csv",
+          "path": "research/datasets/raw/NSL_KDD_test.csv",
+          "sha256_full_64": "c037e0a40883235d780af2b428a27de2d820e6b96113cf758447644382d99637",
+          "size_bytes": 5136934,
+          "raw_rows": 34394,
+          "parsed_rows": 34394
+        }
+      ],
+      "raw_upstream_rows": 34394,
+      "parsed_rows": 34394,
+      "loaded_rows": 34394,
+      "rows_dropped_at_load": 0,
+      "load_coverage_pct": 100.0,
+      "inf_cells_sanitized_to_nan": 0,
+      "nan_cells_after_inf_sanitize": 0,
+      "binary_class_counts": {
+        "benign": 11863,
+        "malicious": 22531
+      },
+      "malicious_prevalence": 0.655085,
+      "raw_label_distribution": {
+        "anomaly": 22531,
+        "normal": 11863
+      },
+      "n_session_blocks": 20,
+      "deduplication_audit": {
+        "dedup_key_columns": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "protocol",
+          "is_auth_failure",
+          "dst_port",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket",
+          "dns_query_length",
+          "dns_query_entropy",
+          "protocol_norm"
+        ],
+        "rows_before_dedup": 34394,
+        "exact_duplicate_rows": 19849,
+        "rows_after_dedup": 14545,
+        "duplicate_rate": 0.577106,
+        "malicious_prevalence_raw": 0.655085,
+        "malicious_prevalence_dedup": 0.389756,
+        "prevalence_shift_abs": 0.265329,
+        "label_shift_detected": true
+      },
+      "within_dataset_cross_file_feature_overlap_unique": 0,
+      "splits": {
+        "source_train_rows": 25785,
+        "source_val_rows": 8609,
+        "source_train_pos": 17246,
+        "source_val_pos": 5285,
+        "source_train_row_id_sha256_64": "7abb5078e100b8809934a9a12312d43543429c8cfcaafa8928f420e409fe51aa",
+        "source_val_row_id_sha256_64": "232f4f883db31c2f975851b7c6f73fef28a9eb1c07ecbb780e9299728ac34f85",
+        "target_adapt_unlabeled_rows": 17190,
+        "target_test_disjoint_rows": 17204,
+        "target_adapt_pos_oracle_only": 11527,
+        "target_test_pos": 11004,
+        "target_test_neg": 6200,
+        "target_adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "target_test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf",
+        "adapt_test_row_overlap": 0
+      }
+    }
+  },
+  "transfer_directions": {
+    "cicids2017_to_unsw_nb15": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "compatible_numeric_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "categorical_features": [
+        "protocol_norm"
+      ],
+      "feature_schema_sha256_64": "0679a02bf5f7b763f4e217992369844e8b7b99cebf0478dc798b5b645dc6e850",
+      "source_feature_compatible_rows": 703245,
+      "target_feature_compatible_rows": 175341,
+      "source_train_rows": 527430,
+      "source_val_rows": 175815,
+      "target_adapt_unlabeled_rows": 87670,
+      "target_test_disjoint_rows": 87671,
+      "target_test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+    },
+    "unsw_nb15_to_cicids2017": {
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "compatible_numeric_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "categorical_features": [
+        "protocol_norm"
+      ],
+      "feature_schema_sha256_64": "0679a02bf5f7b763f4e217992369844e8b7b99cebf0478dc798b5b645dc6e850",
+      "source_feature_compatible_rows": 175341,
+      "target_feature_compatible_rows": 703245,
+      "source_train_rows": 131505,
+      "source_val_rows": 43836,
+      "target_adapt_unlabeled_rows": 351620,
+      "target_test_disjoint_rows": 351625,
+      "target_test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+    },
+    "cicids2017_to_ton_iot": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "compatible_numeric_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio",
+        "dst_port_bucket"
+      ],
+      "categorical_features": [
+        "protocol_norm"
+      ],
+      "feature_schema_sha256_64": "a35c8bf92431142e92da5c6e1bb8c4efe1e8062834d438018c8d2c872787304d",
+      "source_feature_compatible_rows": 703245,
+      "target_feature_compatible_rows": 211043,
+      "source_train_rows": 527430,
+      "source_val_rows": 175815,
+      "target_adapt_unlabeled_rows": 105520,
+      "target_test_disjoint_rows": 105523,
+      "target_test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+    },
+    "cicids2017_to_nsl_kdd": {
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "compatible_numeric_features": [
+        "duration_sec",
+        "bytes_sent",
+        "bytes_received",
+        "packets_sent",
+        "packets_received",
+        "total_bytes",
+        "total_packets",
+        "bytes_per_sec",
+        "packets_per_sec",
+        "bytes_per_packet_sent",
+        "bytes_per_packet_received",
+        "byte_asymmetry_ratio",
+        "packet_asymmetry_ratio"
+      ],
+      "categorical_features": [
+        "protocol_norm"
+      ],
+      "feature_schema_sha256_64": "0679a02bf5f7b763f4e217992369844e8b7b99cebf0478dc798b5b645dc6e850",
+      "source_feature_compatible_rows": 703245,
+      "target_feature_compatible_rows": 34394,
+      "source_train_rows": 527430,
+      "source_val_rows": 175815,
+      "target_adapt_unlabeled_rows": 17190,
+      "target_test_disjoint_rows": 17204,
+      "target_test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+    }
+  }
+}

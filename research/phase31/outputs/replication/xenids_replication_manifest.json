@@ -1,0 +1,520 @@
+{
+  "schema": "vigilia.phase31.xenids_replication.v1",
+  "is_synthetic": false,
+  "isolated": {
+    "cicids2017": {
+      "name": "cicids2017",
+      "benign_count": 414322,
+      "malicious_count": 288923,
+      "total_count": 703245
+    },
+    "unsw_nb15": {
+      "name": "unsw_nb15",
+      "benign_count": 56000,
+      "malicious_count": 119341,
+      "total_count": 175341
+    },
+    "ton_iot": {
+      "name": "ton_iot",
+      "benign_count": 50000,
+      "malicious_count": 161043,
+      "total_count": 211043
+    },
+    "nsl_kdd": {
+      "name": "nsl_kdd",
+      "benign_count": 11863,
+      "malicious_count": 22531,
+      "total_count": 34394
+    }
+  },
+  "experiments": [
+    {
+      "experiment_id": "xenids_lodo_random_forest_to_cicids2017",
+      "track": "xenids_replication",
+      "source_dataset": "unsw_nb15+ton_iot+nsl_kdd",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "c2f185f21a8df5abca1e0bf871f40ce54bf55b93179d2aee56b94e0df6515d9b"
+      },
+      "adaptation_method": "xenids_lodo_random_forest",
+      "model_config": {
+        "classifier": "random_forest",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 315570
+      },
+      "validation_split": {
+        "n_rows": 105208
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "72bff1e5de801d7960288f0f6af54f69619ba2572c051b6b5016dd020e8f37ad",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_random_forest_to_cicids2017.npz",
+        "prediction_sha256_64": "8b24e60ada04bd31851e3f7056808aa63e5a75fc433756f2ffd92d5cfbd875a9",
+        "n_predictions": 351625,
+        "size_bytes": 563394
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_extra_trees_to_cicids2017",
+      "track": "xenids_replication",
+      "source_dataset": "unsw_nb15+ton_iot+nsl_kdd",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "c2f185f21a8df5abca1e0bf871f40ce54bf55b93179d2aee56b94e0df6515d9b"
+      },
+      "adaptation_method": "xenids_lodo_extra_trees",
+      "model_config": {
+        "classifier": "extra_trees",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 315570
+      },
+      "validation_split": {
+        "n_rows": 105208
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "3b5237008c453c78460d0c8a7e46383a1ca444eff2c6789b63f44318b2556c73",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_extra_trees_to_cicids2017.npz",
+        "prediction_sha256_64": "db5bcb61fb3f7d691c609e0de9e2c4a9cd0eafeed4c65959081cdcc93133dbe9",
+        "n_predictions": 351625,
+        "size_bytes": 632055
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_random_forest_to_unsw_nb15",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+ton_iot+nsl_kdd",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "667a1a791def3a480a29529ea9930ce33860ffc09890e2f9e75277d53621aa1c"
+      },
+      "adaptation_method": "xenids_lodo_random_forest",
+      "model_config": {
+        "classifier": "random_forest",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 711495
+      },
+      "validation_split": {
+        "n_rows": 237187
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "8dfacd03c0bf6a01f1aba578ad83eab5ae7e18f16d0eb92412f6f75a273fbbea",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_random_forest_to_unsw_nb15.npz",
+        "prediction_sha256_64": "5cf2ebc4c958a7356a63d4aef95b20a6615232232219bb8b4ddde8a08a60efe6",
+        "n_predictions": 87671,
+        "size_bytes": 142257
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_extra_trees_to_unsw_nb15",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+ton_iot+nsl_kdd",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "667a1a791def3a480a29529ea9930ce33860ffc09890e2f9e75277d53621aa1c"
+      },
+      "adaptation_method": "xenids_lodo_extra_trees",
+      "model_config": {
+        "classifier": "extra_trees",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 711495
+      },
+      "validation_split": {
+        "n_rows": 237187
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "bf009e3cededbdede6fad173bd332c89a9520fd67a15ce1de509014dded7011e",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_extra_trees_to_unsw_nb15.npz",
+        "prediction_sha256_64": "cb68165d50c1c9a1ea516df50916a063e168b6eb679c4b0961166ee9ed5aa8b6",
+        "n_predictions": 87671,
+        "size_bytes": 158091
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_random_forest_to_ton_iot",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+unsw_nb15+nsl_kdd",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "6723fb1765c7bcf14a328683b22b230e8821924a41049f91de256e546cd7fc19"
+      },
+      "adaptation_method": "xenids_lodo_random_forest",
+      "model_config": {
+        "classifier": "random_forest",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 684720
+      },
+      "validation_split": {
+        "n_rows": 228260
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "fe9f94d96fd7a499236b925ee07ebd166327bc996df80ba92bba958646fdd4f3",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_random_forest_to_ton_iot.npz",
+        "prediction_sha256_64": "eafa0b790619ae87e8c86c0d72654a5058919a7b2c9f351f91a3fa60c0da77ed",
+        "n_predictions": 105523,
+        "size_bytes": 90952
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_extra_trees_to_ton_iot",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+unsw_nb15+nsl_kdd",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "6723fb1765c7bcf14a328683b22b230e8821924a41049f91de256e546cd7fc19"
+      },
+      "adaptation_method": "xenids_lodo_extra_trees",
+      "model_config": {
+        "classifier": "extra_trees",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 684720
+      },
+      "validation_split": {
+        "n_rows": 228260
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "1bd5c0169b5a167f0c16aed02bf906549cd67d96b17204e2cb1bdfb5c82d355c",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_extra_trees_to_ton_iot.npz",
+        "prediction_sha256_64": "ae11463c2b877878fabdfa12f3c5e9a5c8e0dcc4fe521e4037e443e4d0c88889",
+        "n_predictions": 105523,
+        "size_bytes": 115785
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_random_forest_to_nsl_kdd",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+unsw_nb15+ton_iot",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "ccf10eae12626e12ab2af9798f75ef22bf13b6fbea7dc13766a7126f686d6186"
+      },
+      "adaptation_method": "xenids_lodo_random_forest",
+      "model_config": {
+        "classifier": "random_forest",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 817215
+      },
+      "validation_split": {
+        "n_rows": 272414
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "d3b94baaa96d1b26b0f35b692ad23849ccc9a3afd374338886b7c43727a016db",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_random_forest_to_nsl_kdd.npz",
+        "prediction_sha256_64": "2b7bf0f2e8957a91173f40fdb18f54973e6d074224bc0aed80de7edd6b196908",
+        "n_predictions": 17204,
+        "size_bytes": 40154
+      }
+    },
+    {
+      "experiment_id": "xenids_lodo_extra_trees_to_nsl_kdd",
+      "track": "xenids_replication",
+      "source_dataset": "cicids2017+unsw_nb15+ton_iot",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "byte_asymmetry_ratio",
+          "bytes_per_packet_received",
+          "bytes_per_packet_sent",
+          "bytes_per_sec",
+          "bytes_received",
+          "bytes_sent",
+          "duration_sec",
+          "packet_asymmetry_ratio",
+          "packets_per_sec",
+          "packets_received",
+          "packets_sent",
+          "total_bytes",
+          "total_packets"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ]
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "ccf10eae12626e12ab2af9798f75ef22bf13b6fbea7dc13766a7126f686d6186"
+      },
+      "adaptation_method": "xenids_lodo_extra_trees",
+      "model_config": {
+        "classifier": "extra_trees",
+        "n_estimators": 50,
+        "max_depth": 14,
+        "class_weight": "balanced"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 817215
+      },
+      "validation_split": {
+        "n_rows": 272414
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "MULTI_SOURCE_LODO_CROSS_EVALUATION",
+      "reproduction_fidelity": "SCHEMA_ADAPTED_REPLICATION",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "7d148504dcb0d6dad2030fbedb2e392cd263986e690dd5d9cfa82caf2ed98ce9",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/xenids_lodo_extra_trees_to_nsl_kdd.npz",
+        "prediction_sha256_64": "03643763c160ad2cb4b1b25d61c82757ee480786f845fc22fbdabe989ab2a602",
+        "n_predictions": 17204,
+        "size_bytes": 43368
+      }
+    }
+  ]
+}

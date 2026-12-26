@@ -1,0 +1,1291 @@
+{
+  "schema": "vigilia.phase31.five_uda_canonical.v1",
+  "is_synthetic": false,
+  "experiments": [
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_coral_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_coral_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "n_adapt_unlabeled": 87670,
+        "adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "e19425068a066ae0229b151fa2b8d5d6d25be8bfa60fc51e16eae68506fef857",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_coral_lr.npz",
+        "prediction_sha256_64": "fa69541c52f6ee6a86ff5e88f208367efbede02fa3fc9342b95194bbf767b34e",
+        "n_predictions": 87671,
+        "size_bytes": 225325
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_sa_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_sa_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "n_adapt_unlabeled": 87670,
+        "adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "c4d43612d56e75613af116c0b4e26f913797be5464c0180bbca5ad8ec0575f26",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_sa_lr.npz",
+        "prediction_sha256_64": "517d6bc86a8d605339da7908e442e8a449823cf67a41995e1ba2f9692c00667c",
+        "n_predictions": 87671,
+        "size_bytes": 227487
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_tca_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_tca_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "n_adapt_unlabeled": 87670,
+        "adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "9e5a94691fd5232b8525b201466af8216ef0fea42cbb2ac117aeeca01afa1fc9",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_tca_lr.npz",
+        "prediction_sha256_64": "9e97dcb2c99a6eec6b6217a22674e823fb0eaf6502f9ecb686ee396135cda2e0",
+        "n_predictions": 87671,
+        "size_bytes": 231846
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_jda_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_jda_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "n_adapt_unlabeled": 87670,
+        "adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "92436e5f2ac70ec9d202e0c926463dca2bca415b5d3ac36d22fc2cba63620d13",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_jda_lr.npz",
+        "prediction_sha256_64": "09d018d8f2bc4475968650d46c02b9f313e86a523046732ff25222d2d38981f9",
+        "n_predictions": 87671,
+        "size_bytes": 231395
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_dann_nn",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "unsw_nb15",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_dann_nn",
+      "model_config": {
+        "base_classifier": "DANN_GRL_MLP",
+        "epochs": 4
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 87671,
+        "n_adapt_unlabeled": 87670,
+        "adapt_row_id_sha256_64": "142abf2e73beda53022e0a62b3000b3a55bcf2987c1af55d8a459f3b79fab096",
+        "test_row_id_sha256_64": "4996f880643b3ce5f8162bceb044734cfec8b47a53fe77ce22c2dc91c30da08f"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "b10510d6685ce05b31af41ca887392a459fef6c7e08d120babd1b75e87a431a0",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_dann_nn.npz",
+        "prediction_sha256_64": "b11a59280d41b5f7cff9c5fed169d049ab3c303eef43014e24224a1aca6b198a",
+        "n_predictions": 87671,
+        "size_bytes": 226018
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_coral_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "b9fe591b6637e151577e65c3282e46f121b124c8076b81309e5c30c3fbb91123"
+      },
+      "adaptation_method": "five_uda_coral_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 131505,
+        "row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd"
+      },
+      "validation_split": {
+        "n_rows": 43836,
+        "row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d"
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "n_adapt_unlabeled": 351620,
+        "adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "cc7197b02c0aed90c4966849e1b1a2f887126db984e9feb777c4b9e2c4aa6e75",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_coral_lr.npz",
+        "prediction_sha256_64": "aa366c63348b503ec14b71eda6ea14ad1fa9a3887c87d7f4117dd01f03888603",
+        "n_predictions": 351625,
+        "size_bytes": 884511
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_sa_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "b9fe591b6637e151577e65c3282e46f121b124c8076b81309e5c30c3fbb91123"
+      },
+      "adaptation_method": "five_uda_sa_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 131505,
+        "row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd"
+      },
+      "validation_split": {
+        "n_rows": 43836,
+        "row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d"
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "n_adapt_unlabeled": 351620,
+        "adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "bdb755f519b66edfb825517f26a922a8f742d95640be02defa5082659e280f0f",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_sa_lr.npz",
+        "prediction_sha256_64": "e2e1c99cc5b037e6b2615ecb61cd54f39bfd23abd88cc2ef57f928157149aec1",
+        "n_predictions": 351625,
+        "size_bytes": 623839
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_tca_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "b9fe591b6637e151577e65c3282e46f121b124c8076b81309e5c30c3fbb91123"
+      },
+      "adaptation_method": "five_uda_tca_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 131505,
+        "row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd"
+      },
+      "validation_split": {
+        "n_rows": 43836,
+        "row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d"
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "n_adapt_unlabeled": 351620,
+        "adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "7a0c6238e724e17f47489752c4ec5aaee675bfe670a70291c6422dccdc52c4aa",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_tca_lr.npz",
+        "prediction_sha256_64": "dbcc8679e0af87ed4e5b3c2e8f08f1efd397dd1112f3cd6068e8fef8c8aff33b",
+        "n_predictions": 351625,
+        "size_bytes": 1072994
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_jda_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "b9fe591b6637e151577e65c3282e46f121b124c8076b81309e5c30c3fbb91123"
+      },
+      "adaptation_method": "five_uda_jda_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 131505,
+        "row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd"
+      },
+      "validation_split": {
+        "n_rows": 43836,
+        "row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d"
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "n_adapt_unlabeled": 351620,
+        "adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "37c37858ff89c7fc0012b2e7febbe1bf960a14aa8a3c352f31266a006b1f595f",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_jda_lr.npz",
+        "prediction_sha256_64": "288599d4c9111f6db611486c27504f3bb9508f538d6cc1502de4c78bb051be98",
+        "n_predictions": 351625,
+        "size_bytes": 1073063
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_dann_nn",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "unsw_nb15",
+      "target_dataset": "cicids2017",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "b9fe591b6637e151577e65c3282e46f121b124c8076b81309e5c30c3fbb91123"
+      },
+      "adaptation_method": "five_uda_dann_nn",
+      "model_config": {
+        "base_classifier": "DANN_GRL_MLP",
+        "epochs": 4
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 131505,
+        "row_id_sha256_64": "431975c64878d34eba8bcd568ee83da43e0bd095bc651f8df828e16fd76055cd"
+      },
+      "validation_split": {
+        "n_rows": 43836,
+        "row_id_sha256_64": "68cb537f93591b8a979a17687dffc90666ee6d35a07d8100a2dafa0daf59102d"
+      },
+      "test_split": {
+        "n_rows": 351625,
+        "n_adapt_unlabeled": 351620,
+        "adapt_row_id_sha256_64": "132eaba126077712860aa6528ccf5f5ad8e495039f7a63520da54e4bf5977de5",
+        "test_row_id_sha256_64": "b4d10ed2a81efdd625271c6797df95a94694a6c6bb1ce04a521747571e1e43be"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "20ca8aed36c3f2e7b16d525bd0a57e0f39db02dabcfa962a8637305b75e214d3",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_dann_nn.npz",
+        "prediction_sha256_64": "1df5d0ecc3b58a75c3ee00d17172ee79e115fecb4680926391043c8f085b18cd",
+        "n_predictions": 351625,
+        "size_bytes": 1057066
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_coral_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "ad6c34c63552a582d05bab160e2f05b44fe317a8ab4695624a653cb427ff5072"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "155d64a743a1b2c0423908da9e45919b9a240ef070d6742df38884a8397e56d4"
+      },
+      "adaptation_method": "five_uda_coral_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "n_adapt_unlabeled": 105520,
+        "adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "0678c67ac465f78bac2d8686f76bcae1b39a7dee90f8e71f540896ec04ac3f04",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_coral_lr.npz",
+        "prediction_sha256_64": "7eb48d1d7e5c132e0ad0b8474e68ed7e28419160da51412cb7bdf900878eda68",
+        "n_predictions": 105523,
+        "size_bytes": 225347
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_sa_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "ad6c34c63552a582d05bab160e2f05b44fe317a8ab4695624a653cb427ff5072"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "155d64a743a1b2c0423908da9e45919b9a240ef070d6742df38884a8397e56d4"
+      },
+      "adaptation_method": "five_uda_sa_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "n_adapt_unlabeled": 105520,
+        "adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "ba242fa5b760a0cb09e2f118c923cd3ee2251e624498bfb7ce0011096fc99427",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_sa_lr.npz",
+        "prediction_sha256_64": "2c510a0edb1f64f5a858f3fbd87684e08ead6abd7dd485232f19fe339e2fb6ca",
+        "n_predictions": 105523,
+        "size_bytes": 229929
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_tca_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "ad6c34c63552a582d05bab160e2f05b44fe317a8ab4695624a653cb427ff5072"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "155d64a743a1b2c0423908da9e45919b9a240ef070d6742df38884a8397e56d4"
+      },
+      "adaptation_method": "five_uda_tca_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "n_adapt_unlabeled": 105520,
+        "adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "4e79812fd61f07a71ba1023c68126cebab0c3b5d0fbb377d5ded0a50c7c4e446",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_tca_lr.npz",
+        "prediction_sha256_64": "ecc28040e7936fe3e184340d0607960250a8a9845058866d241ee0ff4d166839",
+        "n_predictions": 105523,
+        "size_bytes": 238015
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_jda_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "ad6c34c63552a582d05bab160e2f05b44fe317a8ab4695624a653cb427ff5072"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "155d64a743a1b2c0423908da9e45919b9a240ef070d6742df38884a8397e56d4"
+      },
+      "adaptation_method": "five_uda_jda_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "n_adapt_unlabeled": 105520,
+        "adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "0418a6a81669f817b8458d8b957937b8571292ed83da8859193a934d46ee81f1",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_jda_lr.npz",
+        "prediction_sha256_64": "ecf4d20f5d80e6c5fea002c1ea9e6627bdf2694d2311d08df37d106cfad102db",
+        "n_predictions": 105523,
+        "size_bytes": 238437
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_dann_nn",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "ton_iot",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio",
+          "dst_port_bucket"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "ad6c34c63552a582d05bab160e2f05b44fe317a8ab4695624a653cb427ff5072"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "155d64a743a1b2c0423908da9e45919b9a240ef070d6742df38884a8397e56d4"
+      },
+      "adaptation_method": "five_uda_dann_nn",
+      "model_config": {
+        "base_classifier": "DANN_GRL_MLP",
+        "epochs": 4
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 105523,
+        "n_adapt_unlabeled": 105520,
+        "adapt_row_id_sha256_64": "d6c86f76f062e779fe01778f2943b0f7c3362694eb2189bcd780e049291ebafd",
+        "test_row_id_sha256_64": "7a373da77c41f677b98a6fcb5f6f2c21be0aff079190ba3446d8603460b09e97"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "ecd3e9e01d071283cf4875822160870a70b7e93a94adb042d63a8f91b61af42b",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_dann_nn.npz",
+        "prediction_sha256_64": "358bd8ccf8c5a118379163a6891fdf4f02ba52a11a2b66e916856f9d00894a2f",
+        "n_predictions": 105523,
+        "size_bytes": 236106
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_coral_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_coral_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "n_adapt_unlabeled": 17190,
+        "adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "81e47c9451c5af29ea505a4bf95d51bdfef6a989ec55b8ef2b7bc8423b89f01f",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_coral_lr.npz",
+        "prediction_sha256_64": "ad6f20f38a437006ee813069d88587549cbbc16bce9e803d20f0dffd333f9948",
+        "n_predictions": 17204,
+        "size_bytes": 56258
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_sa_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_sa_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "n_adapt_unlabeled": 17190,
+        "adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "a65b918b9d20cd5c1427b2b4a0ced8c55fa34f6dfd29695ed7616025631fb37f",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_sa_lr.npz",
+        "prediction_sha256_64": "1808bb2381b9eb0e973ecb0f7fcd7b573c7bd9229da1634c6e27f45e9680c404",
+        "n_predictions": 17204,
+        "size_bytes": 52696
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_tca_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_tca_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "n_adapt_unlabeled": 17190,
+        "adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "536c4e3f0113a8f2241fa35393ac7462a11a50c2abde3d196f8ebdf96d967746",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_tca_lr.npz",
+        "prediction_sha256_64": "958181a50a7628c8f82c131a654f6bbdddc481565b8c4a9ba9ff81a32353215b",
+        "n_predictions": 17204,
+        "size_bytes": 58735
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_jda_lr",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "canonical_zscore_linear",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_jda_lr",
+      "model_config": {
+        "base_classifier": "LogisticRegression",
+        "scaler": "StandardScaler"
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "n_adapt_unlabeled": 17190,
+        "adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "bdd17fd33a4f9bb6e16a5d89c45e5d2302f6e752596d359a211b9cf5e28ceb0b",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_jda_lr.npz",
+        "prediction_sha256_64": "4eb06bcd951404bad039047c5058b2d06540f4ae69f844175d4d00911721628c",
+        "n_predictions": 17204,
+        "size_bytes": 58548
+      }
+    },
+    {
+      "experiment_id": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_dann_nn",
+      "track": "five_uda_canonical_replication",
+      "source_dataset": "cicids2017",
+      "target_dataset": "nsl_kdd",
+      "feature_schema": {
+        "numeric": [
+          "duration_sec",
+          "bytes_sent",
+          "bytes_received",
+          "packets_sent",
+          "packets_received",
+          "total_bytes",
+          "total_packets",
+          "bytes_per_sec",
+          "packets_per_sec",
+          "bytes_per_packet_sent",
+          "bytes_per_packet_received",
+          "byte_asymmetry_ratio",
+          "packet_asymmetry_ratio"
+        ],
+        "categorical": [
+          "protocol_norm"
+        ],
+        "sha256_64": "bf3f749f500132292a19958d11afdb4be6f8f6be749bd7ec642121374285f4dc"
+      },
+      "label_mapping": "canonical_binary_benign_vs_malicious",
+      "preprocessing_config": {
+        "pipeline": "train_only_median_iqr_log1p",
+        "sha256": "46baeb7ab395823390452c325fe1f6fbaefd1abe7c3ef8cc08f37443ad29ec0f"
+      },
+      "adaptation_method": "five_uda_dann_nn",
+      "model_config": {
+        "base_classifier": "DANN_GRL_MLP",
+        "epochs": 4
+      },
+      "random_seed": 42,
+      "threshold_selection_method": "val_max_recall_at_fpr<=0.05",
+      "calibration_method": "none",
+      "train_split": {
+        "n_rows": 527430,
+        "row_id_sha256_64": "6b7b51297ffbb005e908be88aa35fd23a9f4191e721085b10dab9ee82e58b6d4"
+      },
+      "validation_split": {
+        "n_rows": 175815,
+        "row_id_sha256_64": "ea698a2b596725472b9c701436f09083ed877c0a9619283ae8160d98ffe2b033"
+      },
+      "test_split": {
+        "n_rows": 17204,
+        "n_adapt_unlabeled": 17190,
+        "adapt_row_id_sha256_64": "c59d0e32c81175ee16978b621825bcdb319f87ca0e9d2e31746313ec771ed1fd",
+        "test_row_id_sha256_64": "a50b9ca10ccee2d3b2677bedfad5a41801ca65b4c9342dc05940508b2a33eddf"
+      },
+      "regime": "DISJOINT_UNSUPERVISED_DOMAIN_ADAPTATION",
+      "reproduction_fidelity": "CANONICAL_FIVE_UDA_PROTOCOL",
+      "target_labels_used_in_adaptation": false,
+      "config_sha256_64": "47db96ad4a8d7adca55de034e334deb602e7da3b9e97ef8790ab77d3fbd37fe4",
+      "prediction_artifact": {
+        "prediction_file": "research/phase31/outputs/predictions/five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_dann_nn.npz",
+        "prediction_sha256_64": "0feef1aa8873797a7587106be79bcf70c60c0f641474affd58120001506833bb",
+        "n_predictions": 17204,
+        "size_bytes": 56111
+      }
+    }
+  ]
+}

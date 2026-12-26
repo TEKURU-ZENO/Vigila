@@ -1,0 +1,47 @@
+{
+  "registry_schema": "vigilia.phase31.dataset_registry.v1",
+  "datasets": {
+    "cicids2017": {
+      "canonical_name": "CICIDS2017 (Friday WorkingHours Captures)",
+      "landing_url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+      "flow_extractor": "CICFlowMeter",
+      "raw_files": [
+        "research/datasets/raw/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "research/datasets/raw/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "research/datasets/raw/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv"
+      ],
+      "coverage_note": "100% of local Friday WorkingHours captures (3 of 8 full-week CICIDS2017 files); all 703,245 rows loaded in Phase 31.",
+      "has_wall_clock_timestamp": false
+    },
+    "unsw_nb15": {
+      "canonical_name": "UNSW-NB15 (Training Partition)",
+      "landing_url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "flow_extractor": "Argus + Bro-IDS (IXIA PerfectStorm)",
+      "raw_files": [
+        "research/datasets/raw/UNSW_NB15_training-set.csv"
+      ],
+      "coverage_note": "100% of UNSW_NB15_training-set.csv (175,341 rows loaded in Phase 31).",
+      "has_wall_clock_timestamp": false
+    },
+    "ton_iot": {
+      "canonical_name": "TON_IoT Network (Zeek Train-Test Export)",
+      "landing_url": "https://research.unsw.edu.au/projects/toniot-datasets",
+      "flow_extractor": "Zeek (Bro)",
+      "raw_files": [
+        "research/datasets/raw/TON_IoT_train_test_network.csv"
+      ],
+      "coverage_note": "100% of TON_IoT_train_test_network.csv (211,043 rows loaded in Phase 31).",
+      "has_wall_clock_timestamp": false
+    },
+    "nsl_kdd": {
+      "canonical_name": "NSL-KDD (KDDTest+ Split)",
+      "landing_url": "https://www.unb.ca/cic/datasets/nsl.html",
+      "flow_extractor": "Bro/KDD99 Connection Records",
+      "raw_files": [
+        "research/datasets/raw/NSL_KDD_test.csv"
+      ],
+      "coverage_note": "100% of NSL_KDD_test.csv / KDDTest+ (34,394 rows loaded in Phase 31).",
+      "has_wall_clock_timestamp": false
+    }
+  }
+}

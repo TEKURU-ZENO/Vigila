@@ -19,7 +19,7 @@ def test_literature_matrix_and_related_work_present_and_labeled() -> None:
     with csv_path.open("r", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) >= 6
-    valid_labels = {"VERIFIED_FROM_PAPER", "REPORTED_BY_AUTHORS", "NOT_REPORTED"}
+    valid_labels = {"VERIFIED_FROM_PAPER", "REPORTED_BY_AUTHORS", "NOT_REPORTED", "EXCLUDED_UNVERIFIED_DOI"}
     for row in rows:
         assert row["evidence_status"] in valid_labels
         assert row["doi_or_url"].startswith("http")
