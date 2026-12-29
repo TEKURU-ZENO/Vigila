@@ -98,16 +98,18 @@ class ResponseExecutionService:
         self.worker_id = worker_id or f"worker-{uuid.uuid4().hex[:8]}"
         self.coordination_db_url = coordination_db_url
 
-        self.approval_ledger = PersistentApprovalLedger(self.runtime_db_path)
         if coordination_db_url:
             from backend.response.coordination.postgres_backend import (
                 PostgresDistributedLeaseManager,
                 PostgresExecutionIntentJournal,
+                PostgresPersistentApprovalLedger,
             )
 
+            self.approval_ledger: Any = PostgresPersistentApprovalLedger(coordination_db_url)
             self.lease_manager: Any = PostgresDistributedLeaseManager(coordination_db_url)
             self.intent_journal: Any = PostgresExecutionIntentJournal(coordination_db_url)
         else:
+            self.approval_ledger = PersistentApprovalLedger(self.runtime_db_path)
             self.lease_manager = DistributedLeaseManager(self.runtime_db_path)
             self.intent_journal = ExecutionIntentJournal(self.runtime_db_path)
 
@@ -218,9 +220,16 @@ class ResponseExecutionService:
                 )
                 raise AuthorizationError("INV-04: Emergency Stop engaged before adapter execution.")
 
+            # Persist rollback metadata BEFORE adapter execution so a brand-new restarted worker
+            # can safely revert even when in-memory adapter.receipts_by_id is completely empty!
             self.intent_journal.transition(
                 plan.action_id,
                 ExecutionLifecycleState.EXECUTING,
+                rollback_metadata={
+                    "action_type": plan.action_type.value,
+                    "target_entity": plan.target_entity,
+                    "target_segment": plan.target_segment,
+                },
                 detail=f"Invoking adapter under maturity={self.maturity.value}",
             )
 
@@ -294,21 +303,36 @@ class ResponseExecutionService:
             )
 
     def reconcile_crash_intents(self) -> list[dict[str, Any]]:
-        """Restart-safe crash reconciler: finds incomplete intents, rolls back active side effects, releases leases."""
+        """Restart-safe crash reconciler: reverts active side effects via receipt OR durable journal metadata."""
         reconciled: list[dict[str, Any]] = []
         for intent in self.intent_journal.list_incomplete_intents():
             aid = intent["action_id"]
             target = intent["target_entity"]
+            rb_meta = intent.get("rollback_metadata") or {}
+            action_type = str(rb_meta.get("action_type") or intent.get("action_type") or "")
+            rb_target = str(rb_meta.get("target_entity") or target)
             receipt = self.adapter.receipts_by_id.get(aid)
+            recovery_mode = "journal_release_only"
             if receipt is not None and receipt.execution_status == ExecutionStatus.EXECUTED:
                 self.adapter.revert(receipt)
                 receipt.verification_result = VerificationStatus.VERIFICATION_INCONCLUSIVE
                 self.approval_ledger.persist_receipt(receipt)
+                recovery_mode = "in_memory_receipt_revert"
+            elif action_type and hasattr(self.adapter, "revert_by_metadata"):
+                self.adapter.revert_by_metadata(action_type=action_type, target_entity=rb_target)
+                recovery_mode = "durable_journal_metadata_revert"
             self.lease_manager.release(target, action_id=aid)
             self.intent_journal.transition(
                 aid,
                 ExecutionLifecycleState.ROLLED_BACK,
-                detail="Reconciled incomplete intent after worker restart/crash; marked ROLLED_BACK",
+                detail=f"Reconciled incomplete intent after restart ({recovery_mode}); marked ROLLED_BACK",
             )
-            reconciled.append({"action_id": aid, "target_entity": target, "previous_state": intent["current_state"]})
+            reconciled.append(
+                {
+                    "action_id": aid,
+                    "target_entity": target,
+                    "previous_state": intent["current_state"],
+                    "recovery_mode": recovery_mode,
+                }
+            )
         return reconciled

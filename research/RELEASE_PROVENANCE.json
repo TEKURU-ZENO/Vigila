@@ -1,10 +1,10 @@
 {
   "provenance_schema": "vigilia.release_provenance.v1",
   "release_version": "3.0.0",
-  "generated_at_utc": "2026-12-29T19:51:57.555804+00:00",
-  "git_commit_sha": "8252e6c2aa5c12812cc911861f86f86acbc7c58e",
+  "generated_at_utc": "2026-12-29T20:04:43.625503+00:00",
+  "git_commit_sha": "0a01118ee366d437285ec657906245bc4af7507c",
   "reproducibility_manifest_path": "research/REPRODUCIBILITY_MANIFEST.json",
-  "reproducibility_manifest_sha256": "10ffe4510cb81308f582ca9eb2c25adf1997d1d3ea7ce80b5992378d5070e41b",
+  "reproducibility_manifest_sha256": "85acb858b9f670b7f4acfa276a7b93d48200e7c871b69d3ab6e655b5439ec126",
   "dependency_lockfile_sha256": {
     "uv.lock": "27686d618ad632985236fa4842f71b819b65fd6e224a6dc7407357e2d31c6c11",
     "frontend/package-lock.json": "65031e0745b26620a1d4f59a922787aac4ddd34314de4ceb96ef9ea159d43b85",

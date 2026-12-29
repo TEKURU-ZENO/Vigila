@@ -15,10 +15,12 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import DateTime, Integer, String, Text, create_engine, select
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, create_engine, select
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+from backend.core.exceptions import SchemaValidationError
 from backend.response.coordination.distributed_lease import DistributedLease, StaleFencingTokenError
 from backend.response.runtime.execution_journal import ExecutionLifecycleState
 from backend.response.safety.leases import LeaseConflictError
@@ -338,9 +340,176 @@ class PostgresExecutionIntentJournal:
             return [
                 {
                     "action_id": r.action_id,
+                    "action_type": r.action_type,
                     "target_entity": r.target_entity,
                     "current_state": r.current_state,
                     "fencing_token": int(r.fencing_token),
+                    "rollback_metadata": json.loads(r.rollback_metadata or "{}"),
                 }
                 for r in rows
             ]
+
+
+# ---------------------------------------------------------------------------
+# Phase 32 Defensive Durability: Shared Multi-Pod Approval Ledger, Tickets & Quotas
+# ---------------------------------------------------------------------------
+
+
+class ConsumedApprovalModel(CoordinationBase):
+    __tablename__ = "vigilia_consumed_approvals"
+
+    action_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    plan_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    policy_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    consumed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class DurableReceiptModel(CoordinationBase):
+    __tablename__ = "vigilia_execution_receipts"
+
+    action_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    target_entity: Mapped[str] = mapped_column(String(255), nullable=False)
+    action_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(64), nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ApprovalTicketModel(CoordinationBase):
+    __tablename__ = "vigilia_approval_tickets"
+
+    action_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    consumed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PolicyQuotaEventModel(CoordinationBase):
+    __tablename__ = "vigilia_policy_quota_events"
+
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, index=True)  # "auto" | "manual"
+    segment: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class PostgresPersistentApprovalLedger:
+    """Multi-pod durable approval replay ledger & receipt store backed by PostgreSQL/SQLAlchemy."""
+
+    def __init__(self, database_url: str | None = None, *, engine: Engine | None = None) -> None:
+        if engine is None:
+            if not database_url:
+                raise ValueError("Provide either database_url or engine.")
+            engine = _create_coordination_engine(database_url)
+        self.engine = engine
+        self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        CoordinationBase.metadata.create_all(self.engine)
+
+    def record_consumed_approval(self, *, action_id: str, plan_digest: str, policy_version: str) -> None:
+        now = datetime.now(UTC)
+        with self._session_factory() as session:
+            try:
+                session.add(
+                    ConsumedApprovalModel(
+                        action_id=action_id,
+                        plan_digest=plan_digest,
+                        policy_version=policy_version,
+                        consumed_at=now,
+                    )
+                )
+                session.commit()
+            except IntegrityError as exc:
+                session.rollback()
+                raise SchemaValidationError(
+                    f"Durable replay protection: approval '{action_id}' was already consumed in shared ledger."
+                ) from exc
+
+    def is_consumed(self, action_id: str) -> bool:
+        with self._session_factory() as session:
+            return session.get(ConsumedApprovalModel, action_id) is not None
+
+    def persist_receipt(self, receipt: Any) -> None:
+        now = datetime.now(UTC)
+        with self._session_factory() as session:
+            session.merge(
+                DurableReceiptModel(
+                    action_id=receipt.action_id,
+                    target_entity=receipt.target_entity,
+                    action_type=receipt.action_type.value,
+                    status=receipt.execution_status.value,
+                    recorded_at=now,
+                )
+            )
+            session.commit()
+
+
+class PostgresApprovalTicketStore:
+    """Durable HITL approval ticket persistence surviving API restarts across multi-pod deployments."""
+
+    def __init__(self, database_url: str | None = None, *, engine: Engine | None = None) -> None:
+        if engine is None:
+            if not database_url:
+                raise ValueError("Provide either database_url or engine.")
+            engine = _create_coordination_engine(database_url)
+        self.engine = engine
+        self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        CoordinationBase.metadata.create_all(self.engine)
+
+    def save(self, ticket: Any) -> None:
+        now = datetime.now(UTC)
+        with self._session_factory() as session:
+            session.merge(
+                ApprovalTicketModel(
+                    action_id=ticket.action_id,
+                    status=ticket.status.value,
+                    consumed=bool(ticket.consumed),
+                    payload_json=json.dumps(ticket.to_dict()),
+                    updated_at=now,
+                )
+            )
+            session.commit()
+
+    def load_raw(self, action_id: str) -> dict[str, Any] | None:
+        with self._session_factory() as session:
+            row = session.get(ApprovalTicketModel, action_id)
+            return json.loads(row.payload_json) if row is not None else None
+
+    def list_raw(self, *, status: str | None = None) -> list[dict[str, Any]]:
+        with self._session_factory() as session:
+            stmt = select(ApprovalTicketModel)
+            if status is not None:
+                stmt = stmt.where(ApprovalTicketModel.status == status)
+            return [json.loads(r.payload_json) for r in session.execute(stmt).scalars().all()]
+
+
+class PostgresPolicyQuotaStore:
+    """Durable sliding-window hourly action quota tracker surviving worker restarts."""
+
+    def __init__(self, database_url: str | None = None, *, engine: Engine | None = None) -> None:
+        if engine is None:
+            if not database_url:
+                raise ValueError("Provide either database_url or engine.")
+            engine = _create_coordination_engine(database_url)
+        self.engine = engine
+        self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+        CoordinationBase.metadata.create_all(self.engine)
+
+    def record(self, *, kind: str, segment: str = "default", now: datetime | None = None) -> None:
+        ts = _as_utc(now or datetime.now(UTC))
+        with self._session_factory() as session:
+            session.add(PolicyQuotaEventModel(kind=kind, segment=segment, recorded_at=ts))
+            session.commit()
+
+    def counts(self, *, now: datetime | None = None, segment: str = "default") -> dict[str, int]:
+        cutoff = _as_utc(now or datetime.now(UTC)) - timedelta(hours=1)
+        with self._session_factory() as session:
+            rows = (
+                session.execute(select(PolicyQuotaEventModel).where(PolicyQuotaEventModel.recorded_at >= cutoff))
+                .scalars()
+                .all()
+            )
+            return {
+                "auto": sum(1 for r in rows if r.kind == "auto"),
+                "manual": sum(1 for r in rows if r.kind == "manual"),
+                "segment": sum(1 for r in rows if r.segment == segment),
+            }

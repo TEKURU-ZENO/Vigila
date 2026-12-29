@@ -34,7 +34,10 @@ def build_phase31_artifact_manifest(
         "research/phase31/outputs/statistics/phase31_operational_benchmark.json",
         "research/phase31/outputs/manifests/prediction_archive_manifest.json",
     ]
-    for opt in ("research/phase31/outputs/extension/phase31_closure_extensions.json",):
+    for opt in (
+        "research/phase31/outputs/extension/phase31_closure_extensions.json",
+        "research/phase31/outputs/statistics/phase31_conformal_evaluation.json",
+    ):
         if Path(opt).exists():
             artifact_paths.append(opt)
     hashes: dict[str, dict[str, Any]] = {}

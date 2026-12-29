@@ -66,7 +66,21 @@ class AutonomousResponseEngine:
     ) -> None:
         self.policy_engine = policy_engine
         self.adapter = adapter or LabExecutionAdapter()
-        self.approval_manager = approval_manager or ApprovalManager()
+        if coordination_db_url is not None and approval_manager is None:
+            from backend.response.coordination.postgres_backend import (
+                PostgresApprovalTicketStore,
+                PostgresPolicyQuotaStore,
+            )
+
+            self.approval_manager = ApprovalManager(ticket_store=PostgresApprovalTicketStore(coordination_db_url))
+            if policy_engine.quota_store is None:
+                policy_engine.quota_store = PostgresPolicyQuotaStore(coordination_db_url)
+        else:
+            self.approval_manager = approval_manager or ApprovalManager()
+            if coordination_db_url is not None and policy_engine.quota_store is None:
+                from backend.response.coordination.postgres_backend import PostgresPolicyQuotaStore
+
+                policy_engine.quota_store = PostgresPolicyQuotaStore(coordination_db_url)
         self.lease_manager = lease_manager or ExecutionLeaseManager()
         self.execution_service = ResponseExecutionService(
             safety_guard=policy_engine.safety_guard,

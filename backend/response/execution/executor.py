@@ -214,3 +214,15 @@ class LabExecutionAdapter:
             self.boosted_monitoring.discard(target)
         receipt.execution_status = ExecutionStatus.ROLLED_BACK
         return True
+
+    def revert_by_metadata(self, *, action_type: str, target_entity: str) -> bool:
+        """Restart-safe inverse action reconstructed purely from durable intent-journal metadata."""
+        if action_type == ResponseActionType.BLOCK_IOC.value:
+            self.blocked_iocs.pop(target_entity, None)
+        elif action_type == ResponseActionType.RATE_LIMIT.value:
+            self.rate_limited_targets.pop(target_entity, None)
+        elif action_type == ResponseActionType.ISOLATE_ENDPOINT.value:
+            self.isolated_endpoints.pop(target_entity, None)
+        elif action_type == ResponseActionType.INCREASE_MONITORING.value:
+            self.boosted_monitoring.discard(target_entity)
+        return True

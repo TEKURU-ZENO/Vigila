@@ -1,6 +1,6 @@
 {
-  "release_version": "3.1.0",
-  "generated_at_utc": "2026-12-29T19:51:54.285749+00:00",
+  "release_version": "3.2.0",
+  "generated_at_utc": "2026-12-29T20:04:41.911972+00:00",
   "python_verification": "uv sync --locked --all-extras && uv run ruff check backend tests scripts research && uv run pytest -v",
   "frontend_verification": "npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run build",
   "release_verification": "uv run python -m scripts.verify_release",
@@ -47,10 +47,11 @@
     "research/phase31/outputs/extension/unified_experiments_index.json": "7d72525591b2353c2d19476af33bdaa87c073bb8904ad328c4917ec8d41d9b09",
     "research/phase31/outputs/statistics/phase31_validated_statistics.json": "fe9f5589a69b893822317561dfeeba563c3179351cee2270d189f93e6ab3d00d",
     "research/phase31/outputs/statistics/phase31_operational_benchmark.json": "f0c0646e0302610dc322ca986fb5fc7a19fcb0151518bddbfd0a31c6ed7fb22c",
-    "research/phase31/outputs/manifests/phase31_sha256_manifest.json": "c8a5e592ffc544fb16c84f72cf58f7c02f0d98c66d610ca9c9f41fe82543b74c",
+    "research/phase31/outputs/manifests/phase31_sha256_manifest.json": "d53ba2b7495c8975da1e392cf354d1f015422f27b1baa0a6e808dd514239e728",
     "research/reports/phase29/nasim_long_horizon_report.json": "1aaedf353ba16f70f85dd8c7e108bf719a58da0f1904b8b51106a52fb101e03f",
     "docs/PHASE_31_PENDING_CLOSURE.md": "71b7a80aa1aa97766d1fde9ca6b938ed2b725fa7c86d65450fe1e6bf6f7630e2",
     "research/phase31/outputs/manifests/prediction_archive_manifest.json": "2ef5f4e8ff0ac5b5c5f2f70e7bd078d675e848259c9a3f69b85a857f1dff3908",
-    "research/phase31/outputs/extension/phase31_closure_extensions.json": "15d19d82af440c35c1197ff8bb9626506b4e40efd12074c8b146d98ed20eb3cb"
+    "research/phase31/outputs/extension/phase31_closure_extensions.json": "15d19d82af440c35c1197ff8bb9626506b4e40efd12074c8b146d98ed20eb3cb",
+    "research/phase31/outputs/statistics/phase31_conformal_evaluation.json": "f9e7c73fdbaf39c9be766b520b864521dff09163ee2a2ad47cf71186f7571a24"
   }
 }

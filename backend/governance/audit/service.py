@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -15,6 +16,7 @@ from backend.core.metrics import AUDIT_ENTRIES_TOTAL
 from backend.storage.postgres.models import AuditLogModel
 
 GENESIS_HASH = "0" * 64
+_AUDIT_CHAIN_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,40 +74,45 @@ class AuditService:
         outcome: str = "SUCCESS",
         details: dict[str, Any] | None = None,
     ) -> AuditLogModel:
-        """Append a new immutable entry chained to the latest audit hash."""
+        """Append a new immutable entry chained to the latest audit hash (thread- & Postgres-row-lock safe)."""
         payload_details = details or {}
-        latest = session.execute(select(AuditLogModel).order_by(AuditLogModel.id.desc()).limit(1)).scalar_one_or_none()
-        prev_hash = latest.entry_hash if latest is not None else GENESIS_HASH
+        with _AUDIT_CHAIN_LOCK:
+            stmt = select(AuditLogModel).order_by(AuditLogModel.id.desc()).limit(1)
+            bind = session.get_bind()
+            if bind is not None and bind.dialect.name == "postgresql":
+                stmt = stmt.with_for_update()
+            latest = session.execute(stmt).scalar_one_or_none()
+            prev_hash = latest.entry_hash if latest is not None else GENESIS_HASH
 
-        ts = datetime.now(UTC).replace(microsecond=0)
-        ts_iso = ts.isoformat()
-        entry_hash = _compute_entry_hash(
-            prev_hash=prev_hash,
-            timestamp_iso=ts_iso,
-            actor=actor,
-            actor_role=actor_role,
-            action=action,
-            resource_type=resource_type,
-            resource_id=resource_id,
-            outcome=outcome,
-            details=payload_details,
-        )
+            ts = datetime.now(UTC).replace(microsecond=0)
+            ts_iso = ts.isoformat()
+            entry_hash = _compute_entry_hash(
+                prev_hash=prev_hash,
+                timestamp_iso=ts_iso,
+                actor=actor,
+                actor_role=actor_role,
+                action=action,
+                resource_type=resource_type,
+                resource_id=resource_id,
+                outcome=outcome,
+                details=payload_details,
+            )
 
-        entry = AuditLogModel(
-            timestamp=ts,
-            actor=actor,
-            actor_role=actor_role,
-            action=action,
-            resource_type=resource_type,
-            resource_id=resource_id,
-            outcome=outcome,
-            details_json=payload_details,
-            prev_hash=prev_hash,
-            entry_hash=entry_hash,
-        )
-        session.add(entry)
-        session.commit()
-        session.refresh(entry)
+            entry = AuditLogModel(
+                timestamp=ts,
+                actor=actor,
+                actor_role=actor_role,
+                action=action,
+                resource_type=resource_type,
+                resource_id=resource_id,
+                outcome=outcome,
+                details_json=payload_details,
+                prev_hash=prev_hash,
+                entry_hash=entry_hash,
+            )
+            session.add(entry)
+            session.commit()
+            session.refresh(entry)
         AUDIT_ENTRIES_TOTAL.labels(action=action).inc()
         return entry
 

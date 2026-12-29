@@ -58,8 +58,65 @@ class ApprovalTicket:
 class ApprovalManager:
     """Manages HITL approval tickets with RBAC, digest binding, expiry, and replay prevention."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, ticket_store: Any | None = None) -> None:
         self._tickets: dict[str, ApprovalTicket] = {}
+        self.ticket_store = ticket_store
+
+    def _persist(self, ticket: ApprovalTicket) -> None:
+        if self.ticket_store is not None:
+            self.ticket_store.save(ticket)
+
+    def _restore_ticket(self, action_id: str) -> ApprovalTicket | None:
+        if action_id in self._tickets:
+            return self._tickets[action_id]
+        if self.ticket_store is None:
+            return None
+        raw = self.ticket_store.load_raw(action_id)
+        if raw is None:
+            return None
+        from backend.response.planner.planner import OperationalRiskAssessment
+        from backend.response.policy_engine.engine import ResponseActionType
+
+        pr = raw["plan"]
+        ra = pr["risk_assessment"]
+        plan = ResponseActionPlan(
+            action_id=pr["action_id"],
+            idempotency_key=pr["idempotency_key"],
+            incident_id=pr["incident_id"],
+            action_type=ResponseActionType(pr["action_type"]),
+            target_entity=pr["target_entity"],
+            target_asset_tier=AssetTier(pr["target_asset_tier"]),
+            confidence=float(pr["confidence"]),
+            corroborating_signals=int(pr["corroborating_signals"]),
+            ttl_seconds=int(pr["ttl_seconds"]),
+            risk_assessment=OperationalRiskAssessment(
+                disruption_score=float(ra["disruption_score"]),
+                blast_radius_level=str(ra["blast_radius_level"]),
+                reversible=bool(ra["reversible"]),
+                notes=str(ra["notes"]),
+            ),
+            rationale=str(pr["rationale"]),
+            target_segment=str(pr.get("target_segment", "default")),
+            plan_digest=str(pr.get("plan_digest", "")),
+            created_at=datetime.fromisoformat(pr["created_at"]),
+            expires_at=datetime.fromisoformat(pr["expires_at"]),
+        )
+        ticket = ApprovalTicket(
+            action_id=raw["action_id"],
+            plan=plan,
+            requires_high_tier_approver=bool(raw["requires_high_tier_approver"]),
+            plan_digest=str(raw["plan_digest"]),
+            policy_version=str(raw["policy_version"]),
+            expires_at=datetime.fromisoformat(raw["expires_at"]),
+            status=ApprovalStatus(raw["status"]),
+            consumed=bool(raw["consumed"]),
+            decided_by=raw.get("decided_by"),
+            decided_role=raw.get("decided_role"),
+            decided_at=datetime.fromisoformat(raw["decided_at"]) if raw.get("decided_at") else None,
+            justification=raw.get("justification"),
+        )
+        self._tickets[action_id] = ticket
+        return ticket
 
     def submit_for_approval(
         self,
@@ -82,6 +139,7 @@ class ApprovalManager:
             expires_at=min(plan.expires_at, now + timedelta(seconds=max(approval_ttl_seconds, 1))),
         )
         self._tickets[plan.action_id] = ticket
+        self._persist(ticket)
         return ticket
 
     def decide(
@@ -93,7 +151,7 @@ class ApprovalManager:
         justification: str,
         now: datetime | None = None,
     ) -> ApprovalTicket:
-        ticket = self._tickets.get(action_id)
+        ticket = self._restore_ticket(action_id)
         if ticket is None:
             raise NotFoundError(f"Approval ticket '{action_id}' not found.")
 
@@ -121,6 +179,7 @@ class ApprovalManager:
         ticket.decided_role = principal.role.value
         ticket.decided_at = ts
         ticket.justification = justification
+        self._persist(ticket)
         return ticket
 
     def verify_and_consume(
@@ -132,7 +191,7 @@ class ApprovalManager:
         now: datetime | None = None,
     ) -> ApprovalTicket:
         """Separate approval verification boundary preventing replay, expiry, tamper, and policy drift."""
-        ticket = self._tickets.get(action_id)
+        ticket = self._restore_ticket(action_id)
         if ticket is None:
             raise NotFoundError(f"Approval ticket '{action_id}' not found.")
         ts = now or datetime.now(UTC)
@@ -151,10 +210,14 @@ class ApprovalManager:
             )
         ticket.consumed = True
         ticket.status = ApprovalStatus.CONSUMED
+        self._persist(ticket)
         return ticket
 
     def list_pending(self) -> list[ApprovalTicket]:
+        if self.ticket_store is not None:
+            for raw in self.ticket_store.list_raw(status=ApprovalStatus.PENDING.value):
+                self._restore_ticket(str(raw["action_id"]))
         return [t for t in self._tickets.values() if t.status == ApprovalStatus.PENDING]
 
     def get_ticket(self, action_id: str) -> ApprovalTicket | None:
-        return self._tickets.get(action_id)
+        return self._restore_ticket(action_id)

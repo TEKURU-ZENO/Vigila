@@ -100,9 +100,19 @@ class PolicyEngine:
     max_segment_actions_per_hour: int = 8
     confidence_floor: float = 0.78
     custom_rules: list[CustomPolicyRule] = field(default_factory=list)
+    quota_store: Any | None = None
     _action_timestamps: deque[datetime] = field(default_factory=deque)
     _manual_action_timestamps: deque[datetime] = field(default_factory=deque)
     _segment_timestamps: dict[str, deque[datetime]] = field(default_factory=dict)
+
+    def _quota_counts(self, *, now: datetime, segment: str) -> dict[str, int]:
+        if self.quota_store is not None:
+            return self.quota_store.counts(now=now, segment=segment)
+        return {
+            "auto": len(self._action_timestamps),
+            "manual": len(self._manual_action_timestamps),
+            "segment": len(self._segment_timestamps.get(segment, ())),
+        }
 
     def snapshot(self) -> PolicySnapshot:
         """Return an immutable snapshot of the active policy configuration."""
@@ -130,12 +140,16 @@ class PolicyEngine:
         self._prune_rate_window(ts)
         self._action_timestamps.append(ts)
         self._segment_timestamps.setdefault(segment, deque()).append(ts)
+        if self.quota_store is not None:
+            self.quota_store.record(kind="auto", segment=segment, now=ts)
 
     def record_manual_execution(self, now: datetime | None = None, *, segment: str = "default") -> None:
         ts = now or datetime.now(UTC)
         self._prune_rate_window(ts)
         self._manual_action_timestamps.append(ts)
         self._segment_timestamps.setdefault(segment, deque()).append(ts)
+        if self.quota_store is not None:
+            self.quota_store.record(kind="manual", segment=segment, now=ts)
 
     def evaluate(
         self,
@@ -189,7 +203,8 @@ class PolicyEngine:
         is_high_tier = target_tier in {AssetTier.TIER_0, AssetTier.TIER_1}
 
         # Per-segment blast-radius cap applies to containment actions
-        seg_count = len(self._segment_timestamps.get(target_segment, ()))
+        qcounts = self._quota_counts(now=now, segment=target_segment)
+        seg_count = qcounts["segment"]
         if action_type in CONTAINMENT_ACTIONS and seg_count >= snap.max_segment_actions_per_hour:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.DENY if human_approved else PolicyDecision.REQUIRE_APPROVAL,
@@ -215,7 +230,7 @@ class PolicyEngine:
 
         # Explicitly human-approved branch still enforces dedicated manual quota (Audit Section 6.1)
         if human_approved:
-            if len(self._manual_action_timestamps) >= snap.max_manual_actions_per_hour:
+            if qcounts["manual"] >= snap.max_manual_actions_per_hour:
                 return PolicyEvaluationResult(
                     decision=PolicyDecision.DENY,
                     rule_id="MANUAL-RATE-LIMIT-EXCEEDED",
@@ -234,7 +249,7 @@ class PolicyEngine:
             )
 
         # Rate-limit check for automated actions
-        if len(self._action_timestamps) >= snap.max_auto_actions_per_hour:
+        if qcounts["auto"] >= snap.max_auto_actions_per_hour:
             return PolicyEvaluationResult(
                 decision=PolicyDecision.REQUIRE_APPROVAL,
                 rule_id="RATE-LIMIT-EXCEEDED",
