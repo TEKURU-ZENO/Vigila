@@ -10,8 +10,37 @@ permissions:
   contents: read
 
 jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   backend-lint-test-security:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vigilia
+          POSTGRES_PASSWORD: vigilia_ci_password
+          POSTGRES_DB: vigilia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vigilia -d vigilia_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      VIGILIA_COORDINATION_DB_URL: postgresql+psycopg://vigilia:vigilia_ci_password@localhost:5432/vigilia_ci
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,34 +57,21 @@ jobs:
       - name: Run Ruff lint checks
         run: uv run ruff check backend tests scripts research
 
-      - name: Validate Reproducibility Manifest & Research Provenance
+      - name: Validate Reproducibility Manifest, Research Provenance & Phase 31 Registry
         run: |
           uv run python -m research.validation.validate_manifest
           uv run python -m research.validation.validate_benchmarks
+          uv run python -m research.phase31.literature_registry.doi_verifier
+          uv run python -m research.phase31.validation.validate_results
 
-      - name: Secret hygiene scan (prevent hardcoded keys/tokens)
-        run: |
-          python -c "
-          import pathlib, re, sys
-          patterns = [re.compile(r'AKIA[0-9A-Z]{16}'), re.compile(r'-----BEGIN (RSA |EC )?PRIVATE KEY-----')]
-          bad = []
-          for root in ('backend', 'frontend', 'scripts', 'research', 'infrastructure'):
-              for p in pathlib.Path(root).rglob('*'):
-                  if p.is_file() and p.suffix in {'.py', '.ts', '.tsx', '.yml', '.yaml', '.json'}:
-                      txt = p.read_text(encoding='utf-8', errors='ignore')
-                      for pat in patterns:
-                          if pat.search(txt):
-                              bad.append(str(p))
-          if bad:
-              print('Potential secret material found:', bad)
-              sys.exit(1)
-          print('Secret hygiene check passed.')
-          "
+      - name: Dependency vulnerability audit (pip-audit advisory)
+        continue-on-error: true
+        run: uv run --with pip-audit pip-audit --progress-spinner off
 
       - name: Verify real dataset manifest integrity (SHA-256)
         run: |
           python -c "
-          import hashlib, json, pathlib, sys
+          import hashlib, json, pathlib
           m = json.loads(pathlib.Path('research/datasets/real/real_datasets_manifest.json').read_text())
           for name, info in m['curated_real_benchmarks'].items():
               f = pathlib.Path('research/datasets/real') / info['file']
@@ -66,7 +82,7 @@ jobs:
           print('Dataset provenance manifest SHA-256 check passed.')
           "
 
-      - name: Run full Pytest suite
+      - name: Run full Pytest suite (incl. PostgreSQL coordination tests)
         run: uv run pytest -v
 
   frontend-typecheck-build:
@@ -87,6 +103,10 @@ jobs:
 
       - name: Install locked dependencies (npm ci)
         run: npm ci
+
+      - name: Frontend dependency vulnerability audit (advisory)
+        continue-on-error: true
+        run: npm audit --audit-level=high
 
       - name: TypeScript typecheck
         run: npm run typecheck

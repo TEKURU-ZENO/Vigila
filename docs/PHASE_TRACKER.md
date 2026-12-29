@@ -1,7 +1,7 @@
-# VIGILIA — Phase 0 to Phase 30 Development, External Validation & Research Release Tracker
+# VIGILIA — Phase 0 to Phase 31 Development, External Validation & Revalidation Tracker
 
 **Methodology:** Vertical integration first, intelligence expansion second, autonomy last, external scientific validation & reproducibility throughout.  
-**Current Active Phase:** **ALL PHASES (0–30) COMPLETE — Release v3.0.0 (`VIGILIA RESEARCH RELEASE`) Delivered & Verified.**
+**Current Active Phase:** **ALL PHASES (0–31) COMPLETE — Release v3.1.0 (`VIGILIA PHASE 31 REVALIDATION`) Delivered & Verified.**
 
 ---
 
@@ -16,6 +16,7 @@
 | **Release 5** | **VIGILIA MATURATION** | Phases 13–20 | Audit Remediation: Provenance, CIs, UDA, Leakage-Proof TGN, Safe RL 2.0, Response 2.0, 3-Pipeline CI (`v2.0.0`) | **COMPLETE (Verified)** |
 | **Release 6** | **VIGILIA EXTERNAL VALIDATION** | Phases 21–24 | Full-Scale Disjoint Datasets, Real `TON_IoT` Zeek Graph + G7–G11, Independent CAGE Range + Recurrent Safe PPO, Fault Injection & Runbooks (`v2.1.0`) | **COMPLETE (Verified)** |
 | **Release 7** | **VIGILIA RESEARCH RELEASE** | Phases 25–30 | Locked CI (`uv.lock`), Prospective UTC Temporal Graph, Unified Response Runtime + OS-Subprocess Tests, Literature Matrix & 1.12M Full-Capture 15-Comparator Benchmark, NASim-Spec Range & E2E Streaming Validation, v3.0.0 Provenance & Replication Guide | **COMPLETE (Verified)** |
+| **Release 8** | **VIGILIA PHASE 31 REVALIDATION** | Phase 31 | Frozen v3.0.0 baseline, Corrected `P01`/`P03`/`P05`/`P06` & Excluded `P02`, Full-Row `1,124,023`-Flow `XeNIDS` (`8` LODO + `12` single-source), `DI-NIDS`, `5-UDA`, 12 Directed Pairs, Calibration & Dedup Ablations, Class-Balanced `RecurrentSafePPO`, PostgreSQL Coordination Backend, Hardened CI (`v3.1.0`) | **COMPLETE (Verified)** |
 
 ---
 
@@ -288,3 +289,15 @@
 - [x] Authored [REPLICATION_GUIDE.md](REPLICATION_GUIDE.md), updated [VIGILIA_RESEARCH_TECHNICAL_REPORT.md](../research/reports/VIGILIA_RESEARCH_TECHNICAL_REPORT.md), [MODEL_CARDS.md](MODEL_CARDS.md), [DATA_CARDS.md](DATA_CARDS.md), and [README.md](../README.md)
 - [x] Regenerated canonical `research/REPRODUCIBILITY_MANIFEST.json` (100% full 64-char SHA-256 digests) and `research/RELEASE_PROVENANCE.json`
 - [x] Verified full `ruff`, `pytest`, `validate_manifest`, `validate_benchmarks`, `verify_release`, CycloneDX SBOM, and Next.js production build; tagged and pushed **`v3.0.0`**
+
+---
+
+## Release 8 — VIGILIA PHASE 31 REVALIDATION (Phase 31 — Full-Row 1.12M Closure & `v3.1.0`)
+**Status:** `COMPLETE (Verified)` — see [PHASE_31_PENDING_CLOSURE.md](PHASE_31_PENDING_CLOSURE.md)
+- [x] Froze untouched `v3.0.0` baseline (`v3_0_0_baseline_freeze.json`); corrected `P01`, excluded unverified `P02` (`10.52710/anuval.2952`), verified `P03`/`P05`/`P06` bibliographic metadata
+- [x] Built programmatic `1,124,023`-flow full-row accounting engine (`0` dropped rows, `0` adapt/test overlap, `4.096×` v3.0.0 scale) and prediction `.npz` archive manifest (`100` files, `25.38 MiB`)
+- [x] Executed `XeNIDS` (`8` LODO + `12` single-source × `{RF, ET, DT, MLP}`), `DI-NIDS`, canonical `5-UDA`, unified 18-comparator matrix, all **12 directed cross-dataset pairs**, validation-only `Temperature`/`Platt` calibration, and `raw` vs `exact_duplicate_removed` ablations
+- [x] Recomputed all `B = 1,000` full-population row-stratified + session-block bootstrap CIs (`3.4×–160.3×` CI inflation; `0/36` paired Holm-Bonferroni `adj_p < 0.05`) strictly from saved `.npz` predictions
+- [x] Fixed `RecurrentSafePPO` NOOP collapse on external NASim range (`+6.58..+8.82` reward, `0.0` damage, `0` shield violations across 3 seeds × 3 topologies)
+- [x] Added PostgreSQL `SERIALIZABLE` SQLAlchemy `PostgresDistributedLeaseManager` + `PostgresExecutionIntentJournal` wired into `AutonomousResponseEngine` and CI (`postgres:16-alpine`)
+- [x] Hardened all 3 CI workflows (`gitleaks`, `pip-audit`, `npm audit`, Trivy, `SHA256SUMS.txt`, provenance attestations, Phase 31 validators); synced docs & tagged **`v3.1.0`**

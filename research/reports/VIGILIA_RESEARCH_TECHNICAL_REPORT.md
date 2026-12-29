@@ -1,9 +1,9 @@
-# VIGILIA Research Technical Report — v3.0.0 (Reproducible Research & Unified Governed Autonomy Release)
+# VIGILIA Research Technical Report — v3.1.0 (Phase 31 Full-Row Cross-Domain Revalidation)
 
 **Project:** VIGILIA (*Vigilant Intelligence for Graph-Based Intrusion Learning, Investigation, and Action*)  
-**Release Tag:** `v3.0.0` (Phases 0–30 Complete; Lead-Grade Reproducibility, Prospective Temporal Graph, Unified Response Runtime, Literature-Aligned 15-Comparator Full-Capture Matrix & External NASim-Spec Validation)  
-**Canonical Reproducibility Manifest:** `research/REPRODUCIBILITY_MANIFEST.json` · **Release Provenance:** `research/RELEASE_PROVENANCE.json`  
-**Clean-Clone Replication Guide:** `docs/REPLICATION_GUIDE.md`  
+**Release Tag:** `v3.1.0` (Phases 0–31 Complete; Full `1,124,023`-Flow Revalidation, Verified Prior-Work Replications, Calibration/Dedup Ablations, PostgreSQL Coordination Backend & Class-Balanced NASim `RecurrentSafePPO`)  
+**Canonical Reproducibility Manifest:** `research/REPRODUCIBILITY_MANIFEST.json` · **Release Provenance:** `research/RELEASE_PROVENANCE.json` · **Phase 31 Freeze:** `research/phase31/outputs/manifests/phase31_sha256_manifest.json`  
+**Clean-Clone Replication Guide:** `docs/REPLICATION_GUIDE.md` · **Pending Closure Ledger:** `docs/PHASE_31_PENDING_CLOSURE.md`  
 **Epistemic Labeling Standard:** Every claim is strictly classified as **`[DEMONSTRATED]`** (reproducible committed experiment + verified test), **`[IMPLEMENTED]`** (engineered & tested module awaiting live enterprise deployment), or **`[PROPOSED]`** (future research/deployment capability).
 
 ---
@@ -238,3 +238,32 @@ Streamed `280` authentic-format Zeek TSV (`conn.log`) + Suricata EVE JSON record
 1. **External Validity of Flow Datasets:** Cached public CSV benchmarks omit raw wall-clock timestamps and host-process/identity join keys; live multi-month enterprise SIEM/EDR telemetry validation remains future work.
 2. **Database Backend Parity:** Phase 27's `DistributedLeaseManager` and `ExecutionIntentJournal` are verified across independent OS processes on SQLite WAL (`BEGIN IMMEDIATE`); production multi-node Kubernetes deployments should swap the storage driver to PostgreSQL `SERIALIZABLE` transactions using the same fencing-token contract.
 3. **Production Enforcement Certification:** VIGILIA remains intentionally gated at `ExecutionMaturity.ISOLATED_LAB`. Any transition toward `AUTHORIZED_TEST_NETWORK` or `PRODUCTION_APPROVED` requires out-of-band dual human security + operations sign-off (`MaturityPromotionRecord`), independent penetration testing, and live SOC shadow-mode calibration.
+
+---
+
+## 12. Phase 31 — Full-Row `1,124,023`-Flow Cross-Domain Revalidation & Closure (`v3.1.0`) `[DEMONSTRATED — REAL DATA]`
+
+**Preservation Guarantee:** The `v3.0.0` Phase 28 baseline (`274,392` loaded rows) remains untouched and frozen in `research/phase31/outputs/manifests/v3_0_0_baseline_freeze.json`. All Phase 31 artifacts live under `research/phase31/outputs/`.
+
+### 12.1 Literature Registry Corrections
+- **`P01` (Cantone, Marrocco & Bria, 2024; `arXiv:2402.10974`):** Corrected dataset tags to `CIC-IDS-2017`, `CSE-CIC-IDS2018`, `LycoS-IDS2017`, `LycoS-Unicas-IDS2018` (removed erroneous `UNSW-NB15`).
+- **`P02` (`10.52710/anuval.2952`):** Excluded (`EXCLUDED_UNVERIFIED_DOI`) because DOI does not resolve in Crossref; zero methods attributed to `P02`.
+- **`P03` / `P05` / `P06`:** Verified bibliographic metadata (Xin & Xu 2025; Arcos-Argudo, Bojorque & Ortiz 2026; Berhili, Chaieb & Benabdellah 2026). `P04` remains `REPORTED_BY_AUTHORS` (Elsevier PII only).
+- **Verified Prior-Work Baselines:** `XeNIDS` (Apruzzese, Pajola & Conti, *IEEE TNSM* 2022) and `DI-NIDS` (Layeghy, Baktashmotlagh & Portmann, *KBS* 2023 / `arXiv:2210.08252`) implemented as explicitly labeled `SCHEMA_ADAPTED_REPLICATION`.
+
+### 12.2 Full-Row Data Accounting & 100 Core Experiments (`0` Rows Dropped)
+- Loaded **100.00%** of all `1,124,023` raw cached flows (`703,245` CICIDS2017 + `175,341` UNSW-NB15 + `211,043` TON_IoT + `34,394` NSL-KDD) with `562,023` held-out disjoint target test predictions per comparator (`4.096×` v3.0.0 scale).
+- Indexed all `100` saved prediction `.npz` arrays (`25.38 MiB`) with full 64-char SHA-256 checksums in `research/phase31/outputs/manifests/prediction_archive_manifest.json`.
+- **Resampling Sensitivity Discovery (`phase31_validated_statistics.json`):** Comparing full-population **Row-Stratified Bootstrap** vs **Session-Block Bootstrap** (`B = 1,000` each) reveals `block / stratified` CI width inflation of **`3.4× – 160.3×`**. Under **paired session-block bootstrap + Holm-Bonferroni (`36` comparisons, `p_floor = 0.000999`)**, **`0 / 36` achieve `adj_p < 0.05`** (`min adj_p = 0.0719`).
+
+### 12.3 Phase 31 Closure Extensions (`phase31_closure_extensions.json`, `100%` Full Rows)
+1. **Validation-Only Calibration Ablation (Zero Target Labels):** Neither `Temperature` nor `Platt` scaling fitted on source validation resolves cross-domain miscalibration (`CICIDS → UNSW` `HGB ECE`: `0.711 → 0.710`; `CICIDS → TON_IoT`: `0.761 → 0.751`; `UNSW → CICIDS` `Platt`: worsens `0.508 → 0.571`).
+2. **Duplicate-Sensitivity Ablation (`raw_preserve_repeats` vs `exact_duplicate_removed`):** Removing exact duplicates shifts training prevalence sharply (`CICIDS`: `0.405 → 0.299`; `UNSW`: `0.656 → 0.465`) and swings transfer asymmetrically (`UNSW → CICIDS`: `+0.188 ROC-AUC`; `CICIDS → UNSW`: `-0.059 ROC-AUC`; `CICIDS → NSL-KDD`: `+0.194 FPR`).
+3. **All 12 Directed Cross-Dataset Pairs:** Every single pair remains operationally unsafe (`HGB Recall@1%FPR = 0.000–0.074`) despite near-perfect in-domain separability (`Oracle ROC = 0.968–1.000`). Highest non-oracle ranking: `UNSW → NSL-KDD` with `CORAL` (`ROC = 0.838`); worst inversion: `UNSW → TON_IoT` with `CORAL` (`ROC = 0.168`).
+4. **XeNIDS Single-Source (`12` pairs × `{RF, ET, DT, MLP}`):** Completes Track 1 alongside the 8 multi-source LODO contexts (`ROC = 0.164–0.798`).
+
+### 12.4 Class-Balanced Multi-Seed `RecurrentSafePPO` on External NASim Range (`nasim_long_horizon_report.json`)
+Diagnosed the Phase 29 NOOP collapse (unweighted BC warm-start dominated by `MONITOR_NOOP` + overly tight dual multipliers). Applying inverse-sqrt class-balanced warm-starting across 3 training seeds × 120 episodes with calibrated dual budgets lifted `RecurrentSafePPO (GRU-GAE)` from `-36.89..-27.11` to **`+6.58` (`nasim_tiny_5`), `+8.75` (`nasim_small_honeypot_10`), and `+8.82` (`nasim_medium_multi_site_16`)** with **`0.0` damage**, **`0.017–0.10` false containments**, stronger tail **`CVaR-10` (`+5.32` vs `+0.31` on medium)**, and **`0` hard shield violations**. Because reward deltas vs `RuleBased` remain statistically indistinguishable on small/medium topologies (`adj_p = 1.0`), RL remains strictly advisory behind `FrozenSafetyShield`.
+
+### 12.5 PostgreSQL Distributed Coordination Backend `[IMPLEMENTED & TESTED]`
+Added SQLAlchemy 2.x `PostgresDistributedLeaseManager` (`SERIALIZABLE` + `SELECT ... FOR UPDATE` + monotonic fencing token) and `PostgresExecutionIntentJournal` (`backend/response/coordination/postgres_backend.py`), wired via `coordination_db_url` directly into `ResponseExecutionService` and `AutonomousResponseEngine` and exercised in GitHub Actions against a live `postgres:16-alpine` service container.

@@ -62,6 +62,7 @@ class AutonomousResponseEngine:
         maturity: ExecutionMaturity = ExecutionMaturity.ISOLATED_LAB,
         allowed_segments: set[str] | None = None,
         allowed_target_prefixes: tuple[str, ...] = (),
+        coordination_db_url: str | None = None,
     ) -> None:
         self.policy_engine = policy_engine
         self.adapter = adapter or LabExecutionAdapter()
@@ -74,6 +75,7 @@ class AutonomousResponseEngine:
             maturity=maturity,
             allowed_segments=allowed_segments,
             allowed_target_prefixes=allowed_target_prefixes,
+            coordination_db_url=coordination_db_url,
         )
         self.rollback_manager = RollbackManager(self.adapter)
         self.kafka_broker = kafka_broker

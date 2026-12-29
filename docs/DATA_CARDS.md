@@ -98,4 +98,14 @@ Four research evaluations cannot be executed on flow-only CSVs lacking wall-cloc
 1. **Phase 15 Multi-Entity Telemetry Graph (`phase15_graph_benchmark.json`):** Generates cross-domain `User`, `Endpoint`, `Process`, and `Domain` telemetry with zero ground-truth label attributes leaked onto nodes/edges.
 2. **Phase 26 Prospective UTC Temporal Graph (`phase26/temporal_benchmark.json`):** Wall-clock UTC multi-stage telemetry with strict `t <= T_cutoff` historical features and independent `t > T_cutoff` future-horizon attack labels.
 3. **Phases 9, 17 & 23 Cyber Digital Twin / CAGE-Inspired Simulators (`phase9_rl_benchmark.json`, `phase17_safe_rl_v2_benchmark.json`, `phase23_independent_range_benchmark.json`):** Multi-topology POMDP simulators with sensor dropouts and benign bursts.
-4. **Phase 29 External NASim-Spec Cyber Range & E2E Streaming Benchmark (`phase29/operational_and_range_report.json`):** Independently specified NASim-compatible subnet/firewall/honeypot topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`) plus synthetic Zeek TSV + Suricata EVE streaming load validation.
+4. **Phase 29 External NASim-Spec Cyber Range & E2E Streaming Benchmark (`phase29/operational_and_range_report.json` & `nasim_long_horizon_report.json`):** Independently specified NASim-compatible subnet/firewall/honeypot topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`) plus synthetic Zeek TSV + Suricata EVE streaming load validation.
+
+---
+
+## 7. Phase 31 Full-Row `1,124,023`-Flow Canonical Data Accounting (`v3.1.0`)
+
+Recorded programmatically in `research/phase31/outputs/data_accounting/canonical_data_inventory.json` (`0` rows dropped, `0` adapt/test overlap, `4.096×` v3.0.0 scale, full 64-char SHA-256 per file & split):
+
+- **Grand Total:** `1,124,023` raw upstream = `1,124,023` loaded (`703,245` CICIDS2017 Friday, `175,341` UNSW-NB15 train, `211,043` TON_IoT network, `34,394` NSL-KDD Test+), yielding **`562,023` disjoint held-out target test predictions per comparator** across the 4 canonical directions.
+- **Duplicate-Sensitivity Audit:** Exact duplicates are preserved under `raw_preserve_repeats` and separately ablated under `exact_duplicate_removed` in `phase31_closure_extensions.json` (source prevalence shifts: `CICIDS 0.405 → 0.299`, `UNSW 0.656 → 0.465`).
+- **Prediction Archive Manifest:** All `100` gitignored `.npz` prediction files (`25.38 MiB`) are SHA-256-indexed in `research/phase31/outputs/manifests/prediction_archive_manifest.json` for external release archival.

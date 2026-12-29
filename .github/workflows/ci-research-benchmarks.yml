@@ -24,10 +24,12 @@ jobs:
       - name: Sync locked research dependencies
         run: uv sync --locked --extra platform --extra streaming --extra ml --extra graph --dev
 
-      - name: Validate manifest checksums & benchmark provenance schemas
+      - name: Validate manifest checksums, benchmark provenance & Phase 31 revalidation suite
         run: |
           uv run python -m research.validation.validate_manifest
           uv run python -m research.validation.validate_benchmarks
+          uv run python -m research.phase31.literature_registry.doi_verifier
+          uv run python -m research.phase31.validation.validate_results
 
       - name: Execute live fast reproducibility smoke run (Phase 15 graph + Phase 23 shield audit)
         run: |
@@ -39,5 +41,5 @@ jobs:
           print('Live Phase 15 reproducibility smoke test passed.')
           "
 
-      - name: Run research integrity, leakage & RL safety tests
+      - name: Run research integrity, leakage, Phase 31 & RL safety tests
         run: uv run pytest tests/model tests/simulation -v

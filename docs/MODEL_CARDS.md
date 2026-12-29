@@ -94,4 +94,15 @@
 ## 9. Phase 29 External NASim-Spec Cyber Range RL Models (`is_synthetic: true`)
 
 - **Models (`research/reports/phase29/operational_and_range_report.json`):** `RuleBased`, `Shielded DQN`, `Stateless Safe PPO`, and `Recurrent Safe PPO (GRU-GAE)` evaluated across 3 independently specified NASim topologies (`nasim_tiny_5`, `nasim_small_honeypot_10`, `nasim_medium_multi_site_16`; `480` total episodes) under `FrozenSafetyShield` (`0` hard DC isolation violations).
-- **Measured Trade-Off:** Paired Holm-Bonferroni bootstrap tests (`B = 1,000`) confirm `RuleBased` significantly outperforms RL on `nasim_tiny_5` (`adj_p = 0.018`) and matches `Stateless Safe PPO`/`Shielded DQN` within overlapping CIs on `nasim_small_honeypot_10` (`adj_p = 1.0`) and `nasim_medium_multi_site_16` (`adj_p = 1.0`), while short-budget `Recurrent Safe PPO` (72 training episodes) underfits on NASim. RL remains strictly advisory.
+- **Measured Trade-Off (`operational_and_range_report.json`):** Short-budget `RecurrentSafePPO` (72 ep) initially collapsed to `MONITOR_NOOP` due to unweighted majority-class BC warm-start.
+- **Class-Balanced Multi-Seed Closure (`nasim_long_horizon_report.json`, 3 seeds × 120 ep):** Applying inverse-sqrt class-balanced BC warm-starting + calibrated dual budgets eliminated NOOP collapse cleanly (`RecurrentSafePPO`: **`+6.58`** on `tiny`, **`+8.75`** on `small_honeypot`, **`+8.82`** on `medium_multi_site`; **`0.0` damage**, **`0.017–0.10` FP**, **`CVaR-10 = +5.32` vs `+0.31`**, **`0` shield violations**). Reward deltas vs `RuleBased` remain statistically non-significant on small/medium (`adj_p = 1.0`); RL remains strictly advisory.
+
+---
+
+## 10. Phase 31 Full-Row `1,124,023`-Flow Revalidation Models (`is_synthetic: false`)
+
+- **Core Matrix (`phase31_validated_statistics.json`, `100` `.npz`-backed experiments):**
+  - *XeNIDS (`SCHEMA_ADAPTED_REPLICATION`):* 8 multi-source LODO contexts (`ROC = 0.068–0.590`) + 12 single-source contexts × `{RF, ET, DT, MLP}` (`ROC = 0.164–0.798`).
+  - *DI-NIDS (`SCHEMA_ADAPTED_REPLICATION`, DANN → Benign-Only RBF OSVM):* `UNSW → CICIDS ROC = 0.715` (`Rec@1% = 0.182`, `FPR = 74.6%`); `CICIDS → NSL-KDD ROC = 0.667` (`ECE = 0.218`); `CICIDS → TON_IoT ROC = 0.059` (inverted).
+  - *Canonical `5-UDA` (`CORAL`, `SA`, `TCA`, `JDA`, `DANN`):* `DANN` hits `ROC = 0.899`, `Rec@1% = 0.620` on `CICIDS → TON_IoT` yet collapses to `0.323` on `UNSW → CICIDS`; `0 / 36` paired session-block Holm-Bonferroni comparisons vs `HGB source-only` reach `adj_p < 0.05`.
+- **Validation-Only Calibration & Dedup Ablations (`phase31_closure_extensions.json`):** Source-validation `Temperature`/`Platt` scaling fails to repair shifted-domain `ECE` (`0.318–0.796`); removing exact duplicates shifts prevalence and swings transfer (`-0.059` to `+0.188` `ROC-AUC`).

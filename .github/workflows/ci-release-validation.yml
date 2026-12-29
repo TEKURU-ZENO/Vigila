@@ -1,4 +1,4 @@
-name: Pipeline C — Release Validation, SBOM & Artifact Verification
+name: Pipeline C — Release Validation, SBOM & Supply-Chain Verification
 
 on:
   push:
@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 jobs:
   release-security-and-sbom:
@@ -28,13 +30,40 @@ jobs:
       - name: Run Security, Operational & End-to-End Validation Suite
         run: uv run pytest tests/security tests/operational tests/end_to_end -v
 
-      - name: Run Unified Release Gate (Manifest SHA-256, Benchmarks, YAML & Provenance)
-        run: uv run python -m scripts.verify_release
+      - name: Run Unified Release Gate & Phase 31 Validators
+        run: |
+          uv run python -m research.phase31.validation.validate_results
+          uv run python -m scripts.verify_release
 
       - name: Generate CycloneDX 1.5 Python & Node SBOMs
         run: uv run python -m scripts.generate_sbom
 
-      - name: Upload Release SBOM & Provenance Artifacts
+      - name: Run Trivy filesystem vulnerability scan (advisory SARIF/table)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+
+      - name: Generate SHA-256 release checksums file
+        run: |
+          sha256sum sbom-python.cdx.json sbom-frontend.cdx.json research/REPRODUCIBILITY_MANIFEST.json research/RELEASE_PROVENANCE.json research/phase31/outputs/manifests/phase31_sha256_manifest.json > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest build provenance for release manifest & SBOMs
+        uses: actions/attest-build-provenance@v1
+        continue-on-error: true
+        with:
+          subject-path: |
+            sbom-python.cdx.json
+            sbom-frontend.cdx.json
+            research/REPRODUCIBILITY_MANIFEST.json
+            research/RELEASE_PROVENANCE.json
+            SHA256SUMS.txt
+
+      - name: Upload Release SBOM, Checksums & Provenance Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: vigilia-release-sbom
@@ -42,8 +71,10 @@ jobs:
           path: |
             sbom-python.cdx.json
             sbom-frontend.cdx.json
+            SHA256SUMS.txt
             research/REPRODUCIBILITY_MANIFEST.json
             research/RELEASE_PROVENANCE.json
+            research/phase31/outputs/manifests/phase31_sha256_manifest.json
 
   release-frontend-build:
     runs-on: ubuntu-latest

@@ -1,0 +1,512 @@
+{
+  "schema": "vigilia.phase31.prediction_archive_manifest.v1",
+  "generated_at_utc": "2026-12-29T19:34:23.958247+00:00",
+  "prediction_file_count": 100,
+  "total_uncompressed_npz_bytes": 26612884,
+  "archive_filename": "phase31_predictions_bundle.tar.gz",
+  "archive_size_bytes": null,
+  "archive_sha256_full_64": null,
+  "archival_note": "Individual .npz files and the .tar.gz bundle are excluded from Git history (.gitignore) to keep clone size small; upload the bundle to GitHub Releases or Zenodo and verify via SHA-256.",
+  "files": [
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_coral_lr.npz",
+      "size_bytes": 56258,
+      "sha256_full_64": "ad6f20f38a437006ee813069d88587549cbbc16bce9e803d20f0dffd333f9948"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_dann_nn.npz",
+      "size_bytes": 56111,
+      "sha256_full_64": "0feef1aa8873797a7587106be79bcf70c60c0f641474affd58120001506833bb"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_jda_lr.npz",
+      "size_bytes": 58548,
+      "sha256_full_64": "4eb06bcd951404bad039047c5058b2d06540f4ae69f844175d4d00911721628c"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_sa_lr.npz",
+      "size_bytes": 52696,
+      "sha256_full_64": "1808bb2381b9eb0e973ecb0f7fcd7b573c7bd9229da1634c6e27f45e9680c404"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_nsl_kdd_five_uda_tca_lr.npz",
+      "size_bytes": 58735,
+      "sha256_full_64": "958181a50a7628c8f82c131a654f6bbdddc481565b8c4a9ba9ff81a32353215b"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_coral_lr.npz",
+      "size_bytes": 225347,
+      "sha256_full_64": "7eb48d1d7e5c132e0ad0b8474e68ed7e28419160da51412cb7bdf900878eda68"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_dann_nn.npz",
+      "size_bytes": 236106,
+      "sha256_full_64": "358bd8ccf8c5a118379163a6891fdf4f02ba52a11a2b66e916856f9d00894a2f"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_jda_lr.npz",
+      "size_bytes": 238437,
+      "sha256_full_64": "ecf4d20f5d80e6c5fea002c1ea9e6627bdf2694d2311d08df37d106cfad102db"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_sa_lr.npz",
+      "size_bytes": 229929,
+      "sha256_full_64": "2c510a0edb1f64f5a858f3fbd87684e08ead6abd7dd485232f19fe339e2fb6ca"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_ton_iot_five_uda_tca_lr.npz",
+      "size_bytes": 238015,
+      "sha256_full_64": "ecc28040e7936fe3e184340d0607960250a8a9845058866d241ee0ff4d166839"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_coral_lr.npz",
+      "size_bytes": 225325,
+      "sha256_full_64": "fa69541c52f6ee6a86ff5e88f208367efbede02fa3fc9342b95194bbf767b34e"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_dann_nn.npz",
+      "size_bytes": 226018,
+      "sha256_full_64": "b11a59280d41b5f7cff9c5fed169d049ab3c303eef43014e24224a1aca6b198a"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_jda_lr.npz",
+      "size_bytes": 231395,
+      "sha256_full_64": "09d018d8f2bc4475968650d46c02b9f313e86a523046732ff25222d2d38981f9"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_sa_lr.npz",
+      "size_bytes": 227487,
+      "sha256_full_64": "517d6bc86a8d605339da7908e442e8a449823cf67a41995e1ba2f9692c00667c"
+    },
+    {
+      "file": "five_uda_canonical_replication_cicids2017_to_unsw_nb15_five_uda_tca_lr.npz",
+      "size_bytes": 231846,
+      "sha256_full_64": "9e97dcb2c99a6eec6b6217a22674e823fb0eaf6502f9ecb686ee396135cda2e0"
+    },
+    {
+      "file": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_coral_lr.npz",
+      "size_bytes": 884511,
+      "sha256_full_64": "aa366c63348b503ec14b71eda6ea14ad1fa9a3887c87d7f4117dd01f03888603"
+    },
+    {
+      "file": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_dann_nn.npz",
+      "size_bytes": 1057066,
+      "sha256_full_64": "1df5d0ecc3b58a75c3ee00d17172ee79e115fecb4680926391043c8f085b18cd"
+    },
+    {
+      "file": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_jda_lr.npz",
+      "size_bytes": 1073063,
+      "sha256_full_64": "288599d4c9111f6db611486c27504f3bb9508f538d6cc1502de4c78bb051be98"
+    },
+    {
+      "file": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_sa_lr.npz",
+      "size_bytes": 623839,
+      "sha256_full_64": "e2e1c99cc5b037e6b2615ecb61cd54f39bfd23abd88cc2ef57f928157149aec1"
+    },
+    {
+      "file": "five_uda_canonical_replication_unsw_nb15_to_cicids2017_five_uda_tca_lr.npz",
+      "size_bytes": 1072994,
+      "sha256_full_64": "dbcc8679e0af87ed4e5b3c2e8f08f1efd397dd1112f3cd6068e8fef8c8aff33b"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_coral_hgb.npz",
+      "size_bytes": 32702,
+      "sha256_full_64": "f7a7b9bca4140f6be74aef8afe9a2118b417fd10f76b1c58d02c10b3273c0f0f"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_dann_grl_nn.npz",
+      "size_bytes": 56111,
+      "sha256_full_64": "0feef1aa8873797a7587106be79bcf70c60c0f641474affd58120001506833bb"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_decision_tree.npz",
+      "size_bytes": 5922,
+      "sha256_full_64": "f2c5c38a526abfe8f267ce7b512c04a1e5523971d4b5a4a7380f2e76d3b9bcc9"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_di_nids_dann_osvm.npz",
+      "size_bytes": 45765,
+      "sha256_full_64": "e0eae6b2462d167e860077ea0065fed3220460e8d71a8efd1073a4227f7180bf"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_domain_jitter_dg.npz",
+      "size_bytes": 40093,
+      "sha256_full_64": "82c587a0e7044b55433d3b4677fc2d0721d1e1268e2caf16cc931318c35fc60a"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_hgb_source_only.npz",
+      "size_bytes": 28119,
+      "sha256_full_64": "dcdb29901d2d47dc9d4f6e17eb24c18e567b2484c532a975528b00d72805200a"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_isolation_forest.npz",
+      "size_bytes": 23125,
+      "sha256_full_64": "ed6e90bdf26ed8c68b8cdb985ad741d3a7e4b0848ba95bc533a682528ad432a3"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_jda_hgb.npz",
+      "size_bytes": 37545,
+      "sha256_full_64": "8d441c6e4e961ad71f0a496841a1feda9f480db3809866282394e39bb5e38412"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_linear_svm_calibrated.npz",
+      "size_bytes": 59016,
+      "sha256_full_64": "902918708e02f370b98548c0bc16c790cb8d30738642ff514d90b517e612e82e"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_logistic_regression.npz",
+      "size_bytes": 59088,
+      "sha256_full_64": "4a3b1175d7ef8cbb00b77aee9fb4f0b3d3491ef972485d617067a99b6360978d"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_mmd_weighted_hgb.npz",
+      "size_bytes": 27027,
+      "sha256_full_64": "1fafcb515c3cac667bbe4167ae206e7ab1261b0f8b69145f379b1dfa15d8c33f"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_neural_mlp.npz",
+      "size_bytes": 58077,
+      "sha256_full_64": "07d087d857722acbe3ca5a1bf35a8d6cf46f0ab85a68235721093847c5fb16e0"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_random_forest.npz",
+      "size_bytes": 22558,
+      "sha256_full_64": "cc5bb1a3b6ee0978597a91a3fd293a19d696bc0b9a93eb8f741646a15e9c6c6b"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_subspace_alignment_hgb.npz",
+      "size_bytes": 41068,
+      "sha256_full_64": "db9aabe0384e513a3045eaba42a547d0b612b57da229e50ca87044abbaca845d"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_target_supervised_oracle_hgb.npz",
+      "size_bytes": 44185,
+      "sha256_full_64": "b2b6ed6d0d2203b270399c16778252ed993116ac031415ff35fcce733b93279f"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_tca_hgb.npz",
+      "size_bytes": 38205,
+      "sha256_full_64": "818ca45e66e3be5c2933584c6dfd7801ff64ba18141e93e0cdfbf88fa25c582e"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_transformer_ids.npz",
+      "size_bytes": 53251,
+      "sha256_full_64": "cfc00bf00d99c241895190d218d189f6faf0f8b0682f7600b771b1e137816cb4"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_nsl_kdd_xgboost.npz",
+      "size_bytes": 37966,
+      "sha256_full_64": "58de9319b9f4e529162acda8193e9936f10f248380a88ea00f210696d108e2e2"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_coral_hgb.npz",
+      "size_bytes": 52727,
+      "sha256_full_64": "6b583f4aa12e89e194589bf7de29a5b30a3fe8351b5aed5d3b35358697685978"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_dann_grl_nn.npz",
+      "size_bytes": 236106,
+      "sha256_full_64": "358bd8ccf8c5a118379163a6891fdf4f02ba52a11a2b66e916856f9d00894a2f"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_decision_tree.npz",
+      "size_bytes": 5844,
+      "sha256_full_64": "adcf8a727597aba612d1b0095774648e1736ffffcb3d9f9aa17ab159949c01b3"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_di_nids_dann_osvm.npz",
+      "size_bytes": 225213,
+      "sha256_full_64": "5eea7185c19a1b881182fe66a8c9d914657ed8b26c5e29286ffe2f3312163ae9"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_domain_jitter_dg.npz",
+      "size_bytes": 76263,
+      "sha256_full_64": "328653bf9d879c99cc5925b29bd7611812e849b44a11e8c84cbfa0ebb44905eb"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_hgb_source_only.npz",
+      "size_bytes": 51224,
+      "sha256_full_64": "9e80bd1148ff2a49df3c9c1ef231e2c6fcffd09460a49c8e9b4795de4e3690c9"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_isolation_forest.npz",
+      "size_bytes": 134270,
+      "sha256_full_64": "43a67fcd932c42e2e0245c3e272422728e3f12fa33783156aee697662d2c845d"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_jda_hgb.npz",
+      "size_bytes": 83490,
+      "sha256_full_64": "5cdc66d5fc1eb44c0267517e859ba54ecf2c931235965b7ddf62fa18ac180084"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_linear_svm_calibrated.npz",
+      "size_bytes": 234078,
+      "sha256_full_64": "e83232e3865ee0f4503cb9d70aac5f5dfba26a3bfe31292c4a61ad881fe69a94"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_logistic_regression.npz",
+      "size_bytes": 234341,
+      "sha256_full_64": "60812dea9176cecaeb87d65818aae841e80fc905c1e30a935a53b93e90459fc7"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_mmd_weighted_hgb.npz",
+      "size_bytes": 52036,
+      "sha256_full_64": "23a33f106f1bb2af7e2ce13df7f43e457ef5229a1f47205d1f6347bac725b428"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_neural_mlp.npz",
+      "size_bytes": 237983,
+      "sha256_full_64": "cc903099bbccd79040d14e94dfe5963cd7ec5c93eb89e6f13b561cb7dad3c590"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_random_forest.npz",
+      "size_bytes": 41452,
+      "sha256_full_64": "8b3bcad343c2080961dbb4795c1e367a4bbd9e8c7555baedef8a0041210330e7"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_subspace_alignment_hgb.npz",
+      "size_bytes": 69778,
+      "sha256_full_64": "b7d74a808d71c04a7d451e397ac145a2d5fd85f0d8152e45fbf6d00cbb3b7ec1"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_target_supervised_oracle_hgb.npz",
+      "size_bytes": 87441,
+      "sha256_full_64": "ff7fc333b59c8bb4519e07c1caefaaf9de816b3195c7159a57a366933a4aacaf"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_tca_hgb.npz",
+      "size_bytes": 79823,
+      "sha256_full_64": "77ccb58f6b66d5829e80733c61bb8b2bdc222ce68584da399202a8a414bdf52b"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_transformer_ids.npz",
+      "size_bytes": 204567,
+      "sha256_full_64": "8a0edd43f54de28f4715d19eac146548d3f53d5f55e37ffa77d835f359ea481c"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_ton_iot_xgboost.npz",
+      "size_bytes": 94697,
+      "sha256_full_64": "0ac2ad9f1138791adb3cd27f6038c0a7a548be7617e5862aabea6b2cda8e21c0"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_coral_hgb.npz",
+      "size_bytes": 104014,
+      "sha256_full_64": "5a51439367a4cec0ac2e57299f3107be0fd554dbb64ef2ff853f1875c8992df1"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_dann_grl_nn.npz",
+      "size_bytes": 226018,
+      "sha256_full_64": "b11a59280d41b5f7cff9c5fed169d049ab3c303eef43014e24224a1aca6b198a"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_decision_tree.npz",
+      "size_bytes": 11451,
+      "sha256_full_64": "6de29a8b73a9ffaea2b2083e46d08e480421e8bf56d45f6b06bce997b14ae9eb"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_di_nids_dann_osvm.npz",
+      "size_bytes": 216097,
+      "sha256_full_64": "e4e2a210a4601252eb7c392ee4f56731b4c13ab9ff6f2b2156d6a6e7f9093a85"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_domain_jitter_dg.npz",
+      "size_bytes": 101036,
+      "sha256_full_64": "696a03dbb397a8b2bee0d420253f7a804057ae8d09fe0600c4abb74c85677ce2"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_hgb_source_only.npz",
+      "size_bytes": 62652,
+      "sha256_full_64": "eebdc13b5d8cea0f6d6acf5e7390f6a5b6f5973e7f58e5b10dac04d473f5365b"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_isolation_forest.npz",
+      "size_bytes": 158236,
+      "sha256_full_64": "86083717d84c7c19dbb95b22e9cb5a70a4774f7ddda2bf1b4acb37da9615d8f0"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_jda_hgb.npz",
+      "size_bytes": 116643,
+      "sha256_full_64": "6d67426c21f72add4a47c2a9a4edab30dab4bcf816b39306b4c330a5a692975e"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_linear_svm_calibrated.npz",
+      "size_bytes": 229663,
+      "sha256_full_64": "0ef036edd8a8f3468bf804b847fdef7873dcadb4a5236db2eb8cbd61214a701b"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_logistic_regression.npz",
+      "size_bytes": 231922,
+      "sha256_full_64": "e60f94df0dbaf262712a300e8aa6525474d81647ec3cb260c02fb9c70ba9bbb8"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_mmd_weighted_hgb.npz",
+      "size_bytes": 63767,
+      "sha256_full_64": "f421b65a6ecc12d21a2b68126196475f52512942ad9b1b91f81e3fcb9a8a0236"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_neural_mlp.npz",
+      "size_bytes": 229707,
+      "sha256_full_64": "bb6c6aebee6cc9d9075d371cf722da7e07502c1f7d42cd0959d7b5439815fb16"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_random_forest.npz",
+      "size_bytes": 52291,
+      "sha256_full_64": "df574d3de3b8782d74ac16e7b1d886dc98b8030904a3991125fdd91e89db5f82"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_subspace_alignment_hgb.npz",
+      "size_bytes": 140270,
+      "sha256_full_64": "0247e944c2e985339dfda9938be99f2513d6db61e4d2c7cd47c887947ecd82a2"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_target_supervised_oracle_hgb.npz",
+      "size_bytes": 157801,
+      "sha256_full_64": "97454b1959d94a6d10bedf262fdd6b77d68dc52ca0b61ab7b78c7b7fd9096021"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_tca_hgb.npz",
+      "size_bytes": 115266,
+      "sha256_full_64": "73ea66f1157205edd8e6e2131295cd39c8fd4412d52e1f8beb713a86a71f6c29"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_transformer_ids.npz",
+      "size_bytes": 183753,
+      "sha256_full_64": "d166d72e83e2446b519dd6f3b0e4976cb2dd606fd22b533f3ee824c75e01e376"
+    },
+    {
+      "file": "unified_extension_cicids2017_to_unsw_nb15_xgboost.npz",
+      "size_bytes": 120880,
+      "sha256_full_64": "c09193c758a05b01ffec46765a9a9ff8ba90d3270acf9e869540dc495583c98a"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_coral_hgb.npz",
+      "size_bytes": 430436,
+      "sha256_full_64": "327c78af4025efccdcfc1638cfff5fa74b84a77fc54a7724f60e6269436b279f"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_dann_grl_nn.npz",
+      "size_bytes": 1057066,
+      "sha256_full_64": "1df5d0ecc3b58a75c3ee00d17172ee79e115fecb4680926391043c8f085b18cd"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_decision_tree.npz",
+      "size_bytes": 92193,
+      "sha256_full_64": "fbb8a17de8718a8e46d10b3a36d84f17c684c06bcbb4fcc5c13b25c430f162c6"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_di_nids_dann_osvm.npz",
+      "size_bytes": 1023836,
+      "sha256_full_64": "9ca2555281880af55749cb9a02b915e147593bd1d9f1df352db5e484565d14cf"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_domain_jitter_dg.npz",
+      "size_bytes": 542438,
+      "sha256_full_64": "1958acdd7387eca8a94a218e8ef9634f465aafad11565582356c50dc4e3c56c5"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_hgb_source_only.npz",
+      "size_bytes": 514805,
+      "sha256_full_64": "d01656854520286ea5011cdd88e5316d89d22377f1f51e66cb68198e4c1ec0c9"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_isolation_forest.npz",
+      "size_bytes": 679930,
+      "sha256_full_64": "105aed7515be354fa0271c5f0cd9172db489609985235efb77532cf676b6deac"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_jda_hgb.npz",
+      "size_bytes": 563605,
+      "sha256_full_64": "e539be3a8eccce784cabb816937bb7208c69c2ec43c459d97501a0b9d75881fd"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_linear_svm_calibrated.npz",
+      "size_bytes": 1034230,
+      "sha256_full_64": "f33f91530d8e1638d1642bc9c00cabb786d2f48d8108372283a16e09fde396f5"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_logistic_regression.npz",
+      "size_bytes": 1101608,
+      "sha256_full_64": "204e39345ef66785eca677f75df9ef4e7a64c650adc9d865efccc4f7cf27677a"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_mmd_weighted_hgb.npz",
+      "size_bytes": 494340,
+      "sha256_full_64": "715cd68bf3b392aeda0a133850bc6e4d50dc3a419e73a588072f8197e8d9f458"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_neural_mlp.npz",
+      "size_bytes": 1067296,
+      "sha256_full_64": "90d523ef6f91a9148e84fd0f3057386826e8f1ff87df1e63557691ced5dd505a"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_random_forest.npz",
+      "size_bytes": 489207,
+      "sha256_full_64": "ef6009644b67770e9ff36712c60bf1dd681953c0e3904ece24a787ca6133aea1"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_subspace_alignment_hgb.npz",
+      "size_bytes": 530548,
+      "sha256_full_64": "5ac7355d446392c953b3f33c94fab660f0d79bf3e4c5c41c4024c13e7771a2d2"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_target_supervised_oracle_hgb.npz",
+      "size_bytes": 342656,
+      "sha256_full_64": "06140c8c119313031eec319ddcaf086448f3e3cf158a7006777bf23fe5b4e4a5"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_tca_hgb.npz",
+      "size_bytes": 574340,
+      "sha256_full_64": "78712f79c4a2e48eb889d900fcbab4d75848727afbfa6dd60f0598cf14a87b9a"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_transformer_ids.npz",
+      "size_bytes": 998021,
+      "sha256_full_64": "360711d0a627f023603b281f4f15670a74f9bc4fd914f08ffc0475a4cb0e593f"
+    },
+    {
+      "file": "unified_extension_unsw_nb15_to_cicids2017_xgboost.npz",
+      "size_bytes": 553924,
+      "sha256_full_64": "8d97f9a701c9ec30fd15cc1ae61dcbb39e9a5462844f5c9520107b35defbdd05"
+    },
+    {
+      "file": "xenids_lodo_extra_trees_to_cicids2017.npz",
+      "size_bytes": 632055,
+      "sha256_full_64": "db5bcb61fb3f7d691c609e0de9e2c4a9cd0eafeed4c65959081cdcc93133dbe9"
+    },
+    {
+      "file": "xenids_lodo_extra_trees_to_nsl_kdd.npz",
+      "size_bytes": 43368,
+      "sha256_full_64": "03643763c160ad2cb4b1b25d61c82757ee480786f845fc22fbdabe989ab2a602"
+    },
+    {
+      "file": "xenids_lodo_extra_trees_to_ton_iot.npz",
+      "size_bytes": 115785,
+      "sha256_full_64": "ae11463c2b877878fabdfa12f3c5e9a5c8e0dcc4fe521e4037e443e4d0c88889"
+    },
+    {
+      "file": "xenids_lodo_extra_trees_to_unsw_nb15.npz",
+      "size_bytes": 158091,
+      "sha256_full_64": "cb68165d50c1c9a1ea516df50916a063e168b6eb679c4b0961166ee9ed5aa8b6"
+    },
+    {
+      "file": "xenids_lodo_random_forest_to_cicids2017.npz",
+      "size_bytes": 563394,
+      "sha256_full_64": "8b24e60ada04bd31851e3f7056808aa63e5a75fc433756f2ffd92d5cfbd875a9"
+    },
+    {
+      "file": "xenids_lodo_random_forest_to_nsl_kdd.npz",
+      "size_bytes": 40154,
+      "sha256_full_64": "2b7bf0f2e8957a91173f40fdb18f54973e6d074224bc0aed80de7edd6b196908"
+    },
+    {
+      "file": "xenids_lodo_random_forest_to_ton_iot.npz",
+      "size_bytes": 90952,
+      "sha256_full_64": "eafa0b790619ae87e8c86c0d72654a5058919a7b2c9f351f91a3fa60c0da77ed"
+    },
+    {
+      "file": "xenids_lodo_random_forest_to_unsw_nb15.npz",
+      "size_bytes": 142257,
+      "sha256_full_64": "5cf2ebc4c958a7356a63d4aef95b20a6615232232219bb8b4ddde8a08a60efe6"
+    }
+  ]
+}

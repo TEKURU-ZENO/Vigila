@@ -77,6 +77,7 @@ class ResponseExecutionService:
         allowed_segments: set[str] | None = None,
         allowed_target_prefixes: tuple[str, ...] = (),
         worker_id: str | None = None,
+        coordination_db_url: str | None = None,
     ) -> None:
         self.safety_guard = safety_guard
         self.adapter = adapter or LabExecutionAdapter()
@@ -95,10 +96,20 @@ class ResponseExecutionService:
         )
         self.allowed_target_prefixes = tuple(p.lower() for p in allowed_target_prefixes)
         self.worker_id = worker_id or f"worker-{uuid.uuid4().hex[:8]}"
+        self.coordination_db_url = coordination_db_url
 
         self.approval_ledger = PersistentApprovalLedger(self.runtime_db_path)
-        self.lease_manager = DistributedLeaseManager(self.runtime_db_path)
-        self.intent_journal = ExecutionIntentJournal(self.runtime_db_path)
+        if coordination_db_url:
+            from backend.response.coordination.postgres_backend import (
+                PostgresDistributedLeaseManager,
+                PostgresExecutionIntentJournal,
+            )
+
+            self.lease_manager: Any = PostgresDistributedLeaseManager(coordination_db_url)
+            self.intent_journal: Any = PostgresExecutionIntentJournal(coordination_db_url)
+        else:
+            self.lease_manager = DistributedLeaseManager(self.runtime_db_path)
+            self.intent_journal = ExecutionIntentJournal(self.runtime_db_path)
 
     def promote_maturity(self, record: MaturityPromotionRecord, *, requested_by_agent: bool = False) -> ExecutionMaturity:
         """Promote execution maturity strictly via dual human sign-off (agents/models prohibited)."""
